@@ -111,7 +111,7 @@ export default function OnboardingWelcomePage() {
       <WelcomeBackdrop />
       <div className="relative z-10 flex flex-1 flex-col">
         {/* Top bar */}
-      <div className="flex items-center justify-end px-6 h-14 border-b border-border">
+      <div className="flex items-center justify-end gap-4 px-6 h-14 border-b border-border">
         {authStatus === "authenticated" ? (
           <Link
             href="/feed"
@@ -121,9 +121,17 @@ export default function OnboardingWelcomePage() {
             Skip setup
           </Link>
         ) : (
-          <button type="button" onClick={handleSkip} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-            Skip setup
-          </button>
+          <>
+            <Link
+              href="/auth/login?from=/onboarding"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Sign in
+            </Link>
+            <button type="button" onClick={handleSkip} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              Skip setup
+            </button>
+          </>
         )}
       </div>
 

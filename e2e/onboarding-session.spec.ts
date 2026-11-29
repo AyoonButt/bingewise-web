@@ -257,7 +257,12 @@ test("login create-account link opens onboarding welcome", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Stop scrolling/i })).toBeVisible();
 });
 
-test("signing in from the required create-account prompt resumes unfinished setup", async ({ page }) => {
+test("welcome screen offers sign-in for existing accounts", async ({ page }) => {
+  await page.goto("/onboarding");
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
+test("signing in from the required create-account prompt goes straight to the feed", async ({ page }) => {
   let signedIn = false;
   let guestEndpointCallsAfterLogin = 0;
   let userFeedCalls = 0;
@@ -347,10 +352,91 @@ test("signing in from the required create-account prompt resumes unfinished setu
   guestEndpointCallsAfterLogin = 0;
   await page.getByRole("button", { name: "Sign In" }).click();
 
-  await expect(page).toHaveURL(/\/onboarding\/recommended-for-you$/);
+  await expect(page).toHaveURL(/\/feed$/);
   await expect(page.getByRole("dialog", { name: "Create a free account" })).toHaveCount(0);
-  expect(userFeedCalls).toBe(0);
+  await expect.poll(() => userFeedCalls).toBeGreaterThan(0);
   expect(guestEndpointCallsAfterLogin).toBe(0);
+});
+
+test("email signup from the final preview prompt goes straight to the feed", async ({ page }) => {
+  let guestPreviewCalls = 0;
+  let userPreviewCalls = 0;
+  const feedResponse = {
+    posts: [post],
+    totalCount: 1,
+    recentCount: 1,
+    qualityCount: 0,
+    hasQualityFallback: false,
+    contentType: "recommendations",
+    nextCursor: null,
+    hasMore: false,
+  };
+
+  await mockApi(page);
+  await page.route("**/api/backend/api/posts/recommendations/preview*", (route) => {
+    guestPreviewCalls += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([post]),
+    });
+  });
+  await page.route("**/api/recommendations/preview*", (route) => {
+    userPreviewCalls += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify([post]),
+    });
+  });
+  await page.route("**/api/auth/register", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(authResponse),
+    })
+  );
+  await page.route("**/api/users/777/onboarding/finalize", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, userId: 777 }),
+    })
+  );
+  await page.route("**/api/backend/api/recommendations/777/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(feedResponse),
+    })
+  );
+
+  await seedStorage(page, {
+    completedSteps: [
+      "welcome",
+      "region-language",
+      "content-rating",
+      "streaming-services",
+      "stay-connected",
+      "vibe-check",
+      "taste-calibration",
+    ],
+  });
+  await page.goto("/onboarding/recommended-for-you?prompt=1");
+
+  const dialog = page.getByRole("dialog", { name: "Create a free account" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("link", { name: "Create account with email" }).click();
+  await expect(page).toHaveURL(/\/auth\/register\?.*signup=prompt/);
+  await page.getByLabel("Full Name").fill("Tester");
+  await page.getByLabel("Username").fill("tester");
+  await page.getByLabel("Email").fill("tester@example.com");
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: /Create Account|Sign Up|Register/i }).click();
+
+  await expect(page).toHaveURL(/\/feed$/);
+  expect(guestPreviewCalls).toBeGreaterThan(0);
+  expect(userPreviewCalls).toBe(0);
 });
 
 test("signed-in users are redirected away from onboarding", async ({ page }) => {

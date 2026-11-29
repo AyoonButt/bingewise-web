@@ -6,13 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { X, Heart, Bookmark, ListPlus, Loader2 } from "lucide-react";
 import { useUiStore } from "@/stores/ui-store";
 import { useAuthStore } from "@/stores/auth-store";
+import { useOnboardingStore } from "@/stores/onboarding-store";
 import { analytics } from "@/lib/analytics";
 import { socialSignIn, type SocialProvider } from "@/lib/auth";
-import {
-  needsOnboardingResume,
-  onboardingResumeHref,
-  promoteGuestProgress,
-} from "@/lib/onboarding-submit";
+import { promoteGuestProgress } from "@/lib/onboarding-submit";
 
 function GoogleIcon() {
   return (
@@ -62,6 +59,14 @@ export function SignupPromptModal() {
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const completePreviewStep = () => {
+    if (pathname !== "/onboarding/recommended-for-you") return;
+    const store = useOnboardingStore.getState();
+    if (!store.completedSteps.includes("recommended-for-you")) {
+      store.markStepCompleted("recommended-for-you");
+    }
+  };
+
   useEffect(() => {
     if (isOpen) analytics.logSignupPromptShown(required ? "onboarding" : "action");
   }, [isOpen, required]);
@@ -84,22 +89,18 @@ export function SignupPromptModal() {
     setError(null);
     try {
       const { user, tokenExpiresAt } = await socialSignIn(provider);
+      completePreviewStep();
       useAuthStore.getState().setSession(user, tokenExpiresAt);
-      let promoted: "saved" | "resume" | "none";
       try {
-        promoted = await promoteGuestProgress(user.userId);
+        await promoteGuestProgress(user.userId);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not save your setup.");
         close();
-        router.push(onboardingResumeHref());
+        router.push("/feed");
         return;
       }
       close();
-      router.push(
-        promoted !== "saved" && needsOnboardingResume(user.userId)
-          ? onboardingResumeHref()
-          : "/feed"
-      );
+      router.push("/feed");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
     } finally {
@@ -206,6 +207,7 @@ export function SignupPromptModal() {
           <Link
             href={`/auth/register?from=${from}&signup=prompt`}
             onClick={() => {
+              completePreviewStep();
               close();
               analytics.logSignupProviderClicked("email");
             }}

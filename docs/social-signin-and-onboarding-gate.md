@@ -111,7 +111,7 @@ Manual checks once credentials exist:
 - Google popup on desktop and mobile browsers.
 - Apple popup on Safari (native sheet) and Chrome (appleid.apple.com page); first sign-in returns the name, later sign-ins do not.
 - Apple "Hide My Email" relay address creates/links the right account.
-- Social sign-in mid-onboarding resumes at the correct step; sign-in at the final step saves preferences and lands on `/feed`.
+- Social sign-in lands on `/feed`; account creation at the final step completes setup and lands on `/feed`.
 
 ## Rollout
 

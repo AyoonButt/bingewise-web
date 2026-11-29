@@ -102,7 +102,7 @@ Files: `web/src/stores/onboarding-store.ts`, new `web/src/lib/onboarding-progres
 - Build a `stepFromCompleted()` mapper equivalent to `mobile SetupConfig.kt:64-74` so Resume lands on the correct route, not just `completedSteps.length`.
 - Update progress math from 7 to 8 steps (`src/stores/onboarding-store.ts:249-252`).
 
-Acceptance: reload at any step resumes exactly; login with matching progress offers Resume; login with another user's progress clears it; Start Fresh resets all fields.
+Acceptance: reload at any step resumes exactly; login with matching progress lands on `/feed`; login with another user's progress clears it; Start Fresh resets all fields.
 
 ### Phase 3 — Entry/routing changes
 
@@ -113,7 +113,7 @@ Files: `web/src/lib/auth.ts`, `web/src/lib/token-refresh.ts`, `web/src/app/auth/
   - Fresh visitor with no session/guest/deep link → `/onboarding`.
   - Stored account or guest → `/feed`; never auto-replay setup.
   - Register → `/onboarding?fresh=1`.
-  - Login → `/feed`, but if owned partial progress exists show Resume Setup dialog → `/onboarding?resume=1`.
+  - Login → `/feed`; existing accounts do not resume setup, and `/onboarding` offers a Sign in link.
   - Shared watchlist (`invite` / `watchlistId`) and post (`/post/[id]`, `/activity/item/[postId]`) deep links → target page as guest, no setup interruption; handled globally by `OnboardingEntryRedirect`.
 - Preserve `invite`, `watchlistId`, and `from` params through auth/setup (`src/app/auth/login/page.tsx:34-41`, `src/app/auth/register/page.tsx:40-47`).
 - Allow `/onboarding` in `guestPaths` only if all steps are guest-safe and no user-scoped calls happen before signup (`src/middleware.ts:11`).
@@ -162,7 +162,7 @@ Add Playwright e2e coverage in `web/e2e/`:
 
 - fresh visitor → onboarding → skip → re-entry banner → resume
 - register → onboarding → reload mid-step → resume → finish → `/feed`
-- login with matching progress → Resume dialog; with stale user progress → cleared
+- login with matching progress → `/feed`; with stale user progress → cleared
 - returning account → `/feed`, no setup flash
 - shared watchlist and post deep links as guest → no setup
 - refresh-token-only cookie → navigation refreshes and stays signed in
