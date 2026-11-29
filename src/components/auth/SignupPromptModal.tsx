@@ -8,7 +8,11 @@ import { useUiStore } from "@/stores/ui-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { analytics } from "@/lib/analytics";
 import { socialSignIn, type SocialProvider } from "@/lib/auth";
-import { promoteGuestProgress } from "@/lib/onboarding-submit";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+  promoteGuestProgress,
+} from "@/lib/onboarding-submit";
 
 function GoogleIcon() {
   return (
@@ -81,15 +85,21 @@ export function SignupPromptModal() {
     try {
       const { user, tokenExpiresAt } = await socialSignIn(provider);
       useAuthStore.getState().setSession(user, tokenExpiresAt);
+      let promoted: "saved" | "resume" | "none";
       try {
-        await promoteGuestProgress(user.userId);
-      } catch {
-        // The account is live even if saving local setup preferences failed.
+        promoted = await promoteGuestProgress(user.userId);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not save your setup.");
+        close();
+        router.push(onboardingResumeHref());
+        return;
       }
       close();
-      // New accounts (email or social) always start at the app home. `target`
-      // is only used for the existing-account sign-in link below.
-      router.push("/feed");
+      router.push(
+        promoted !== "saved" && needsOnboardingResume(user.userId)
+          ? onboardingResumeHref()
+          : "/feed"
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
     } finally {

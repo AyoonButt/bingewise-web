@@ -4,6 +4,7 @@ import type { SessionData } from "@/types/auth";
 import {
   ACTIVITY_UPDATE_THROTTLE_MS,
   CLOCK_SKEW_TOLERANCE_MS,
+  SESSION_INACTIVITY_MS,
   SESSION_KEY,
 } from "@/lib/session";
 
@@ -67,13 +68,52 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   loginTimestamp: null,
   lastActivityAt: null,
 
-  setUser: (user) =>
+  setUser: (user) => {
+    if (!user) {
+      clearSession();
+      set((state) => ({
+        user: null,
+        isAuthenticated: false,
+        authStatus: "guest",
+        sessionEpoch: state.sessionEpoch + 1,
+        tokenExpiresAt: null,
+        loginTimestamp: null,
+        lastActivityAt: null,
+      }));
+      return;
+    }
+
+    if (typeof window !== "undefined") {
+      const state = get();
+      const session = loadSession();
+      const tokenExpiresAt =
+        state.tokenExpiresAt ??
+        session?.tokenExpiresAt ??
+        Date.now() + SESSION_INACTIVITY_MS;
+      const loginTimestamp =
+        session?.loginTimestamp ?? state.loginTimestamp ?? Date.now();
+      const lastActivityAt =
+        session?.lastActivityAt ?? state.lastActivityAt ?? Date.now();
+      persistSession({ user, tokenExpiresAt, loginTimestamp, lastActivityAt });
+      set((current) => ({
+        user,
+        isAuthenticated: true,
+        authStatus: "authenticated",
+        sessionEpoch: current.sessionEpoch + 1,
+        tokenExpiresAt,
+        loginTimestamp,
+        lastActivityAt,
+      }));
+      return;
+    }
+
     set((state) => ({
       user,
-      isAuthenticated: !!user,
-      authStatus: user ? "authenticated" : "guest",
+      isAuthenticated: true,
+      authStatus: "authenticated",
       sessionEpoch: state.sessionEpoch + 1,
-    })),
+    }));
+  },
 
   setSession: (user, tokenExpiresAt) => {
     saveSession(user, tokenExpiresAt);
@@ -91,11 +131,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   refreshSessionData: (user, tokenExpiresAt) => {
     const session = loadSession();
+    const storedIsPrivate = session?.user?.isPrivate;
+    const mergedUser =
+      typeof user.isPrivate === "boolean" || typeof storedIsPrivate !== "boolean"
+        ? user
+        : { ...user, isPrivate: storedIsPrivate };
     const loginTimestamp = session?.loginTimestamp ?? Date.now();
     const lastActivityAt = session?.lastActivityAt ?? Date.now();
-    persistSession({ user, tokenExpiresAt, loginTimestamp, lastActivityAt });
+    persistSession({ user: mergedUser, tokenExpiresAt, loginTimestamp, lastActivityAt });
     set((state) => ({
-      user,
+      user: mergedUser,
       isAuthenticated: true,
       authStatus: "authenticated",
       sessionEpoch: state.sessionEpoch + 1,

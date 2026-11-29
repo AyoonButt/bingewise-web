@@ -13,6 +13,34 @@ export const REFRESH_TOKEN_MAX_AGE = 30 * 24 * 60 * 60;
 export const DEFAULT_TOKEN_TTL_SECONDS = 900;
 export const SESSION_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
 
+const LOCAL_LOCALE_GUARD_MS = 60 * 1000;
+
+let localLocaleWrite: {
+  userId: number;
+  language?: string;
+  region?: string;
+  at: number;
+} | null = null;
+
+export function markLocalLocaleWrite(
+  userId: number,
+  language?: string,
+  region?: string
+): void {
+  localLocaleWrite = { userId, language, region, at: Date.now() };
+}
+
+export function getRecentLocalLocaleWrite(userId?: number) {
+  if (!localLocaleWrite || !userId || localLocaleWrite.userId !== userId) {
+    return null;
+  }
+  if (Date.now() - localLocaleWrite.at > LOCAL_LOCALE_GUARD_MS) {
+    localLocaleWrite = null;
+    return null;
+  }
+  return localLocaleWrite;
+}
+
 export function isDefinitiveRefreshFailure(status: number): boolean {
   return status === 400 || status === 401 || status === 403 || status === 404;
 }

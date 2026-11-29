@@ -21,6 +21,7 @@ export function PrivacyToggle({ userId, isPrivate, onToggle }: PrivacyToggleProp
   return (
     <button
       onClick={handleToggle}
+      aria-label={isPrivate ? "Make account public" : "Make account private"}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
         isPrivate ? "bg-primary" : "bg-muted"
       }`}

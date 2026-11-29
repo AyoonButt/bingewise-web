@@ -12,7 +12,11 @@ import { login } from "@/lib/auth";
 import { acceptWatchlistInvite } from "@/lib/watchlist";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
-import { promoteGuestProgress } from "@/lib/onboarding-submit";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+  promoteGuestProgress,
+} from "@/lib/onboarding-submit";
 import { analytics } from "@/lib/analytics";
 
 const schema = z.object({
@@ -79,13 +83,17 @@ function LoginForm() {
       }
     }
 
-    await promoteGuestProgress(user.userId);
+    const promoted = await promoteGuestProgress(user.userId);
     const from = searchParams.get("from");
     const destination =
       from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/onboarding")
         ? from
         : "/feed";
-    router.push(destination);
+    router.push(
+      promoted !== "saved" && needsOnboardingResume(user.userId)
+        ? onboardingResumeHref()
+        : destination
+    );
     } catch (err: any) {
       const message = err?.message ?? "Login failed";
       const code = Number(message.match?.(/\d{3}/)?.[0]) || 0;

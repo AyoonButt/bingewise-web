@@ -12,7 +12,11 @@ import { register as registerUser } from "@/lib/auth";
 import { acceptWatchlistInvite } from "@/lib/watchlist";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
-import { promoteGuestProgress } from "@/lib/onboarding-submit";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+  promoteGuestProgress,
+} from "@/lib/onboarding-submit";
 import { isNewOnboardingEnabled } from "@/lib/session";
 import { analytics } from "@/lib/analytics";
 
@@ -35,6 +39,7 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const setSession = useAuthStore((s) => s.setSession);
   const authStatus = useAuthStore((s) => s.authStatus);
+  const userId = useAuthStore((s) => s.user?.userId);
   const closeSignupPrompt = useUiStore((s) => s.closeSignupPrompt);
   const [error, setError] = useState("");
   const [saveFailure, setSaveFailure] = useState("");
@@ -107,8 +112,9 @@ function RegisterForm() {
         }
       }
 
+      let promoted: "saved" | "resume" | "none";
       try {
-        await promoteGuestProgress(user.userId);
+        promoted = await promoteGuestProgress(user.userId);
       } catch (e) {
         const reason = e instanceof Error ? e.message : String(e);
         console.error("Failed to promote guest setup:", e);
@@ -119,8 +125,10 @@ function RegisterForm() {
         return;
       }
 
-      // A successful sign-up always starts at the app home, no matter which
-      // page or prompt opened the form (email or social go through this rule).
+      if (promoted !== "saved" && needsOnboardingResume(user.userId)) {
+        router.push(onboardingResumeHref());
+        return;
+      }
       router.push("/feed");
     } catch (err: any) {
       const message = err?.message ?? "Registration failed";
@@ -169,7 +177,13 @@ function RegisterForm() {
             </p>
             <button
               type="button"
-              onClick={() => router.push("/feed")}
+              onClick={() =>
+                router.push(
+                  needsOnboardingResume(userId)
+                    ? onboardingResumeHref()
+                    : "/feed"
+                )
+              }
               className="font-medium text-primary hover:underline"
             >
               Continue without saving &rarr;

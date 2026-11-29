@@ -101,7 +101,12 @@ function onboardingState(overrides: Record<string, unknown> = {}) {
   };
 }
 
-async function seedStorage(page: Page, overrides: Record<string, unknown> = {}, withSession = false) {
+async function seedStorage(
+  page: Page,
+  overrides: Record<string, unknown> = {},
+  withSession = false,
+  sessionOverrides: Record<string, unknown> = {}
+) {
   await page.addInitScript(
     ({ onboarding, sessionData }) => {
       localStorage.setItem("bingewise-onboarding", JSON.stringify(onboarding));
@@ -109,7 +114,12 @@ async function seedStorage(page: Page, overrides: Record<string, unknown> = {}, 
         localStorage.setItem("bingewise-session", JSON.stringify(sessionData));
       }
     },
-    { onboarding: onboardingState(overrides), sessionData: withSession ? session : null }
+    {
+      onboarding: onboardingState(overrides),
+      sessionData: withSession
+        ? { ...session, user: { ...session.user, ...sessionOverrides } }
+        : null,
+    }
   );
 }
 
@@ -158,6 +168,21 @@ async function mockApi(page: Page, refreshStatus = 200) {
   );
   await page.route("**/api/users/**", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true }) })
+  );
+  await page.route("**/api/users/*/onboarding/finalize", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        success: true,
+        profileUpdated: true,
+        vectorStored: true,
+        swipeCount: 0,
+        positiveCount: 0,
+        negativeCount: 0,
+        cacheInvalidated: true,
+      }),
+    })
   );
   await page.route("**/api/notifications/**", (route) =>
     route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ message: "Not found" }) })
@@ -232,7 +257,7 @@ test("login create-account link opens onboarding welcome", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /Stop scrolling/i })).toBeVisible();
 });
 
-test("signing in from the required create-account prompt closes it and uses the authenticated feed", async ({ page }) => {
+test("signing in from the required create-account prompt resumes unfinished setup", async ({ page }) => {
   let signedIn = false;
   let guestEndpointCallsAfterLogin = 0;
   let userFeedCalls = 0;
@@ -322,9 +347,9 @@ test("signing in from the required create-account prompt closes it and uses the 
   guestEndpointCallsAfterLogin = 0;
   await page.getByRole("button", { name: "Sign In" }).click();
 
-  await expect(page).toHaveURL(/\/feed$/);
+  await expect(page).toHaveURL(/\/onboarding\/recommended-for-you$/);
   await expect(page.getByRole("dialog", { name: "Create a free account" })).toHaveCount(0);
-  await expect.poll(() => userFeedCalls).toBeGreaterThan(0);
+  expect(userFeedCalls).toBe(0);
   expect(guestEndpointCallsAfterLogin).toBe(0);
 });
 
@@ -630,11 +655,11 @@ test("guest vibe check posts mobile-shaped vibe-slate preferences", async ({ pag
   });
 });
 
-test("create account after guest setup saves the exact backend payload and lands on feed", async ({ page }) => {
-  let profileSaved = false;
-  let profilePayload: Record<string, unknown> | null = null;
+test("guest onboarding with swipes finalizes profile and swipes, then settings shows saved values", async ({ page }) => {
+  let finalizeCalls = 0;
+  let finalizePayload: Record<string, unknown> | null = null;
   let guestRecommendationCalls = 0;
-  let claimPayload: Record<string, unknown> | null = null;
+  let profilePutCalls = 0;
   const userFeedCalls: string[] = [];
   const removedEndpointCalls: string[] = [];
   const feedResponse = {
@@ -646,6 +671,18 @@ test("create account after guest setup saves the exact backend payload and lands
     contentType: "recommendations",
     nextCursor: null,
     hasMore: false,
+  };
+  const preferences = {
+    language: "fr",
+    region: "FR",
+    minMovie: 30,
+    maxMovie: 300,
+    minTV: 10,
+    maxTV: 90,
+    oldestDate: "1990-01-01",
+    recentDate: "2025-06-15",
+    contentRatingAge: 13,
+    private: true,
   };
   await mockApi(page);
   await page.route("**/api/backend/api/recommendations/guest*", (route) => {
@@ -664,21 +701,31 @@ test("create account after guest setup saves the exact backend payload and lands
       body: JSON.stringify(feedResponse),
     });
   });
-  await page.route("**/api/backend/api/users/777/claim-onboarding", (route) => {
-    claimPayload = route.request().postDataJSON() as Record<string, unknown>;
+  await page.route("**/api/users/777/onboarding/finalize", (route) => {
+    finalizeCalls += 1;
+    finalizePayload = route.request().postDataJSON() as Record<string, unknown>;
     return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
         success: true,
         userId: 777,
+        profileUpdated: true,
         vectorStored: true,
         swipeCount: 2,
         positiveCount: 1,
         negativeCount: 1,
+        cacheInvalidated: true,
       }),
     });
   });
+  await page.route("**/api/users/777/preferences", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(preferences),
+    })
+  );
   await page.route("**/api/auth/register", (route) =>
     route.fulfill({
       status: 200,
@@ -687,15 +734,16 @@ test("create account after guest setup saves the exact backend payload and lands
     })
   );
   await page.route("**/api/users/777", (route) => {
-    if (route.request().method() === "PUT") {
-      profileSaved = true;
-      profilePayload = route.request().postDataJSON() as Record<string, unknown>;
-    }
+    if (route.request().method() === "PUT") profilePutCalls += 1;
     return route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ success: true }),
     });
+  });
+  await page.route("**/api/users/777/claim-onboarding", (route) => {
+    removedEndpointCalls.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
   });
   await page.route("**/api/notifications/777/settings", (route) => {
     removedEndpointCalls.push(route.request().url());
@@ -721,13 +769,12 @@ test("create account after guest setup saves the exact backend payload and lands
     preferredGenres: [28],
     avoidedGenres: [18],
     vibeLikedGenres: [878],
-    // 18 is already a hard avoid and must not be duplicated as soft.
     vibeSoftAvoidedGenres: [35, 18],
     vibeExcludedTmdbIds: [999, 999],
     vibeDeckProgress: {
       deck: [101, 102],
       cursor: 2,
-      decisions: { 101: "liked", 102: "soft-avoid" },
+      decisions: { 101: "liked", 102: "soft-avoid", 103: "none" },
     },
     notificationsEnabled: false,
     isPrivateAccount: true,
@@ -751,44 +798,36 @@ test("create account after guest setup saves the exact backend payload and lands
   guestRecommendationCalls = 0;
   await page.getByRole("button", { name: /Create Account|Sign Up|Register/i }).click();
 
-  await expect(page).toHaveURL(/\/feed/);
+  await expect(page).toHaveURL(/\/feed$/);
   await expect.poll(() => userFeedCalls.length).toBeGreaterThan(0);
   expect(userFeedCalls[0]).toContain("/api/recommendations/777/fr-FR");
   expect(guestRecommendationCalls).toBe(0);
-  expect(claimPayload).toEqual({
-    preferences: {
-      providerIds: [8],
+  expect(finalizeCalls).toBe(1);
+  expect(finalizePayload).toEqual({
+    profile: {
+      language: "fr",
+      region: "FR",
+      minMovie: 30,
+      maxMovie: 300,
+      minTV: 10,
+      maxTV: 90,
+      oldestDate: "1990-01-01",
+      recentDate: "2025-06-15",
+      isPrivate: true,
       contentRatingAge: 13,
+      contentLanguagePreference: "PREFER_SELECTED",
+      subscriptions: [8],
+      genres: [28, 878],
+      avoidGenres: [18],
+      softAvoidGenreIds: [35],
+      excludedTmdbIds: [999],
     },
     swipes: [
       { tmdbId: 101, direction: "right" },
       { tmdbId: 102, direction: "left" },
     ],
   });
-  expect(profileSaved).toBe(true);
-  // Exact match: no extra/mis-cased keys are accepted by the strict backend
-  // ObjectMapper, and no value may be dropped or moved into the wrong field.
-  expect(profilePayload).toEqual({
-    language: "fr",
-    region: "FR",
-    // The backend treats null as "no change", so unbounded sentinels are sent
-    // explicitly rather than dropped.
-    minMovie: 30,
-    maxMovie: 300,
-    minTV: 10,
-    maxTV: 90,
-    oldestDate: "1990-01-01",
-    recentDate: "2025-06-15",
-    isPrivate: true,
-    contentRatingAge: 13,
-    contentLanguagePreference: "PREFER_SELECTED",
-    subscriptions: [8],
-    genres: [28, 878],
-    avoidGenres: [18],
-    softAvoidGenreIds: [35],
-    excludedTmdbIds: [999],
-  });
-  // These endpoints do not exist on the backend; no request should be made.
+  expect(profilePutCalls).toBe(0);
   expect(removedEndpointCalls).toEqual([]);
   const localNotifications = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bingewise-notification-preferences") ?? "{}")
@@ -798,6 +837,27 @@ test("create account after guest setup saves the exact backend payload and lands
     JSON.parse(localStorage.getItem("bingewise-onboarding") ?? "{}")
   );
   expect(stored.state?.completedSteps ?? []).toEqual([]);
+
+  await page.context().addCookies([
+    { name: "accessToken", value: "access-token", url: "http://localhost:3000" },
+  ]);
+  await page.goto("/settings/preferences");
+  await expect(page.getByRole("button", { name: "French" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "France" })).toBeVisible();
+
+  await page.goto("/settings/media");
+  const movieCard = page.locator("div.card").filter({ hasText: "Movie Duration (minutes)" });
+  await expect(movieCard.getByRole("spinbutton").nth(0)).toHaveValue("30");
+  await expect(movieCard.getByRole("spinbutton").nth(1)).toHaveValue("300");
+  const tvCard = page.locator("div.card").filter({ hasText: "TV Episode Duration (minutes)" });
+  await expect(tvCard.getByRole("spinbutton").nth(0)).toHaveValue("10");
+  await expect(tvCard.getByRole("spinbutton").nth(1)).toHaveValue("90");
+  const dateCard = page.locator("div.card").filter({ hasText: "Release Year Range" });
+  await expect(dateCard.getByRole("spinbutton").nth(0)).toHaveValue("1990");
+  await expect(dateCard.getByRole("spinbutton").nth(1)).toHaveValue("2025");
+
+  await page.goto("/settings/privacy");
+  await expect(page.getByText("Only approved followers can see your posts")).toBeVisible();
 });
 
 test("email sign-up from a shared link still lands on the app home", async ({ page }) => {
@@ -838,7 +898,7 @@ test("create account shows save error with backend reason and a way forward", as
       body: JSON.stringify(authResponse),
     })
   );
-  await page.route("**/api/users/777", (route) =>
+  await page.route("**/api/users/777/onboarding/finalize", (route) =>
     route.fulfill({
       status: 500,
       contentType: "application/json",
@@ -870,7 +930,81 @@ test("create account shows save error with backend reason and a way forward", as
   await expect(page.getByText(/Profile save failed/)).toBeVisible();
   await expect(page.getByText(/Your account is ready/)).toBeVisible();
   await page.getByRole("button", { name: /Continue without saving/ }).click();
-  await expect(page).toHaveURL(/\/feed/);
+  await expect(page).toHaveURL(/\/onboarding/);
+});
+
+test("finalize must report success before setup is complete", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/api/users/777/onboarding/finalize", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: false }),
+    })
+  );
+  await page.route("**/api/auth/register", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(authResponse),
+    })
+  );
+  await seedStorage(page, {
+    completedSteps: [
+      "welcome",
+      "region-language",
+      "content-rating",
+      "streaming-services",
+      "stay-connected",
+      "vibe-check",
+      "taste-calibration",
+      "recommended-for-you",
+    ],
+  });
+
+  await page.goto("/auth/register?from=/onboarding/recommended-for-you");
+  await page.getByLabel("Full Name").fill("Tester");
+  await page.getByLabel("Username").fill("tester");
+  await page.getByLabel("Email").fill("tester@example.com");
+  await page.getByLabel("Password").fill("password123");
+  await page.getByRole("button", { name: /Create Account|Sign Up|Register/i }).click();
+
+  await expect(page).toHaveURL(/\/auth\/register/);
+  await expect(page.getByText(/Onboarding could not be finalized/)).toBeVisible();
+});
+
+test("privacy settings reads the effective flag and persists toggles in the session", async ({ page }) => {
+  const privacyWrites: boolean[] = [];
+  await mockApi(page);
+  await page.route("**/api/users/777/preferences", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ private: false }),
+    })
+  );
+  await page.route("**/api/users/777/update-privacy", (route) => {
+    const body = route.request().postDataJSON() as { isPrivate?: boolean };
+    privacyWrites.push(body.isPrivate === true);
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, isPrivate: body.isPrivate }),
+    });
+  });
+  await seedStorage(page, {}, true, { isPrivate: true });
+  await page.context().addCookies([
+    { name: "accessToken", value: "access-token", url: "http://localhost:3000" },
+  ]);
+
+  await page.goto("/settings/privacy");
+  await expect(page.getByText("Anyone can see your posts")).toBeVisible();
+  await page.getByRole("button", { name: "Make account private" }).click();
+  await expect.poll(() => privacyWrites).toEqual([true]);
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bingewise-session") ?? "{}")
+  );
+  expect(stored.user?.isPrivate).toBe(true);
 });
 
 test("region-language step asks locale and original-language preference only", async ({ page }) => {

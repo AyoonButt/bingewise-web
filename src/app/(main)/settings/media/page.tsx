@@ -25,15 +25,17 @@ interface MediaPreferences {
 }
 
 const DEFAULT_PREFS: MediaPreferences = {
-  minMovieDuration: 60,
-  maxMovieDuration: 240,
-  minTvDuration: 20,
-  maxTvDuration: 120,
-  startYear: 1970,
-  endYear: new Date().getFullYear(),
+  minMovieDuration: 0,
+  maxMovieDuration: 300,
+  minTvDuration: 0,
+  maxTvDuration: 90,
+  startYear: 1900,
+  endYear: 2099,
 };
 
-const CURRENT_YEAR = new Date().getFullYear();
+const MOVIE_MAX_DURATION = 300;
+const TV_MAX_DURATION = 90;
+const UNBOUNDED_END_YEAR = 2099;
 
 export default function MediaPreferencesPage() {
   const user = useAuthStore((s) => s.user);
@@ -153,7 +155,7 @@ export default function MediaPreferencesPage() {
               value={prefs.maxMovieDuration}
               onChange={(e) => update("maxMovieDuration", Number(e.target.value))}
               min={prefs.minMovieDuration}
-              max={600}
+              max={MOVIE_MAX_DURATION}
               className="input-base"
             />
           </div>
@@ -182,7 +184,7 @@ export default function MediaPreferencesPage() {
               value={prefs.maxTvDuration}
               onChange={(e) => update("maxTvDuration", Number(e.target.value))}
               min={prefs.minTvDuration}
-              max={600}
+              max={TV_MAX_DURATION}
               className="input-base"
             />
           </div>
@@ -200,7 +202,7 @@ export default function MediaPreferencesPage() {
               value={prefs.startYear}
               onChange={(e) => update("startYear", Number(e.target.value))}
               min={1900}
-              max={CURRENT_YEAR}
+              max={UNBOUNDED_END_YEAR}
               className="input-base"
             />
           </div>
@@ -211,7 +213,7 @@ export default function MediaPreferencesPage() {
               value={prefs.endYear}
               onChange={(e) => update("endYear", Number(e.target.value))}
               min={prefs.startYear}
-              max={CURRENT_YEAR + 2}
+              max={UNBOUNDED_END_YEAR}
               className="input-base"
             />
           </div>

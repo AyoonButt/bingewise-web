@@ -4,6 +4,10 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { FIRST_VISIT_KEY, isNewOnboardingEnabled } from "@/lib/session";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+} from "@/lib/onboarding-submit";
 
 /** Shared links that open one specific post, as opposed to a feed/list page. */
 function isPostDeepLink(pathname: string): boolean {
@@ -21,6 +25,13 @@ export function OnboardingEntryRedirect() {
   const router = useRouter();
   const pathname = usePathname();
   const authStatus = useAuthStore((s) => s.authStatus);
+  const userId = useAuthStore((s) => s.user?.userId);
+
+  useEffect(() => {
+    if (authStatus === "restoring" || pathname !== "/feed") return;
+    if (!needsOnboardingResume(userId)) return;
+    router.replace(onboardingResumeHref());
+  }, [authStatus, pathname, router, userId]);
 
   useEffect(() => {
     if (!isNewOnboardingEnabled()) return;

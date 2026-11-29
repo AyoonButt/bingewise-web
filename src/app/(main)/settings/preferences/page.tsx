@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import { markLocalLocaleWrite } from "@/lib/session";
 import { FULL_LANGUAGES, FULL_REGIONS } from "@/lib/locales";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { ChevronLeft, Loader2, Check } from "lucide-react";
@@ -38,6 +39,7 @@ export default function PreferencesPage() {
         method: "PUT",
         body: JSON.stringify({ language, region }),
       });
+      markLocalLocaleWrite(user.userId, language, region);
       setUser({ ...user, ...({ language, region } as Partial<typeof user>) });
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);

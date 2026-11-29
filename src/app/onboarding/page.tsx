@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Sparkles, Tv, Shield, Bell, List, CheckCircle2, ChevronRight, RotateCcw } from "lucide-react";
@@ -12,6 +12,10 @@ import { useUiStore } from "@/stores/ui-store";
 import { onboardingProgressPercent } from "@/lib/onboarding-progress";
 import { analytics } from "@/lib/analytics";
 import { isOnboardingAccountGateEnabled } from "@/lib/session";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+} from "@/lib/onboarding-submit";
 import { WelcomeBackdrop } from "@/components/onboarding/WelcomeBackdrop";
 
 function acquisitionSource(): string | undefined {
@@ -46,17 +50,26 @@ export default function OnboardingWelcomePage() {
   const gateEnabled = isOnboardingAccountGateEnabled();
   const [showDetails, setShowDetails] = useState(false);
 
-  const handleSkip = () => {
-    analytics.logOnboardingExited(
-      "welcome",
-      authStatus === "authenticated" ? "/feed" : gateEnabled ? "signup_prompt" : "/feed?guest=1"
-    );
-    if (authStatus === "authenticated") return;
-    if (gateEnabled) {
+  const handleSkip = (event?: MouseEvent<HTMLElement>) => {
+    event?.preventDefault();
+    if (authStatus !== "authenticated" && gateEnabled) {
+      analytics.logOnboardingExited("welcome", "signup_prompt");
       openSignupPrompt({ required: true, destination: "/feed" });
-    } else {
-      router.push("/feed?guest=1");
+      return;
     }
+    if (needsOnboardingResume(userId || undefined)) {
+      const resumeHref = onboardingResumeHref();
+      analytics.logOnboardingExited("welcome", resumeHref);
+      router.push(resumeHref);
+      return;
+    }
+    if (authStatus === "authenticated") {
+      analytics.logOnboardingExited("welcome", "/feed");
+      router.push("/feed");
+      return;
+    }
+    analytics.logOnboardingExited("welcome", "/feed?guest=1");
+    router.push("/feed?guest=1");
   };
 
   useEffect(() => {
@@ -102,7 +115,7 @@ export default function OnboardingWelcomePage() {
         {authStatus === "authenticated" ? (
           <Link
             href="/feed"
-            onClick={() => handleSkip()}
+            onClick={handleSkip}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Skip setup

@@ -1,16 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { apiClient } from "@/lib/api-client";
 import { PrivacyToggle } from "@/components/settings/PrivacyToggle";
 import { ChevronLeft, Shield, Lock, Globe } from "lucide-react";
 
 export default function PrivacyPage() {
   const user = useAuthStore((s) => s.user);
-  const [isPrivate, setIsPrivate] = useState(user?.isPrivate ?? false);
+  const setUser = useAuthStore((s) => s.setUser);
+  const [isPrivate, setIsPrivate] = useState(false);
+
+  useEffect(() => {
+    if (!user?.userId) return;
+    apiClient<{ private?: boolean; isPrivate?: boolean }>(
+      `/api/users/${user.userId}/preferences`
+    )
+      .then((prefs) => {
+        const effective = prefs?.private ?? prefs?.isPrivate;
+        if (typeof effective === "boolean") setIsPrivate(effective);
+      })
+      .catch(() => {});
+  }, [user?.userId]);
 
   if (!user) return null;
+
+  const handleToggle = async (next: boolean) => {
+    setIsPrivate(next);
+    setUser({ ...user, isPrivate: next });
+  };
 
   return (
     <div className="space-y-6">
@@ -57,7 +76,7 @@ export default function PrivacyPage() {
             <PrivacyToggle
               userId={user.userId}
               isPrivate={isPrivate}
-              onToggle={setIsPrivate}
+              onToggle={handleToggle}
             />
           </div>
         </div>

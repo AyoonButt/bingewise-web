@@ -1,31 +1,86 @@
 import { apiClient } from "@/lib/api-client";
 import { writeLocalNotificationPreferences } from "@/lib/notification-preferences";
-import { SESSION_KEY } from "@/lib/session";
+import { markLocalLocaleWrite, SESSION_KEY } from "@/lib/session";
 import type { SessionData } from "@/types/auth";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
+
+const FINALIZED_KEY = "bingewise-onboarding-finalized";
+
+interface FinalizeRecord {
+  userId: number;
+  at: number;
+}
+
+interface FinalizeOnboardingResponse {
+  success?: boolean;
+  userId?: number;
+  profileUpdated?: boolean;
+  vectorStored?: boolean;
+  swipeCount?: number;
+  positiveCount?: number;
+  negativeCount?: number;
+  cacheInvalidated?: boolean;
+}
 
 function uniqueNumbers(values: number[]): number[] {
   return Array.from(new Set(values));
 }
 
-/**
- * Keys here must match the backend's UserUpdate DTO exactly. That DTO is bound
- * with a strict ObjectMapper, so unknown keys (including the store's client-only
- * `vibe*` names) produce a 400 instead of being ignored.
- */
+function readFinalizeRecord(): FinalizeRecord | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(FINALIZED_KEY);
+    return raw ? (JSON.parse(raw) as FinalizeRecord) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function markOnboardingFinalized(userId: number): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(FINALIZED_KEY, JSON.stringify({ userId, at: Date.now() }));
+}
+
+export function clearOnboardingFinalized(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(FINALIZED_KEY);
+}
+
+export function isOnboardingFinalized(userId?: number): boolean {
+  if (!userId) return false;
+  return readFinalizeRecord()?.userId === userId;
+}
+
+export function hasCompletedVibeCheck(): boolean {
+  const state = useOnboardingStore.getState();
+  if (
+    state.completedSteps.includes("vibe-check") ||
+    state.completedSteps.includes("genres")
+  ) {
+    return true;
+  }
+  return Object.keys(state.vibeDeckProgress?.decisions ?? {}).length > 0;
+}
+
+export function needsOnboardingResume(userId?: number): boolean {
+  return !!userId && hasCompletedVibeCheck() && !isOnboardingFinalized(userId);
+}
+
+export function onboardingResumeHref(): string {
+  const state = useOnboardingStore.getState();
+  if (state.completedSteps.includes("recommended-for-you")) return "/onboarding";
+  const route = state.getResumeRoute();
+  return route.startsWith("/onboarding") ? route : "/onboarding";
+}
+
 export function buildOnboardingPayload() {
   const state = useOnboardingStore.getState();
   const providers =
     state.orderedSelectedProviders.length > 0
       ? state.orderedSelectedProviders
       : state.selectedProviders;
-  // preferredGenres/avoidedGenres already carry drag order. The legacy
-  // ordered* genre fields are never written by any step, so using them here
-  // would let stale persisted values override the user's current choices.
   const genres = uniqueNumbers([...state.preferredGenres, ...state.vibeLikedGenres]);
-  // Vibe rejects are soft ranking signals, not hard exclusions. They must stay
-  // in softAvoidGenreIds so the backend can demote rather than hide them.
   const avoidGenres = uniqueNumbers(state.avoidedGenres).filter(
     (id) => !genres.includes(id)
   );
@@ -36,9 +91,6 @@ export function buildOnboardingPayload() {
   return {
     language: state.language.split("-")[0] || "en",
     region: state.region,
-    // The backend treats null as "leave this field unchanged", not "no limit".
-    // Onboarding's unbounded sentinels (0/300 for movies, 0/90 for TV) must be
-    // sent explicitly or a new account keeps the server defaults (60/180/20/90).
     minMovie: state.minMovieDuration,
     maxMovie: state.maxMovieDuration,
     minTV: state.minTvDuration,
@@ -59,36 +111,20 @@ export function buildOnboardingPayload() {
   };
 }
 
-async function claimOnboardingVector(userId: number) {
-  const state = useOnboardingStore.getState();
-  const decisions = state.vibeDeckProgress?.decisions ?? {};
-  const swipes = Object.entries(decisions).map(([tmdbId, decision]) => ({
-    tmdbId: Number(tmdbId),
-    direction: decision === "liked" ? "right" : "left",
-  }));
-  if (!swipes.length) return;
-
-  const providers = state.orderedSelectedProviders.length > 0
-    ? state.orderedSelectedProviders
-    : state.selectedProviders;
-
-  try {
-    await apiClient(`/api/users/${userId}/claim-onboarding`, {
-      method: "POST",
-      body: JSON.stringify({
-        preferences: {
-          providerIds: providers,
-          contentRatingAge: state.contentRating,
-        },
-        swipes,
-      }),
-    });
-  } catch (error) {
-    console.error("Failed to build onboarding vector", error);
-  }
+function buildOnboardingSwipes() {
+  const decisions = useOnboardingStore.getState().vibeDeckProgress?.decisions ?? {};
+  return Object.entries(decisions).flatMap(([tmdbId, decision]) => {
+    if (decision !== "liked" && decision !== "soft-avoid") return [];
+    return [
+      {
+        tmdbId: Number(tmdbId),
+        direction: decision === "liked" ? "right" : "left",
+      },
+    ];
+  });
 }
 
-function markSetupCompleteLocally(language?: string, region?: string) {
+function markSetupCompleteLocally(language?: string, region?: string, isPrivate?: boolean) {
   const auth = useAuthStore.getState();
   if (!auth.user) return;
   let tokenExpiresAt = auth.tokenExpiresAt ?? Date.now() + 30 * 24 * 60 * 60 * 1000;
@@ -101,12 +137,14 @@ function markSetupCompleteLocally(language?: string, region?: string) {
       tokenExpiresAt = auth.tokenExpiresAt ?? Date.now() + 30 * 24 * 60 * 60 * 1000;
     }
   }
+  markLocalLocaleWrite(auth.user.userId, language, region);
   auth.refreshSessionData(
     {
       ...auth.user,
       needsSetup: false,
       language: language || auth.user.language,
       region: region || auth.user.region,
+      ...(isPrivate === undefined ? {} : { isPrivate }),
     },
     tokenExpiresAt
   );
@@ -116,27 +154,29 @@ export async function submitOnboarding(): Promise<void> {
   const userId = useAuthStore.getState().user?.userId;
   if (!userId) throw new Error("Sign in to save your preferences");
 
+  clearOnboardingFinalized();
   const state = useOnboardingStore.getState();
-  const payload = buildOnboardingPayload();
+  const profile = buildOnboardingPayload();
+  const swipes = buildOnboardingSwipes();
 
-  // This is the only onboarding write the backend can actually persist.
-  await apiClient(`/api/users/${userId}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-  });
-  await claimOnboardingVector(userId);
+  const response = await apiClient<FinalizeOnboardingResponse>(
+    `/api/users/${userId}/onboarding/finalize`,
+    {
+      method: "POST",
+      body: JSON.stringify({ profile, swipes }),
+    }
+  );
+  if (response?.success !== true) {
+    throw new Error("Onboarding could not be finalized");
+  }
 
-  // There is no backend notification-settings endpoint, and only the master
-  // choice can actually be enforced on web by registering/unregistering this
-  // device. Keep that one choice locally instead of POSTing to a 404 route.
+  markOnboardingFinalized(userId);
+
   writeLocalNotificationPreferences(userId, {
     masterEnabled: state.notificationsEnabled,
   });
 
-  // The backend has no complete-setup endpoint; needsSetup is response-only.
-  // Mark it complete in the local session so the client does not loop back into
-  // onboarding. Login/refresh already report needsSetup: false.
-  markSetupCompleteLocally(state.language, state.region);
+  markSetupCompleteLocally(state.language, state.region, profile.isPrivate);
 }
 
 export async function promoteGuestProgress(userId: number): Promise<"saved" | "resume" | "none"> {

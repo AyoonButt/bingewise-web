@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type MouseEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { analytics } from "@/lib/analytics";
 import { isOnboardingAccountGateEnabled } from "@/lib/session";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+} from "@/lib/onboarding-submit";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { SignupPromptModal } from "@/components/auth/SignupPromptModal";
@@ -33,6 +37,7 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const authStatus = useAuthStore((s) => s.authStatus);
+  const userId = useAuthStore((s) => s.user?.userId);
   const openSignupPrompt = useUiStore((s) => s.openSignupPrompt);
   const currentStep = steps.findIndex((s) => s.href === pathname);
   const stepIndex = currentStep >= 0 ? currentStep : (legacySteps[pathname] ?? 0);
@@ -44,17 +49,26 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
     analytics.logOnboardingStepViewed(stepId);
   }, [authStatus, stepId]);
 
-  const handleSkip = () => {
-    analytics.logOnboardingExited(
-      stepId,
-      authStatus === "authenticated" ? "/feed" : gateEnabled ? "signup_prompt" : "/feed?guest=1"
-    );
-    if (authStatus === "authenticated") return;
-    if (gateEnabled) {
+  const handleSkip = (event?: MouseEvent<HTMLElement>) => {
+    event?.preventDefault();
+    if (authStatus !== "authenticated" && gateEnabled) {
+      analytics.logOnboardingExited(stepId, "signup_prompt");
       openSignupPrompt({ required: true, destination: "/feed" });
-    } else {
-      router.push("/feed?guest=1");
+      return;
     }
+    if (needsOnboardingResume(userId)) {
+      const resumeHref = onboardingResumeHref();
+      analytics.logOnboardingExited(stepId, resumeHref);
+      router.push(resumeHref);
+      return;
+    }
+    if (authStatus === "authenticated") {
+      analytics.logOnboardingExited(stepId, "/feed");
+      router.push("/feed");
+      return;
+    }
+    analytics.logOnboardingExited(stepId, "/feed?guest=1");
+    router.push("/feed?guest=1");
   };
 
   return (
@@ -63,7 +77,7 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
         {authStatus === "authenticated" ? (
           <Link
             href="/feed"
-            onClick={() => analytics.logOnboardingExited(stepId, "/feed")}
+            onClick={handleSkip}
             className="text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Skip

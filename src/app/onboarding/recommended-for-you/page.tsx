@@ -15,7 +15,11 @@ import { useUiStore } from "@/stores/ui-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchOnboardingPosts } from "@/lib/onboarding-preview";
-import { submitOnboarding } from "@/lib/onboarding-submit";
+import {
+  needsOnboardingResume,
+  onboardingResumeHref,
+  submitOnboarding,
+} from "@/lib/onboarding-submit";
 import { tmdbImage } from "@/lib/tmdb";
 import { isOnboardingAccountGateEnabled } from "@/lib/session";
 import type { PostDto } from "@/types/post";
@@ -105,13 +109,16 @@ export default function RecommendedForYouPage() {
     // before finishing; account creation promotes the saved progress.
     // With the soft gate, they can keep their local progress and resume later.
     if (!user?.userId) {
-      analytics.logSetupCompleted();
       if (gateEnabled) {
+        analytics.logSetupCompleted();
         openSignupPrompt({ required: true, destination: "/feed" });
         return;
       }
-      analytics.logOnboardingExited("recommended-for-you", feedHref);
-      router.push(feedHref);
+      const exitHref = needsOnboardingResume(user?.userId)
+        ? onboardingResumeHref()
+        : feedHref;
+      analytics.logOnboardingExited("recommended-for-you", exitHref);
+      router.push(exitHref);
       return;
     }
 

@@ -20,6 +20,7 @@ import { NotificationInitializer } from "./NotificationInitializer";
 import { AnalyticsInitializer } from "./AnalyticsInitializer";
 import {
   DEFAULT_TOKEN_TTL_SECONDS,
+  getRecentLocalLocaleWrite,
   SESSION_KEY,
   SESSION_REFRESH_INTERVAL_MS,
 } from "@/lib/session";
@@ -157,28 +158,29 @@ function AuthInitializer() {
             sessionRestoredLogged.current = true;
           }
           let user = result.user;
-          // Auth responses often omit or lag behind language/region changes.
-          // Prefer the persisted preferences, then the locally refreshed user,
-          // so onboarding's locale survives a reload.
           const prefs = await apiClient<{
             language?: string;
             region?: string;
           }>(`/api/users/${user.userId}/preferences`).catch(() => null);
           if (isStale()) return;
-          if (prefs?.language && prefs?.region) {
+          const current = useAuthStore.getState();
+          const localLocale = getRecentLocalLocaleWrite(user.userId);
+          if (localLocale) {
+            user = {
+              ...user,
+              language: localLocale.language ?? current.user?.language ?? user.language,
+              region: localLocale.region ?? current.user?.region ?? user.region,
+            };
+          } else if (prefs?.language && prefs?.region) {
             user = { ...user, language: prefs.language, region: prefs.region };
-          } else {
-            const current = useAuthStore.getState();
-            if (current.user?.userId === user.userId) {
-              user = {
-                ...user,
-                language: current.user.language ?? user.language,
-                region: current.user.region ?? user.region,
-              };
-            }
+          } else if (current.user?.userId === user.userId) {
+            user = {
+              ...user,
+              language: current.user.language ?? user.language,
+              region: current.user.region ?? user.region,
+            };
           }
           if (isStale()) return;
-          const current = useAuthStore.getState();
           const tokenExpiresAt =
             Date.now() + (result.expiresIn ?? DEFAULT_TOKEN_TTL_SECONDS) * 1000;
           if (current.isAuthenticated && current.user?.userId === user.userId) {
