@@ -11,10 +11,10 @@ function apiErrorMessage(body: unknown, status: number): string {
   return `API error: ${status}`;
 }
 
-async function fetchWithAuth<T>(
+async function fetchWithAuthRaw(
   path: string,
   options: RequestInit = {}
-): Promise<T> {
+): Promise<Response> {
   const url = `/api/backend/${path.replace(/^\//, "")}`;
 
   const res = await fetch(url, {
@@ -48,7 +48,7 @@ async function fetchWithAuth<T>(
         const errorBody = await retryRes.json().catch(() => null);
         throw new Error(apiErrorMessage(errorBody, retryRes.status));
       }
-      return retryRes.json();
+      return retryRes;
     }
     if (result.status === "unauthorized") {
       // Only hard-logout when there was a real session to lose. Guests (never
@@ -72,11 +72,25 @@ async function fetchWithAuth<T>(
     useAuthStore.getState().touchActivity();
   }
 
-  if (res.status === 204) {
-    return null as T;
-  }
+  return res;
+}
 
+async function fetchWithAuth<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const res = await fetchWithAuthRaw(path, options);
+  if (res.status === 204) return null as T;
   return res.json();
+}
+
+export async function apiClientWithHeaders<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<{ data: T; headers: Headers }> {
+  const res = await fetchWithAuthRaw(path, options);
+  const data = res.status === 204 ? (null as T) : await res.json();
+  return { data, headers: res.headers };
 }
 
 export { fetchWithAuth as apiClient };

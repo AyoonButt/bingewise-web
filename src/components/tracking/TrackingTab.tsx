@@ -34,7 +34,7 @@ function candidateFromEntry(entry: TitleTrackingDto): TrackCandidate {
 
 export function TrackingTab({ userId }: { userId: number | undefined }) {
   const [status, setStatus] = useState<ViewingStatus>("watching");
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(1);
   const openSubdialog = useTrackingSheetStore((s) => s.openSubdialog);
   const query = useTrackingQuery(userId, status, page, 20);
 
@@ -57,7 +57,7 @@ export function TrackingTab({ userId }: { userId: number | undefined }) {
   const handleStatusChange = (next: ViewingStatus) => {
     if (next === status) return;
     setStatus(next);
-    setPage(0);
+    setPage(1);
   };
 
   const openEntry = (entry: TitleTrackingDto, progress = false) => {
@@ -142,7 +142,7 @@ function StatusChip({
   active: boolean;
   onClick: () => void;
 }) {
-  const countQuery = useTrackingQuery(userId, status, 0, 1);
+  const countQuery = useTrackingQuery(userId, status, 1, 1);
   return (
     <button
       type="button"

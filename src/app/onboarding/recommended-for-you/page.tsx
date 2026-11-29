@@ -14,7 +14,10 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchOnboardingPosts } from "@/lib/onboarding-preview";
+import {
+  fetchOnboardingPosts,
+  type FetchOnboardingPostsInput,
+} from "@/lib/onboarding-preview";
 import {
   needsOnboardingResume,
   onboardingResumeHref,
@@ -27,6 +30,23 @@ import { analytics } from "@/lib/analytics";
 
 function uniqueNumbers(values: number[]): number[] {
   return Array.from(new Set(values));
+}
+
+function interleavePosts(...lists: PostDto[][]): PostDto[] {
+  const result: PostDto[] = [];
+  const seen = new Set<number | string>();
+  const maxLength = Math.max(0, ...lists.map((list) => list.length));
+  for (let index = 0; index < maxLength; index += 1) {
+    for (const list of lists) {
+      const post = list[index];
+      if (!post) continue;
+      const key = post.postId ?? `${post.tmdbId}:${post.type ?? ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(post);
+    }
+  }
+  return result;
 }
 
 function preservedQuery(): string {
@@ -59,7 +79,7 @@ export default function RecommendedForYouPage() {
     setError(null);
     try {
       const state = useOnboardingStore.getState();
-      const posts = await fetchOnboardingPosts({
+      const input: FetchOnboardingPostsInput = {
         userId: user?.userId,
         language: state.language,
         region: state.region,
@@ -75,8 +95,20 @@ export default function RecommendedForYouPage() {
         excludedTmdbIds: state.vibeExcludedTmdbIds,
         contentLanguagePreference: state.contentLanguagePreference,
         limit: 6,
-      });
-      setItems(posts.slice(0, 6));
+      };
+      const [movieResult, tvResult] = await Promise.allSettled([
+        fetchOnboardingPosts({ ...input, mediaType: "movie" }),
+        fetchOnboardingPosts({ ...input, mediaType: "tv" }),
+      ]);
+      if (movieResult.status === "rejected" && tvResult.status === "rejected") {
+        throw movieResult.reason;
+      }
+      setItems(
+        interleavePosts(
+          movieResult.status === "fulfilled" ? movieResult.value : [],
+          tvResult.status === "fulfilled" ? tvResult.value : []
+        ).slice(0, 6)
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load preview");
     } finally {

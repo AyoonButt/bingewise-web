@@ -126,7 +126,7 @@ function useTrackingEnabled(userId: number | undefined, extra = true): boolean {
 export function useTrackingQuery(
   userId: number | undefined,
   status: ViewingStatus,
-  page = 0,
+  page = 1,
   pageSize = 20
 ) {
   const enabled = useTrackingEnabled(userId);

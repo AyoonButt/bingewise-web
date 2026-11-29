@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { buildBackendPreferences } from "@/lib/backend-preferences";
+import { backendResponseHeaders } from "@/lib/backend-response-headers";
 
 export async function POST(request: NextRequest) {
   const cookieStore = await cookies();
@@ -18,9 +19,10 @@ export async function POST(request: NextRequest) {
   const preferences = buildBackendPreferences(raw as Record<string, unknown>);
   const { searchParams } = request.nextUrl;
   const limit = searchParams.get("limit") ?? "10";
+  const mediaType = searchParams.get("mediaType")?.toLowerCase() === "tv" ? "tv" : "movie";
   const params = new URLSearchParams({
     userId: String(preferences.userId),
-    mediaType: "movie",
+    mediaType,
     limit,
   });
 
@@ -34,10 +36,14 @@ export async function POST(request: NextRequest) {
     body: JSON.stringify(preferences),
   });
 
+  const headers = backendResponseHeaders(res);
   if (!res.ok) {
-    return NextResponse.json({ message: "Failed to load recommendations" }, { status: res.status });
+    return NextResponse.json(
+      { message: "Failed to load recommendations" },
+      { status: res.status, headers }
+    );
   }
 
   const data = await res.json();
-  return NextResponse.json(data);
+  return NextResponse.json(data, { headers });
 }

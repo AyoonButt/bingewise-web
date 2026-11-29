@@ -22,6 +22,7 @@ export default function FeedPage() {
     posts,
     loadMore,
     refresh,
+    rescore,
     isLoading,
     isFetchingNextPage,
     isRefreshing,
@@ -62,9 +63,11 @@ export default function FeedPage() {
       apiClient("/api/not-interested", {
         method: "POST",
         body: JSON.stringify({ userId: user.userId, postId }),
-      }).catch(() => {});
+      })
+        .then(() => rescore(locale))
+        .catch(() => {});
     },
-    [posts]
+    [locale, posts, rescore]
   );
   const visiblePosts = useMemo(
     () => posts.filter((p) => p.postId == null || !hiddenIds.has(p.postId)),

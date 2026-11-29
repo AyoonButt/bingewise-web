@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendResponseHeaders } from "@/lib/backend-response-headers";
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";
 
@@ -16,20 +17,21 @@ export async function GET(request: NextRequest) {
 
   const clientIp =
     request.headers.get("x-forwarded-for") ?? request.headers.get("x-real-ip");
-  const headers: Record<string, string> = {};
-  if (clientIp) headers["X-Forwarded-For"] = clientIp;
+  const requestHeaders: Record<string, string> = {};
+  if (clientIp) requestHeaders["X-Forwarded-For"] = clientIp;
 
   const res = await fetch(`${BACKEND_URL}/api/recommendations/guest?${params}`, {
-    headers,
+    headers: requestHeaders,
   });
 
+  const headers = backendResponseHeaders(res);
   if (!res.ok) {
     return NextResponse.json(
       { message: "Failed to load guest recommendations" },
-      { status: res.status }
+      { status: res.status, headers }
     );
   }
 
   const data = await res.json();
-  return NextResponse.json(data);
+  return NextResponse.json(data, { headers });
 }

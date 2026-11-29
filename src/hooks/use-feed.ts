@@ -1,10 +1,40 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api-client";
+import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  useInfiniteQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
+import { apiClient, apiClientWithHeaders } from "@/lib/api-client";
 import { useAuthStore, type AuthStatus } from "@/stores/auth-store";
 import type { ContentResponse, PostDto } from "@/types/post";
+
+export interface RecommendationHeaders {
+  degradedMode: string | null;
+  source: string | null;
+  rankingStrategy: string | null;
+  fallbackMode: string | null;
+  stageGate: string | null;
+}
+
+const RECOMMENDATION_HEADER_NAMES = {
+  degradedMode: "X-Degraded-Mode",
+  source: "X-Recommendation-Source",
+  rankingStrategy: "X-Ranking-Strategy",
+  fallbackMode: "X-Fallback-Mode",
+  stageGate: "X-Stage-Gate",
+} as const;
+
+function readRecommendationHeaders(headers: Headers): RecommendationHeaders {
+  return {
+    degradedMode: headers.get(RECOMMENDATION_HEADER_NAMES.degradedMode),
+    source: headers.get(RECOMMENDATION_HEADER_NAMES.source),
+    rankingStrategy: headers.get(RECOMMENDATION_HEADER_NAMES.rankingStrategy),
+    fallbackMode: headers.get(RECOMMENDATION_HEADER_NAMES.fallbackMode),
+    stageGate: headers.get(RECOMMENDATION_HEADER_NAMES.stageGate),
+  };
+}
 
 export function useFeed(
   userId: number | undefined,
@@ -12,8 +42,21 @@ export function useFeed(
   region: string,
   authStatus: AuthStatus
 ) {
+  const queryClient = useQueryClient();
+  const feedQueryKey = useMemo(
+    () => ["feed", userId, language, region, authStatus],
+    [userId, language, region, authStatus]
+  );
+  const [rankingHeaders, setRankingHeaders] = useState<RecommendationHeaders>({
+    degradedMode: null,
+    source: null,
+    rankingStrategy: null,
+    fallbackMode: null,
+    stageGate: null,
+  });
+
   const query = useInfiniteQuery({
-    queryKey: ["feed", userId, language, region, authStatus],
+    queryKey: feedQueryKey,
     // Never fire the guest endpoint while the session is still being restored:
     // a signed-in user would otherwise get a guest feed on first paint.
     enabled:
@@ -27,13 +70,15 @@ export function useFeed(
         throw new Error("Session changed while loading the feed");
       }
       const cursor = pageParam as string | null;
-      const params = new URLSearchParams({ limit: "20" });
+      const params = new URLSearchParams({ limit: "20", contentType: "posts" });
       if (cursor) params.set("cursor", cursor);
 
       if (userId) {
-        return await apiClient<ContentResponse>(
+        const response = await apiClientWithHeaders<ContentResponse>(
           `/api/recommendations/${userId}/${language}?${params.toString()}`
         );
+        setRankingHeaders(readRecommendationHeaders(response.headers));
+        return response.data;
       }
 
       if (authStatus !== "guest") {
@@ -44,12 +89,14 @@ export function useFeed(
       // Backend returns a ContentResponse object (with `.posts`); keep the bare
       // array fallback just in case.
       const [lang] = language.split("-");
-      const guestData = await fetch(
+      const guestResponse = await fetch(
         `/api/backend/api/recommendations/guest?language=${lang}&region=${region}&contentType=posts&limit=25`
-      ).then((r) => {
-        if (!r.ok) throw new Error(`Guest feed error: ${r.status}`);
-        return r.json();
-      });
+      );
+      setRankingHeaders(readRecommendationHeaders(guestResponse.headers));
+      if (!guestResponse.ok) {
+        throw new Error(`Guest feed error: ${guestResponse.status}`);
+      }
+      const guestData = await guestResponse.json();
       const posts: PostDto[] = Array.isArray(guestData)
         ? guestData
         : ((guestData?.posts as PostDto[] | undefined) ?? []);
@@ -69,8 +116,10 @@ export function useFeed(
     initialPageParam: null as string | null,
   });
 
-  const posts: PostDto[] =
-    query.data?.pages.flatMap((p) => p?.posts ?? []).filter(Boolean) ?? [];
+  const posts: PostDto[] = useMemo(
+    () => query.data?.pages.flatMap((p) => p?.posts ?? []).filter(Boolean) ?? [],
+    [query.data?.pages]
+  );
 
   // Bounded refill: the Feed tab scrolls via a bottom sentinel, so an empty page
   // (backend keeps hasMore=true but yields nothing) would otherwise keep firing
@@ -92,10 +141,54 @@ export function useFeed(
     query.refetch();
   }, [query]);
 
+  const rescore = useCallback(
+    async (rescoreLanguage = language) => {
+      if (!userId) return;
+      const postIds = Array.from(
+        new Set(
+          posts
+            .map((post) => post.postId)
+            .filter((id): id is number => typeof id === "number" && id > 0)
+        )
+      ).slice(0, 100);
+      if (postIds.length === 0) return;
+
+      const rescored = await apiClient<PostDto[]>(
+        `/api/recommendations/${userId}/rescore`,
+        {
+          method: "POST",
+          body: JSON.stringify({ postIds, language: rescoreLanguage }),
+        }
+      );
+      const byId = new Map<number, PostDto>();
+      for (const post of rescored) {
+        if (typeof post.postId === "number") byId.set(post.postId, post);
+      }
+      if (byId.size === 0) return;
+
+      queryClient.setQueryData<InfiniteData<ContentResponse>>(feedQueryKey, (old) => {
+        if (!old) return old;
+        return {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            posts: page.posts.map((post) => {
+              const replacement = post.postId == null ? undefined : byId.get(post.postId);
+              return replacement ?? post;
+            }),
+          })),
+        };
+      });
+    },
+    [userId, language, posts, queryClient, feedQueryKey]
+  );
+
   return {
     posts,
     loadMore,
     refresh,
+    rescore,
+    rankingHeaders,
     isLoading: query.isLoading,
     isFetchingNextPage: query.isFetchingNextPage,
     isRefreshing: query.isFetching && (query.data?.pages.length ?? 0) > 0,

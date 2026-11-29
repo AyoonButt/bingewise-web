@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { hasAllowedOrigin } from "@/lib/request-guard";
 import { REFRESH_TOKEN_MAX_AGE } from "@/lib/session";
+import { backendResponseHeaders } from "@/lib/backend-response-headers";
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";
 
@@ -127,26 +128,37 @@ async function proxyRequest(
   }
 
   const res = await fetch(url, { method, headers, body });
+  const responseHeaders = backendResponseHeaders(res);
 
   if (res.status === 401) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    return withRollingSession(
+      NextResponse.json(
+        { message: "Unauthorized" },
+        { status: 401, headers: responseHeaders }
+      )
+    );
   }
 
   if (res.status === 204 || res.headers.get("content-length") === "0") {
-    return withRollingSession(new NextResponse(null, { status: res.status }));
+    return withRollingSession(
+      new NextResponse(null, { status: res.status, headers: responseHeaders })
+    );
   }
 
   const contentTypeHeader = res.headers.get("content-type") || "";
   if (!contentTypeHeader.includes("application/json")) {
     const text = await res.text();
+    responseHeaders.set("Content-Type", contentTypeHeader || "text/plain");
     return withRollingSession(
       new NextResponse(text || null, {
         status: res.status,
-        headers: { "Content-Type": contentTypeHeader || "text/plain" },
+        headers: responseHeaders,
       })
     );
   }
 
   const data = await res.json().catch(() => null);
-  return withRollingSession(NextResponse.json(data, { status: res.status }));
+  return withRollingSession(
+    NextResponse.json(data, { status: res.status, headers: responseHeaders })
+  );
 }

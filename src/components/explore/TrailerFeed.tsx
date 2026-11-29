@@ -82,7 +82,7 @@ export function TrailerFeed() {
         throw new Error("Session changed while loading trailers");
       }
       const cursor = pageParam as string | null;
-      const params = new URLSearchParams({ limit: "20" });
+      const params = new URLSearchParams({ limit: "20", contentType: "trailers" });
       if (cursor) params.set("cursor", cursor);
 
       if (userId) {

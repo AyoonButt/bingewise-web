@@ -12,6 +12,7 @@ export interface FetchOnboardingPostsInput {
   softAvoidGenreIds?: number[];
   excludedTmdbIds?: number[];
   contentLanguagePreference?: "ANY" | "PREFER_SELECTED" | "ONLY_SELECTED";
+  mediaType?: "movie" | "tv";
 }
 
 /** Shape accepted by the backend's UserPreferencesDto. */
@@ -133,6 +134,7 @@ export async function fetchOnboardingPosts({
   softAvoidGenreIds,
   excludedTmdbIds = [],
   contentLanguagePreference = "ANY",
+  mediaType = "movie",
 }: FetchOnboardingPostsInput): Promise<PostDto[]> {
   // Start from the complete stored preference DTO, then apply step-level
   // overrides. Never reduce it to a handful of query parameters: the backend
@@ -158,8 +160,8 @@ export async function fetchOnboardingPosts({
   preferences.contentLanguagePreference = contentLanguagePreference;
 
   const url = userId
-    ? `/api/recommendations/preview?limit=${limit}`
-    : `/api/backend/api/posts/recommendations/preview?mediaType=movie&limit=${limit}`;
+    ? `/api/recommendations/preview?mediaType=${mediaType}&limit=${limit}`
+    : `/api/backend/api/posts/recommendations/preview?mediaType=${mediaType}&limit=${limit}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

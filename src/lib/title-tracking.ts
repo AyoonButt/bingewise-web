@@ -110,7 +110,7 @@ export function candidateFromPost(post: PostDto): TrackCandidate {
 export async function getTracking(
   userId: number | undefined,
   status: ViewingStatus,
-  page = 0,
+  page = 1,
   pageSize = 20
 ): Promise<TitleTrackingStatusPage> {
   void userId;
