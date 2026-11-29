@@ -475,6 +475,12 @@ test("preview route forwards every backend preference field with correct casing"
       avoidGenreIds: [18],
       softAvoidGenreIds: [35],
       excludedTmdbIds: [999],
+      likedTmdbKeys: ["movie:101"],
+      dislikedTmdbKeys: ["tv:202"],
+      feedbackVersion: 3,
+      feedbackUpdatedAt: "2026-11-29T00:00:00Z",
+      positiveCount: 4,
+      genreCount: 5,
       // Client-only/mis-cased keys must never reach the strict backend mapper.
       vibeSoftAvoidedGenres: [35],
       minTv: 10,
@@ -497,6 +503,12 @@ test("preview route forwards every backend preference field with correct casing"
     avoidGenreIds: [18],
     softAvoidGenreIds: [35],
     excludedTmdbIds: [999],
+    likedTmdbKeys: ["movie:101"],
+    dislikedTmdbKeys: ["tv:202"],
+    feedbackVersion: 3,
+    feedbackUpdatedAt: "2026-11-29T00:00:00Z",
+    positiveCount: 4,
+    genreCount: 5,
   });
 });
 
@@ -563,6 +575,12 @@ test("signed-in preview sends the full backend preference DTO", async ({ page })
     avoidGenreIds: [18],
     softAvoidGenreIds: [35],
     excludedTmdbIds: [999],
+    likedTmdbKeys: [],
+    dislikedTmdbKeys: [],
+    feedbackVersion: 0,
+    feedbackUpdatedAt: "",
+    positiveCount: 0,
+    genreCount: 0,
   });
   expect(previewPayload).not.toHaveProperty("minTv");
   expect(previewPayload).not.toHaveProperty("maxTv");
@@ -651,6 +669,12 @@ test("guest vibe check posts mobile-shaped vibe-slate preferences", async ({ pag
       // Vibe rejects stay soft; they must not move into avoidGenreIds.
       softAvoidGenreIds: [35],
       excludedTmdbIds: [999],
+      likedTmdbKeys: [],
+      dislikedTmdbKeys: [],
+      feedbackVersion: 0,
+      feedbackUpdatedAt: "",
+      positiveCount: 0,
+      genreCount: 0,
     },
   });
 });

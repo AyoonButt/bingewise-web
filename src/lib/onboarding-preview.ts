@@ -34,6 +34,12 @@ export interface OnboardingPreferences {
   avoidGenreIds: number[];
   softAvoidGenreIds: number[];
   excludedTmdbIds: number[];
+  likedTmdbKeys: string[];
+  dislikedTmdbKeys: string[];
+  feedbackVersion: number;
+  feedbackUpdatedAt: string;
+  positiveCount: number;
+  genreCount: number;
 }
 
 function uniqueNumbers(values: number[]): number[] {
@@ -97,6 +103,12 @@ export function buildVibePreferences(userId: number): OnboardingPreferences {
     avoidGenreIds,
     softAvoidGenreIds,
     excludedTmdbIds: uniqueNumbers(state.vibeExcludedTmdbIds),
+    likedTmdbKeys: [],
+    dislikedTmdbKeys: [],
+    feedbackVersion: 0,
+    feedbackUpdatedAt: "",
+    positiveCount: 0,
+    genreCount: 0,
   };
 }
 

@@ -5,6 +5,11 @@ function numberArray(value: unknown): number[] {
     .filter((item) => Number.isFinite(item) && item > 0);
 }
 
+function stringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string" && item.length > 0);
+}
+
 function nullableInt(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -41,5 +46,11 @@ export function buildBackendPreferences(input: Record<string, unknown>) {
     avoidGenreIds: numberArray(input.avoidGenreIds),
     softAvoidGenreIds: numberArray(input.softAvoidGenreIds),
     excludedTmdbIds: numberArray(input.excludedTmdbIds),
+    likedTmdbKeys: stringArray(input.likedTmdbKeys),
+    dislikedTmdbKeys: stringArray(input.dislikedTmdbKeys),
+    feedbackVersion: Number(input.feedbackVersion) || 0,
+    feedbackUpdatedAt: stringValue(input.feedbackUpdatedAt, ""),
+    positiveCount: Number(input.positiveCount) || 0,
+    genreCount: Number(input.genreCount) || 0,
   };
 }
