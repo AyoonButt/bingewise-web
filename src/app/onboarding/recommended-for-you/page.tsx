@@ -67,6 +67,7 @@ export default function RecommendedForYouPage() {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [forcePrompt, setForcePrompt] = useState(false);
   const gateEnabled = isOnboardingAccountGateEnabled();
@@ -156,6 +157,7 @@ export default function RecommendedForYouPage() {
 
     setSaving(true);
     setError(null);
+    setSaveError(null);
     try {
       await submitOnboarding();
       analytics.logSetupCompleted();
@@ -163,7 +165,9 @@ export default function RecommendedForYouPage() {
       setSaved(true);
       router.push(feedHref);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save preferences");
+      // Keep this separate from the preview `error`: a failed save must not
+      // replace the recommendations card with a "reload preview" retry.
+      setSaveError(err instanceof Error ? err.message : "Failed to save preferences");
       setSaving(false);
     }
   };
@@ -310,6 +314,22 @@ export default function RecommendedForYouPage() {
         </div>
       )}
 
+      {saveError && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 space-y-1.5"
+        >
+          <p className="text-sm font-semibold text-destructive">
+            Your preferences were not saved
+          </p>
+          <p className="text-xs text-muted-foreground">{saveError}</p>
+          <p className="text-xs text-muted-foreground">
+            Nothing has been written to your account yet, so your settings will
+            stay empty until this succeeds. Your picks are still on this device.
+          </p>
+        </div>
+      )}
+
       <button
         onClick={finish}
         disabled={saving}
@@ -317,6 +337,8 @@ export default function RecommendedForYouPage() {
       >
         {saving ? (
           <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</>
+        ) : saveError ? (
+          <>Try Saving Again <ArrowRight className="h-4 w-4" /></>
         ) : (
           <>Finish Setup <ArrowRight className="h-4 w-4" /></>
         )}

@@ -25,7 +25,11 @@ async function fetchWithAuthRaw(
     },
   });
 
-  if (res.status === 401) {
+  // The backend answers 401 from the proxy when no access-token cookie exists,
+  // but Spring returns 403 for a rejected/expired bearer token. Both mean the
+  // request never reached the handler, so both must refresh-and-retry —
+  // otherwise every settings read fails silently and renders as empty defaults.
+  if (res.status === 401 || res.status === 403) {
     const result = await getRefreshResult();
     if (result.status === "ok") {
       if (result.user) {

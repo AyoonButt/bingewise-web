@@ -43,6 +43,7 @@ function RegisterForm() {
   const closeSignupPrompt = useUiStore((s) => s.closeSignupPrompt);
   const [error, setError] = useState("");
   const [saveFailure, setSaveFailure] = useState("");
+  const [retrying, setRetrying] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [inviteWatchlistId, setInviteWatchlistId] = useState<number | null>(null);
@@ -83,6 +84,32 @@ function RegisterForm() {
     resolver: zodResolver(schema),
   });
 
+  const finishSetup = async (userId: number) => {
+    try {
+      const promoted = await promoteGuestProgress(userId);
+      if (promoted !== "saved" && needsOnboardingResume(userId)) {
+        router.push(onboardingResumeHref());
+        return;
+      }
+      router.push("/feed");
+    } catch (e) {
+      const reason = e instanceof Error ? e.message : String(e);
+      console.error("Failed to promote guest setup:", e);
+      // The account already exists and the session is live, but none of the
+      // onboarding choices reached the backend — surface that loudly, because
+      // every settings screen reads from what failed to save here.
+      setSaveFailure(reason);
+    }
+  };
+
+  const retrySave = async () => {
+    if (!userId || retrying) return;
+    setRetrying(true);
+    setSaveFailure("");
+    await finishSetup(userId);
+    setRetrying(false);
+  };
+
   const onSubmit = async (data: FormData) => {
     analytics.registerAttempt();
     try {
@@ -112,24 +139,7 @@ function RegisterForm() {
         }
       }
 
-      let promoted: "saved" | "resume" | "none";
-      try {
-        promoted = await promoteGuestProgress(user.userId);
-      } catch (e) {
-        const reason = e instanceof Error ? e.message : String(e);
-        console.error("Failed to promote guest setup:", e);
-        // The account already exists and the session is live. Never strand the
-        // user on this form — let them continue and retry setup from the resume
-        // banner, with the underlying backend reason visible for support.
-        setSaveFailure(reason);
-        return;
-      }
-
-      if (promoted !== "saved" && needsOnboardingResume(user.userId)) {
-        router.push(onboardingResumeHref());
-        return;
-      }
-      router.push("/feed");
+      await finishSetup(user.userId);
     } catch (err: any) {
       const message = err?.message ?? "Registration failed";
       const code = Number(message.match?.(/\d{3}/)?.[0]) || 0;
@@ -170,24 +180,42 @@ function RegisterForm() {
         )}
 
         {saveFailure && (
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-sm space-y-2">
-            <p>
-              Your account is ready, but your setup preferences could not be
-              saved ({saveFailure}). Your progress is still on this device.
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                router.push(
-                  needsOnboardingResume(userId)
-                    ? onboardingResumeHref()
-                    : "/feed"
-                )
-              }
-              className="font-medium text-primary hover:underline"
-            >
-              Continue without saving &rarr;
-            </button>
+          <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30 text-sm space-y-3">
+            <div className="space-y-1">
+              <p className="font-semibold text-amber-600">
+                Your onboarding picks have not been saved yet
+              </p>
+              <p className="text-muted-foreground">
+                Your account is ready, but saving your choices failed (
+                {saveFailure}). Until this succeeds, settings such as genres,
+                streaming services and preferences will show empty defaults.
+                Your picks are still on this device.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={retrySave}
+                disabled={retrying}
+                className="btn-primary w-full h-10 inline-flex items-center justify-center gap-2 disabled:opacity-70"
+              >
+                {retrying && <Loader2 className="h-4 w-4 animate-spin" />}
+                Retry saving my picks
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(
+                    needsOnboardingResume(userId)
+                      ? onboardingResumeHref()
+                      : "/feed"
+                  )
+                }
+                className="text-xs text-muted-foreground hover:underline"
+              >
+                Continue without saving (settings will be empty) →
+              </button>
+            </div>
           </div>
         )}
 

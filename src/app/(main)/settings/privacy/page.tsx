@@ -5,26 +5,72 @@ import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
 import { PrivacyToggle } from "@/components/settings/PrivacyToggle";
+import {
+  SettingsLoadError,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Shield, Lock, Globe } from "lucide-react";
 
 export default function PrivacyPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const setUser = useAuthStore((s) => s.setUser);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (authStatus === "restoring" || !user?.userId) return;
+    let cancelled = false;
+    setLoadError(false);
     apiClient<{ private?: boolean; isPrivate?: boolean }>(
       `/api/users/${user.userId}/preferences`
     )
       .then((prefs) => {
+        if (cancelled) return;
         const effective = prefs?.private ?? prefs?.isPrivate;
         if (typeof effective === "boolean") setIsPrivate(effective);
       })
-      .catch(() => {});
-  }, [user?.userId]);
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.userId, authStatus, reloadKey]);
 
-  if (!user) return null;
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Privacy</h2>
+    </div>
+  );
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsLoadError
+          message="We couldn't load your privacy setting."
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      </div>
+    );
+  }
 
   const handleToggle = async (next: boolean) => {
     setIsPrivate(next);
@@ -33,15 +79,7 @@ export default function PrivacyPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Privacy</h2>
-      </div>
+      {header}
 
       <div className="card p-6 space-y-6">
         <div className="flex items-center gap-3">

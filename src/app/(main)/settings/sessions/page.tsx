@@ -4,22 +4,45 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import {
+  SettingsLoadError,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Loader2, Monitor, Smartphone, Trash2 } from "lucide-react";
 import type { SessionDto } from "@/types/user";
 
 export default function SessionsPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const [sessions, setSessions] = useState<SessionDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [revoking, setRevoking] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (authStatus === "restoring") return;
+    if (!user?.userId) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     apiClient<SessionDto[]>(`/api/notifications/user/${user.userId}/tokens`)
-      .then(setSessions)
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [user?.userId]);
+      .then((data) => {
+        if (!cancelled) setSessions(data ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.userId, authStatus, reloadKey]);
 
   const handleRevoke = async (tokenId: number) => {
     if (!user) return;
@@ -56,17 +79,42 @@ export default function SessionsPage() {
     );
   }
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Active Sessions</h2>
+    </div>
+  );
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsLoadError
+          message="We couldn't load your active sessions."
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Active Sessions</h2>
-      </div>
+      {header}
 
       {sessions.length > 1 && (
         <button

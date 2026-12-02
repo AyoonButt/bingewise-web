@@ -7,6 +7,7 @@ import Image from "next/image";
 import { apiClient } from "@/lib/api-client";
 import { getLanguageRegion } from "@/lib/locale";
 import { useAuthStore } from "@/stores/auth-store";
+import { SettingsLoadError } from "@/components/settings/settings-states";
 import type { StreamingProviderDto, UserSubscriptionDto } from "@/types/provider";
 
 interface ProviderApiResponse {
@@ -48,6 +49,8 @@ export function SubscriptionPicker({ userId }: SubscriptionPickerProps) {
   const region = getLanguageRegion(user).split("-")[1] ?? "US";
   const [selected, setSelected] = useState<UserSubscriptionDto[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [searchResults, setSearchResults] = useState<StreamingProviderDto[]>([]);
   const [searching, setSearching] = useState(false);
@@ -61,18 +64,30 @@ export function SubscriptionPicker({ userId }: SubscriptionPickerProps) {
 
   // Load the user's subscriptions (returned in priority order)
   useEffect(() => {
+    let cancelled = false;
+    setLoaded(false);
+    setLoadError(false);
     apiClient<UserSubscriptionDto[]>(`/api/providers/user/${userId}/subscriptions`)
       .then((subs) => {
+        if (cancelled) return;
         const initial = subs ?? [];
         setSelected(initial);
         baselineRef.current = JSON.stringify(initial);
       })
       .catch(() => {
+        if (cancelled) return;
         setSelected([]);
         baselineRef.current = "[]";
+        setLoadError(true);
       })
-      .finally(() => setLoaded(true));
-  }, [userId]);
+      .finally(() => {
+        if (cancelled) return;
+        setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, reloadKey]);
 
   // Debounced provider search via /api/providers/filter
   useEffect(() => {
@@ -215,6 +230,14 @@ export function SubscriptionPicker({ userId }: SubscriptionPickerProps) {
         Streaming data provided by JustWatch
       </p>
 
+      {loadError ? (
+        <SettingsLoadError
+          compact
+          message="We couldn't load your saved streaming services."
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <>
       {/* Subscriptions list */}
       <div>
         <p className="text-sm font-semibold mb-2">
@@ -293,6 +316,8 @@ export function SubscriptionPicker({ userId }: SubscriptionPickerProps) {
           </span>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

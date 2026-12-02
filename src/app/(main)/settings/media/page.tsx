@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import {
+  SettingsLoadError,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Loader2, Check } from "lucide-react";
 
 interface UserPreferences {
@@ -39,33 +43,49 @@ const UNBOUNDED_END_YEAR = 2099;
 
 export default function MediaPreferencesPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const [prefs, setPrefs] = useState<MediaPreferences>(DEFAULT_PREFS);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (authStatus === "restoring") return;
+    if (!user?.userId) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     apiClient<UserPreferences>(`/api/users/${user.userId}/preferences`)
       .then((data) => {
-        if (data) {
-          setPrefs({
-            minMovieDuration: data.minMovie ?? DEFAULT_PREFS.minMovieDuration,
-            maxMovieDuration: data.maxMovie ?? DEFAULT_PREFS.maxMovieDuration,
-            minTvDuration: data.minTV ?? DEFAULT_PREFS.minTvDuration,
-            maxTvDuration: data.maxTV ?? DEFAULT_PREFS.maxTvDuration,
-            startYear: data.oldestDate
-              ? parseInt(data.oldestDate.split("-")[0])
-              : DEFAULT_PREFS.startYear,
-            endYear: data.recentDate
-              ? parseInt(data.recentDate.split("-")[0])
-              : DEFAULT_PREFS.endYear,
-          });
-        }
+        if (cancelled || !data) return;
+        setPrefs({
+          minMovieDuration: data.minMovie ?? DEFAULT_PREFS.minMovieDuration,
+          maxMovieDuration: data.maxMovie ?? DEFAULT_PREFS.maxMovieDuration,
+          minTvDuration: data.minTV ?? DEFAULT_PREFS.minTvDuration,
+          maxTvDuration: data.maxTV ?? DEFAULT_PREFS.maxTvDuration,
+          startYear: data.oldestDate
+            ? parseInt(data.oldestDate.split("-")[0])
+            : DEFAULT_PREFS.startYear,
+          endYear: data.recentDate
+            ? parseInt(data.recentDate.split("-")[0])
+            : DEFAULT_PREFS.endYear,
+        });
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [user?.userId]);
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.userId, authStatus, reloadKey]);
 
   const handleSave = async () => {
     if (!user) return;
@@ -114,17 +134,39 @@ export default function MediaPreferencesPage() {
     );
   }
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Media Preferences</h2>
+    </div>
+  );
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsLoadError onRetry={() => setReloadKey((k) => k + 1)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Media Preferences</h2>
-      </div>
+      {header}
 
       {saved && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-600 text-sm">

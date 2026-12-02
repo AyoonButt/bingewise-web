@@ -169,6 +169,12 @@ export async function submitOnboarding(): Promise<void> {
   if (response?.success !== true) {
     throw new Error("Onboarding could not be finalized");
   }
+  // The endpoint can report overall success while the profile write itself was
+  // skipped. Settings screens read that profile, so treat it as a failed save
+  // instead of clearing progress (parity with the mobile guard).
+  if (response.profileUpdated === false) {
+    throw new Error("Onboarding profile was not persisted");
+  }
 
   markOnboardingFinalized(userId);
 

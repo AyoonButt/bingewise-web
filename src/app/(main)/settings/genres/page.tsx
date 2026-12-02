@@ -3,24 +3,42 @@
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { GenrePicker } from "@/components/settings/GenrePicker";
+import {
+  SettingsRestoringSkeleton,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Palette } from "lucide-react";
 
 export default function GenresSettingsPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
 
-  if (!user) return null;
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Genre Preferences</h2>
+    </div>
+  );
+
+  if (authStatus === "restoring") return <SettingsRestoringSkeleton rows={2} />;
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Genre Preferences</h2>
-      </div>
+      {header}
 
       <div className="card p-6 space-y-6">
         <div className="flex items-center gap-3">

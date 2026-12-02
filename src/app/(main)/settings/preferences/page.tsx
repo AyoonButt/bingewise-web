@@ -7,29 +7,51 @@ import { apiClient } from "@/lib/api-client";
 import { markLocalLocaleWrite } from "@/lib/session";
 import { FULL_LANGUAGES, FULL_REGIONS } from "@/lib/locales";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import {
+  SettingsLoadError,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Loader2, Check } from "lucide-react";
 
 export default function PreferencesPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const setUser = useAuthStore((s) => s.setUser);
   const [language, setLanguage] = useState("en");
   const [region, setRegion] = useState("US");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (authStatus === "restoring") return;
+    if (!user?.userId) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     apiClient<{ language?: string; region?: string }>(
       `/api/users/${user.userId}/preferences`
     )
       .then((prefs) => {
-        if (prefs.language) setLanguage(prefs.language);
-        if (prefs.region) setRegion(prefs.region);
+        if (cancelled) return;
+        if (prefs?.language) setLanguage(prefs.language);
+        if (prefs?.region) setRegion(prefs.region);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [user?.userId]);
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.userId, authStatus, reloadKey]);
 
   const handleSave = async () => {
     if (!user) return;
@@ -67,17 +89,39 @@ export default function PreferencesPage() {
     );
   }
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Language & Region</h2>
+    </div>
+  );
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsLoadError onRetry={() => setReloadKey((k) => k + 1)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Language & Region</h2>
-      </div>
+      {header}
 
       {saved && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-600 text-sm">

@@ -5,6 +5,7 @@ import { Check, GripVertical, Loader2, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiClient } from "@/lib/api-client";
 import { AVAILABLE_GENRES } from "@/types/genre";
+import { SettingsLoadError } from "@/components/settings/settings-states";
 
 interface SelectedGenre {
   id: number;
@@ -19,6 +20,8 @@ interface GenrePickerProps {
 export function GenrePicker({ userId, type }: GenrePickerProps) {
   const [selected, setSelected] = useState<SelectedGenre[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchInput, setSearchInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -34,8 +37,12 @@ export function GenrePicker({ userId, type }: GenrePickerProps) {
     const endpoint = isPreferred
       ? `/api/genres/user/${userId}/genres`
       : `/api/genres/users/${userId}/avoidGenres`;
+    let cancelled = false;
+    setLoaded(false);
+    setLoadError(false);
     apiClient<unknown[]>(endpoint)
       .then((data) => {
+        if (cancelled) return;
         // Accept both id/genreId + name/genreName field variants
         const initial = (data ?? [])
           .map((raw: unknown) => {
@@ -50,12 +57,20 @@ export function GenrePicker({ userId, type }: GenrePickerProps) {
         baselineRef.current = JSON.stringify(initial);
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error("[GenrePicker] failed to load genres:", err);
         setSelected([]);
         baselineRef.current = "[]";
+        setLoadError(true);
       })
-      .finally(() => setLoaded(true));
-  }, [userId, isPreferred]);
+      .finally(() => {
+        if (cancelled) return;
+        setLoaded(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, isPreferred, reloadKey]);
 
   // Local search over the known genre list (the backend's catalog is the
   // same 19 genres), excluding what's already selected.
@@ -177,6 +192,18 @@ export function GenrePicker({ userId, type }: GenrePickerProps) {
         </div>
       )}
 
+      {loadError ? (
+        <SettingsLoadError
+          compact
+          message={
+            isPreferred
+              ? "We couldn't load your preferred genres."
+              : "We couldn't load your avoided genres."
+          }
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      ) : (
+        <>
       {/* Selected genres */}
       {isPreferred ? (
         <>
@@ -261,6 +288,8 @@ export function GenrePicker({ userId, type }: GenrePickerProps) {
           </span>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

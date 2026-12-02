@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { apiClient } from "@/lib/api-client";
+import {
+  SettingsLoadError,
+  SettingsSignInRequired,
+} from "@/components/settings/settings-states";
 import { ChevronLeft, Loader2, Check, Shield } from "lucide-react";
 
 const RATINGS = [
@@ -16,23 +20,41 @@ const RATINGS = [
 
 export default function ContentRatingPage() {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const [rating, setRating] = useState<number>(99);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (authStatus === "restoring") return;
+    if (!user?.userId) {
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setLoadError(false);
     apiClient<{ contentRatingAge?: number }>(
       `/api/users/${user.userId}/preferences`
     )
       .then((data) => {
+        if (cancelled) return;
         if (data?.contentRatingAge !== undefined && data.contentRatingAge !== null)
           setRating(data.contentRatingAge);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [user?.userId]);
+      .catch(() => {
+        if (!cancelled) setLoadError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.userId, authStatus, reloadKey]);
 
   const handleSave = async () => {
     if (!user) return;
@@ -67,17 +89,39 @@ export default function ContentRatingPage() {
     );
   }
 
+  const header = (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/settings"
+        className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </Link>
+      <h2 className="text-xl font-bold tracking-tight">Content Rating</h2>
+    </div>
+  );
+
+  if (!user) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsSignInRequired />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <SettingsLoadError onRetry={() => setReloadKey((k) => k + 1)} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <Link
-          href="/settings"
-          className="p-2 -ml-2 rounded-lg hover:bg-accent transition-colors"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-        <h2 className="text-xl font-bold tracking-tight">Content Rating</h2>
-      </div>
+      {header}
 
       {saved && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-600 text-sm">
