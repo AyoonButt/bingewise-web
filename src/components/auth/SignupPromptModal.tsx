@@ -9,7 +9,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { analytics } from "@/lib/analytics";
 import { socialSignIn, type SocialProvider } from "@/lib/auth";
-import { promoteGuestProgress } from "@/lib/onboarding-submit";
+import { promoteGuestProgress, onboardingResumeHref } from "@/lib/onboarding-submit";
 
 function GoogleIcon() {
   return (
@@ -91,16 +91,21 @@ export function SignupPromptModal() {
       const { user, tokenExpiresAt } = await socialSignIn(provider);
       completePreviewStep();
       useAuthStore.getState().setSession(user, tokenExpiresAt);
+      let progress: "saved" | "resume" | "none" = "none";
       try {
-        await promoteGuestProgress(user.userId);
+        progress = await promoteGuestProgress(user.userId);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not save your setup.");
         close();
-        router.push("/feed");
+        router.push(user.needsSetup ? onboardingResumeHref() : "/feed");
         return;
       }
       close();
-      router.push("/feed");
+      if (user.needsSetup || progress === "resume") {
+        router.push(onboardingResumeHref());
+      } else {
+        router.push("/feed");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not sign in.");
     } finally {

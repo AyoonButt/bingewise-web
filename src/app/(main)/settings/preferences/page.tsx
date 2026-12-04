@@ -19,6 +19,11 @@ export default function PreferencesPage() {
   const setUser = useAuthStore((s) => s.setUser);
   const [language, setLanguage] = useState("en");
   const [region, setRegion] = useState("US");
+  const [contentLanguagePreference, setContentLanguagePreference] = useState<
+    "ANY" | "PREFER_SELECTED" | "ONLY_SELECTED"
+  >("ANY");
+  const [clpSaving, setClpSaving] = useState(false);
+  const [clpSaved, setClpSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -34,13 +39,21 @@ export default function PreferencesPage() {
     let cancelled = false;
     setLoading(true);
     setLoadError(false);
-    apiClient<{ language?: string; region?: string }>(
-      `/api/users/${user.userId}/preferences`
-    )
+    apiClient<{
+      language?: string;
+      region?: string;
+      contentLanguagePreference?: string;
+    }>(`/api/users/${user.userId}/preferences`)
       .then((prefs) => {
         if (cancelled) return;
         if (prefs?.language) setLanguage(prefs.language);
         if (prefs?.region) setRegion(prefs.region);
+        if (
+          prefs?.contentLanguagePreference === "PREFER_SELECTED" ||
+          prefs?.contentLanguagePreference === "ONLY_SELECTED"
+        ) {
+          setContentLanguagePreference(prefs.contentLanguagePreference);
+        }
       })
       .catch(() => {
         if (!cancelled) setLoadError(true);
@@ -52,6 +65,28 @@ export default function PreferencesPage() {
       cancelled = true;
     };
   }, [user?.userId, authStatus, reloadKey]);
+
+  // Partial one-key save (mirrors mobile's setContentLanguagePreference) so a
+  // language-preference change never touches language, region or other fields.
+  const handleContentLanguagePreference = async (
+    value: "ANY" | "PREFER_SELECTED" | "ONLY_SELECTED"
+  ) => {
+    if (!user) return;
+    setContentLanguagePreference(value);
+    setClpSaving(true);
+    try {
+      await apiClient(`/api/users/${user.userId}`, {
+        method: "PUT",
+        body: JSON.stringify({ contentLanguagePreference: value }),
+      });
+      setClpSaved(true);
+      setTimeout(() => setClpSaved(false), 3000);
+    } catch {
+      // Keep the selection; the next successful save re-syncs it.
+    } finally {
+      setClpSaving(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!user) return;
@@ -100,6 +135,11 @@ export default function PreferencesPage() {
       <h2 className="text-xl font-bold tracking-tight">Language & Region</h2>
     </div>
   );
+
+  const selectedLanguageName =
+    FULL_LANGUAGES.find((l) => l.code === language)?.name ??
+    FULL_LANGUAGES.find((l) => language.startsWith(l.code))?.name ??
+    "English";
 
   if (!user) {
     return (
@@ -164,6 +204,58 @@ export default function PreferencesPage() {
             }))}
           />
         </div>
+      </div>
+
+      {/* Mirrors mobile's ContentLanguagePreferenceSelector so the wording
+          (including the subtitle/dub caveat) cannot drift between platforms. */}
+      <div className="card p-6 space-y-3">
+        <div className="space-y-1">
+          <p className="text-sm font-medium">Original language of titles</p>
+          <p className="text-xs text-muted-foreground">
+            Choose which titles appear based on the language they were originally
+            made in.
+          </p>
+        </div>
+        {(
+          [
+            ["ANY", "Any language", "Show titles in any language."],
+            [
+              "PREFER_SELECTED",
+              `Mostly ${selectedLanguageName}`,
+              `Prefer titles originally made in ${selectedLanguageName}, without hiding others.`,
+            ],
+            [
+              "ONLY_SELECTED",
+              `Only ${selectedLanguageName}`,
+              `Only titles originally made in ${selectedLanguageName} will be shown. Titles in other languages are hidden even if subtitles or dubs are available.`,
+            ],
+          ] as const
+        ).map(([value, label, description]) => (
+          <label
+            key={value}
+            className="flex items-start gap-3 p-3 rounded-xl border border-border cursor-pointer hover:bg-accent/50 transition-colors"
+          >
+            <input
+              type="radio"
+              name="contentLanguagePreference"
+              checked={contentLanguagePreference === value}
+              disabled={clpSaving}
+              onChange={() => handleContentLanguagePreference(value)}
+              className="mt-0.5"
+            />
+            <span className="space-y-0.5">
+              <span className="block text-sm font-medium">{label}</span>
+              <span className="block text-xs text-muted-foreground">
+                {description}
+              </span>
+            </span>
+          </label>
+        ))}
+        {clpSaved && (
+          <p className="text-xs text-green-600 flex items-center gap-1">
+            <Check className="h-3.5 w-3.5" /> Language preference saved
+          </p>
+        )}
       </div>
 
       <button

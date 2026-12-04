@@ -54,6 +54,13 @@ function saveSession(user: UserDto, tokenExpiresAt: number) {
   });
 }
 
+function syncNeedsSetupCookie(needsSetup: boolean | undefined) {
+  if (typeof window === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  const value = needsSetup ? "1" : "0";
+  document.cookie = `bw_needs_setup=${value}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax${secure}`;
+}
+
 function clearSession() {
   localStorage.removeItem(SESSION_KEY);
   lastActivityWriteMs = 0;
@@ -71,6 +78,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setUser: (user) => {
     if (!user) {
       clearSession();
+      syncNeedsSetupCookie(false);
       set((state) => ({
         user: null,
         isAuthenticated: false,
@@ -95,6 +103,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const lastActivityAt =
         session?.lastActivityAt ?? state.lastActivityAt ?? Date.now();
       persistSession({ user, tokenExpiresAt, loginTimestamp, lastActivityAt });
+      syncNeedsSetupCookie(user.needsSetup);
       set((current) => ({
         user,
         isAuthenticated: true,
@@ -107,6 +116,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return;
     }
 
+    syncNeedsSetupCookie(user.needsSetup);
     set((state) => ({
       user,
       isAuthenticated: true,
@@ -117,6 +127,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   setSession: (user, tokenExpiresAt) => {
     saveSession(user, tokenExpiresAt);
+    syncNeedsSetupCookie(user.needsSetup);
     const now = Date.now();
     set((state) => ({
       user,
@@ -139,6 +150,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const loginTimestamp = session?.loginTimestamp ?? Date.now();
     const lastActivityAt = session?.lastActivityAt ?? Date.now();
     persistSession({ user: mergedUser, tokenExpiresAt, loginTimestamp, lastActivityAt });
+    syncNeedsSetupCookie(mergedUser.needsSetup);
     set((state) => ({
       user: mergedUser,
       isAuthenticated: true,
@@ -172,6 +184,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: () => {
     clearSession();
+    syncNeedsSetupCookie(false);
     set((state) => ({
       user: null,
       isAuthenticated: false,
@@ -200,6 +213,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // httpOnly cookies decide whether the session is still valid.
     if (lastActivityAt > now + CLOCK_SKEW_TOLERANCE_MS) {
       clearSession();
+      syncNeedsSetupCookie(false);
       set((state) => ({
         user: null,
         isAuthenticated: false,
@@ -215,6 +229,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const user = session.user;
     if (!user || !user.userId || !user.username || user.username === "undefined") {
       clearSession();
+      syncNeedsSetupCookie(false);
       set((state) => ({
         user: null,
         isAuthenticated: false,
@@ -231,6 +246,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user.name = user.username;
     }
 
+    syncNeedsSetupCookie(user.needsSetup);
     set((state) => ({
       user,
       isAuthenticated: true,

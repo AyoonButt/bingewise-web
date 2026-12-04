@@ -8,11 +8,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { login } from "@/lib/auth";
+import { login, socialSignIn, type SocialProvider } from "@/lib/auth";
 import { acceptWatchlistInvite } from "@/lib/watchlist";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
-import { promoteGuestProgress } from "@/lib/onboarding-submit";
+import { promoteGuestProgress, onboardingResumeHref } from "@/lib/onboarding-submit";
 import { analytics } from "@/lib/analytics";
 
 const schema = z.object({
@@ -22,6 +22,25 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>;
 
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+      <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z" />
+      <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H3.1v2.6A10 10 0 0 0 12 22Z" />
+      <path fill="#FBBC05" d="M6.4 13.8a6 6 0 0 1 0-3.6V7.6H3.1a10 10 0 0 0 0 8.8l3.3-2.6Z" />
+      <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.6l3.3 2.6C7.2 7.8 9.4 6 12 6Z" />
+    </svg>
+  );
+}
+
+function AppleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+      <path d="M16.7 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.9-3.5.9-.7 0-1.8-.9-3-.9-1.5 0-3 .9-3.8 2.2-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 3 2.3 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.1.8 1.3 0 2.1-1.2 2.9-2.3.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.9-1.1-2.9-4.6ZM14.5 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3Z" />
+    </svg>
+  );
+}
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,6 +48,7 @@ function LoginForm() {
   const closeSignupPrompt = useUiStore((s) => s.closeSignupPrompt);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [socialBusy, setSocialBusy] = useState<SocialProvider | null>(null);
   const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [inviteWatchlistId, setInviteWatchlistId] = useState<number | null>(null);
   const [processingInvite, setProcessingInvite] = useState(false);
@@ -50,6 +70,47 @@ function LoginForm() {
     resolver: zodResolver(schema),
   });
 
+
+  const resolvePostAuthDestination = async (user: { userId: number; needsSetup?: boolean }) => {
+    await promoteGuestProgress(user.userId);
+    if (user.needsSetup) {
+      return onboardingResumeHref();
+    }
+    const from = searchParams.get("from");
+    return from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/onboarding")
+      ? from
+      : "/feed";
+  };
+
+  const handleSocial = async (provider: SocialProvider) => {
+    setSocialBusy(provider);
+    setError("");
+    try {
+      const { user, tokenExpiresAt } = await socialSignIn(provider);
+      if (!user.userId) {
+        setError("Sign-in failed. Please try again.");
+        return;
+      }
+      setSession(user, tokenExpiresAt);
+      closeSignupPrompt();
+      if (inviteToken && inviteWatchlistId) {
+        setProcessingInvite(true);
+        try {
+          await acceptWatchlistInvite(inviteWatchlistId, inviteToken);
+        } catch (e) {
+          console.error("Failed to accept invite:", e);
+        } finally {
+          setProcessingInvite(false);
+        }
+      }
+      const destination = await resolvePostAuthDestination(user);
+      router.push(destination);
+    } catch (err: any) {
+      setError(err?.message || "Sign-in failed. Please try again.");
+    } finally {
+      setSocialBusy(null);
+    }
+  };
   const onSubmit = async (data: FormData) => {
     analytics.loginAttempt();
     try {
@@ -79,12 +140,7 @@ function LoginForm() {
       }
     }
 
-    await promoteGuestProgress(user.userId);
-    const from = searchParams.get("from");
-    const destination =
-      from && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/onboarding")
-        ? from
-        : "/feed";
+    const destination = await resolvePostAuthDestination(user);
     router.push(destination);
     } catch (err: any) {
       const message = err?.message ?? "Login failed";
@@ -110,6 +166,36 @@ function LoginForm() {
         <p className="text-muted-foreground">
           Sign in to your account to continue
         </p>
+      </div>
+
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => handleSocial("google")}
+          disabled={isSubmitting || !!socialBusy}
+          className="btn-outline w-full h-11 gap-2"
+        >
+          {socialBusy === "google" ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+          Continue with Google
+        </button>
+        <button
+          type="button"
+          onClick={() => handleSocial("apple")}
+          disabled={isSubmitting || !!socialBusy}
+          className="btn-outline w-full h-11 gap-2"
+        >
+          {socialBusy === "apple" ? <Loader2 className="h-4 w-4 animate-spin" /> : <AppleIcon />}
+          Continue with Apple
+        </button>
+      </div>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-border" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase">
+          <span className="bg-background px-2 text-muted-foreground">Or continue with email</span>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

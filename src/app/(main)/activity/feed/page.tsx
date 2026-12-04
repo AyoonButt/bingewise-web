@@ -146,10 +146,10 @@ function InteractionsFeedInner() {
               <PostCard
                 key={`${post.postId}_${post.tmdbId}`}
                 post={post}
-                isLiked={post.postId ? isLiked(post.postId) : false}
-                isSaved={post.postId ? isSaved(post.postId) : false}
-                onLike={() => post.postId && toggleLike(post.postId)}
-                onSave={() => post.postId && toggleSave(post.postId)}
+                isLiked={isLiked(post.postId, post.tmdbId)}
+                isSaved={isSaved(post.postId, post.tmdbId)}
+                onLike={() => toggleLike(post.postId, post.tmdbId)}
+                onSave={() => toggleSave(post.postId, post.tmdbId)}
               />
             ))}
           </div>

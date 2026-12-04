@@ -336,13 +336,13 @@ export function PosterDetailContent() {
     setIsInteractionLoading(true);
     try {
       const postId = await resolveInteractionPostId();
-      if (postId != null) toggleLike(postId);
+      if (postId != null) toggleLike(postId, id);
     } catch {
       return;
     } finally {
       setIsInteractionLoading(false);
     }
-  }, [resolveInteractionPostId, toggleLike]);
+  }, [resolveInteractionPostId, toggleLike, id]);
 
   const handleShare = useCallback(async () => {
     setIsInteractionLoading(true);
@@ -382,19 +382,19 @@ export function PosterDetailContent() {
   }, [watchlistCandidate]);
 
   const handleTrackClick = useCallback(() => {
-    if (resolvedPostId != null && isSaved(resolvedPostId)) {
-      toggleSave(resolvedPostId);
+    if (resolvedPostId != null && isSaved(resolvedPostId, id)) {
+      toggleSave(resolvedPostId, id);
       return;
     }
     handleAddToWatchlist();
     if (resolvedPostId != null) {
-      toggleSave(resolvedPostId);
+      toggleSave(resolvedPostId, id);
       return;
     }
     if (user) {
       void resolveInteractionPostId()
         .then((postId) => {
-          if (postId != null && !isSaved(postId)) toggleSave(postId);
+          if (postId != null && !isSaved(postId, id)) toggleSave(postId, id);
         })
         .catch(() => {});
     }
@@ -508,8 +508,8 @@ export function PosterDetailContent() {
           <PosterActions
             creatingAction={creatingAction}
             hasVideo={hasVideo}
-            isLiked={resolvedPostId != null && isLiked(resolvedPostId)}
-            isSaved={resolvedPostId != null && isSaved(resolvedPostId)}
+            isLiked={isLiked(resolvedPostId, id)}
+            isSaved={isSaved(resolvedPostId, id)}
             isLikeLoading={isInteractionLoading}
             onViewAsPost={handleViewAsPost}
             onWatchTrailer={handleWatchTrailer}

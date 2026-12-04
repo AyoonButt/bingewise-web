@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import {
+  defaultNotificationPreferences,
+  fetchNotificationPreferences,
   readLocalNotificationPreferences,
+  saveNotificationPreferences,
   writeLocalNotificationPreferences,
+  type NotificationPreferences,
 } from "@/lib/notification-preferences";
 import {
   getNotificationPermission,
@@ -21,13 +25,35 @@ type Permission = ReturnType<typeof getNotificationPermission>;
 export default function NotificationSettingsPage() {
   const user = useAuthStore((s) => s.user);
   const [enabled, setEnabled] = useState(true);
+  const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [permission, setPermission] = useState<Permission>("default");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!user?.userId) return;
-    setEnabled(readLocalNotificationPreferences(user.userId)?.masterEnabled ?? true);
+    let cancelled = false;
+    // Backend is authoritative (the choice syncs across devices); the local
+    // master-flag copy is only the offline fallback.
+    fetchNotificationPreferences(user.userId)
+      .then((data) => {
+        if (cancelled) return;
+        setPrefs(data);
+        setEnabled(data.masterEnabled);
+        writeLocalNotificationPreferences(user.userId, {
+          masterEnabled: data.masterEnabled,
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setPrefs(defaultNotificationPreferences(user.userId));
+        setEnabled(
+          readLocalNotificationPreferences(user.userId)?.masterEnabled ?? true
+        );
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [user?.userId]);
 
   useEffect(() => {
@@ -49,8 +75,17 @@ export default function NotificationSettingsPage() {
       active = current === "granted";
     }
 
+    // Full-DTO save so this master toggle never resets the category toggles
+    // managed on mobile.
+    const nextPrefs = {
+      ...(prefs ?? defaultNotificationPreferences(user.userId)),
+      userId: user.userId,
+      masterEnabled: active,
+    };
+    setPrefs(nextPrefs);
     writeLocalNotificationPreferences(user.userId, { masterEnabled: active });
     setEnabled(active);
+    saveNotificationPreferences(user.userId, nextPrefs).catch(() => {});
 
     if (active) {
       await registerDevice(user.userId);
@@ -78,7 +113,7 @@ export default function NotificationSettingsPage() {
       {saved && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-600 text-sm">
           <Check className="h-4 w-4" />
-          Saved for this browser
+          Saved
         </div>
       )}
 
@@ -91,7 +126,7 @@ export default function NotificationSettingsPage() {
             <div>
               <p className="text-sm font-medium">Enable web alerts</p>
               <p className="text-xs text-muted-foreground">
-                This setting applies to this browser only.
+                Alerts arrive on this device; your choice syncs to your account.
               </p>
             </div>
           </div>

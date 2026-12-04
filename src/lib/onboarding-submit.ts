@@ -37,9 +37,18 @@ function readFinalizeRecord(): FinalizeRecord | null {
   }
 }
 
+const NEEDS_SETUP_COOKIE = "bw_needs_setup";
+
+export function setNeedsSetupCookie(needsSetup: boolean): void {
+  if (typeof window === "undefined") return;
+  const secure = window.location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${NEEDS_SETUP_COOKIE}=${needsSetup ? "1" : "0"}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax${secure}`;
+}
+
 export function markOnboardingFinalized(userId: number): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(FINALIZED_KEY, JSON.stringify({ userId, at: Date.now() }));
+  setNeedsSetupCookie(false);
 }
 
 export function clearOnboardingFinalized(): void {

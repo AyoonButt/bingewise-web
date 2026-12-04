@@ -10,6 +10,7 @@ import { useScrollRestoration } from "@/hooks/use-scroll-restoration";
 import { getLanguageRegion } from "@/lib/locale";
 import { analytics } from "@/lib/analytics";
 import { FeedList } from "@/components/feed/FeedList";
+import type { PostDto } from "@/types/post";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { Sparkles } from "lucide-react";
 
@@ -45,32 +46,37 @@ export default function FeedPage() {
   }, [contentRefreshSignal]);
 
   // "Not interested": hide the card locally and persist the signal for the ML pipeline.
+  // Fallback cards (postId == null) are dismissed by tmdbId; the backend resolves a
+  // postId itself once the title is seeded into the catalog.
   const [hiddenIds, setHiddenIds] = useState<Set<number>>(new Set());
   const handleNotInterested = useCallback(
-    (postId: number) => {
+    (post: PostDto) => {
       const { user } = useAuthStore.getState();
       if (!user) {
         useUiStore.getState().openSignupPrompt();
         return;
       }
-      setHiddenIds((prev) => new Set(prev).add(postId));
-      const target = posts.find((p) => p.postId === postId);
+      setHiddenIds((prev) => new Set(prev).add(post.postId ?? post.tmdbId));
       analytics.logFeedNotInterested({
-        postId,
-        mediaType: target?.type,
-        tmdbId: target?.tmdbId,
+        postId: post.postId,
+        mediaType: post.type,
+        tmdbId: post.tmdbId,
       });
       apiClient("/api/not-interested", {
         method: "POST",
-        body: JSON.stringify({ userId: user.userId, postId }),
+        body: JSON.stringify({
+          userId: user.userId,
+          postId: post.postId ?? null,
+          tmdbId: post.tmdbId,
+        }),
       })
         .then(() => rescore(locale))
         .catch(() => {});
     },
-    [locale, posts, rescore]
+    [locale, rescore]
   );
   const visiblePosts = useMemo(
-    () => posts.filter((p) => p.postId == null || !hiddenIds.has(p.postId)),
+    () => posts.filter((p) => !hiddenIds.has(p.postId ?? p.tmdbId)),
     [posts, hiddenIds]
   );
 
@@ -101,11 +107,11 @@ Your personalized feed, ranked by predicted fit from your genre
           isFetchingNextPage={isFetchingNextPage}
           hasNextPage={hasNextPage ?? false}
           loadMore={loadMore}
-          onLike={toggleLike}
-          onSave={toggleSave}
+          onLike={(post) => toggleLike(post.postId, post.tmdbId)}
+          onSave={(post) => toggleSave(post.postId, post.tmdbId)}
           onNotInterested={handleNotInterested}
-          isLiked={isLiked}
-          isSaved={isSaved}
+          isLiked={(post) => isLiked(post.postId, post.tmdbId)}
+          isSaved={(post) => isSaved(post.postId, post.tmdbId)}
         />
       </section>
     </PullToRefresh>

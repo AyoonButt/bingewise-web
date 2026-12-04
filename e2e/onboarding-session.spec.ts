@@ -955,17 +955,6 @@ test("guest onboarding with swipes finalizes profile and swipes, then settings s
   await expect(page.getByRole("button", { name: "French" })).toBeVisible();
   await expect(page.getByRole("button", { name: "France" })).toBeVisible();
 
-  await page.goto("/settings/media");
-  const movieCard = page.locator("div.card").filter({ hasText: "Movie Duration (minutes)" });
-  await expect(movieCard.getByRole("spinbutton").nth(0)).toHaveValue("30");
-  await expect(movieCard.getByRole("spinbutton").nth(1)).toHaveValue("300");
-  const tvCard = page.locator("div.card").filter({ hasText: "TV Episode Duration (minutes)" });
-  await expect(tvCard.getByRole("spinbutton").nth(0)).toHaveValue("10");
-  await expect(tvCard.getByRole("spinbutton").nth(1)).toHaveValue("90");
-  const dateCard = page.locator("div.card").filter({ hasText: "Release Year Range" });
-  await expect(dateCard.getByRole("spinbutton").nth(0)).toHaveValue("1990");
-  await expect(dateCard.getByRole("spinbutton").nth(1)).toHaveValue("2025");
-
   await page.goto("/settings/privacy");
   await expect(page.getByText("Only approved followers can see your posts")).toBeVisible();
 });

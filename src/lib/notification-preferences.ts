@@ -1,9 +1,59 @@
 /**
- * The backend has no notification-settings endpoint, and web push can only be
- * enforced per device. Keep the single master choice on this device so it is
- * never silently lost; category-level suppression is intentionally not offered
- * on web because it cannot be honored without backend support.
+ * Notification preferences are backend-stored (authoritative across devices via
+ * `GET/PUT /api/users/{id}/notification-preferences`); this device keeps a local
+ * master-flag copy only as an offline fallback. Web surfaces the master toggle
+ * only — category-level suppression is managed on mobile.
  */
+import { apiClient } from "@/lib/api-client";
+
+export interface NotificationPreferences {
+  userId: number;
+  masterEnabled: boolean;
+  repliesEnabled: boolean;
+  releasesEnabled: boolean;
+  sequelsEnabled: boolean;
+  followRequestsEnabled: boolean;
+  messagesEnabled: boolean;
+  generalEnabled: boolean;
+  subscriptionsEnabled: boolean;
+  streamingEnabled: boolean;
+}
+
+export function defaultNotificationPreferences(userId: number): NotificationPreferences {
+  return {
+    userId,
+    masterEnabled: true,
+    repliesEnabled: true,
+    releasesEnabled: true,
+    sequelsEnabled: true,
+    followRequestsEnabled: true,
+    messagesEnabled: true,
+    generalEnabled: true,
+    subscriptionsEnabled: true,
+    streamingEnabled: true,
+  };
+}
+
+/** Full preferences from the backend (all categories — round-trip on save). */
+export async function fetchNotificationPreferences(
+  userId: number
+): Promise<NotificationPreferences> {
+  return apiClient<NotificationPreferences>(
+    `/api/users/${userId}/notification-preferences`
+  );
+}
+
+/** Full-DTO save so web's master toggle never resets mobile's category toggles. */
+export async function saveNotificationPreferences(
+  userId: number,
+  preferences: NotificationPreferences
+): Promise<void> {
+  await apiClient(`/api/users/${userId}/notification-preferences`, {
+    method: "PUT",
+    body: JSON.stringify({ ...preferences, userId }),
+  });
+}
+
 export interface LocalNotificationPreferences {
   masterEnabled: boolean;
 }

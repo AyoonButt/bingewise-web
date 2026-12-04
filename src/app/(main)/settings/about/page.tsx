@@ -5,12 +5,6 @@ import { ChevronLeft } from "lucide-react";
 import { BingeWiseWordmark } from "@/components/ui/brand-logo";
 import Image from "next/image";
 
-// Official attribution logo URLs (same as the mobile app's About screen)
-const TMDB_LOGO_URL =
-  "https://www.themoviedb.org/assets/2/v4/logos/v2/blue_long_2-9665a76b1ae401a510ec1e0ca40ddcb3b0cfe45f1d51b77a308fea0845885648.svg";
-const JUSTWATCH_LOGO_URL =
-  "https://www.justwatch.com/appassets/img/logo/JustWatch-logo-large.png";
-
 export default function AboutPage() {
   return (
     <div className="space-y-6">
@@ -76,14 +70,28 @@ export default function AboutPage() {
         <p className="text-xs text-muted-foreground leading-relaxed">
           This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>
-        <Image src={TMDB_LOGO_URL} alt="TMDB Logo" width={176} height={40} unoptimized className="object-contain" />
+        {/* Official TMDB logo bundled locally (Wikimedia Commons: File:Tmdb.new.logo.svg,
+            Travis Bell / TMDB, CC BY-SA 4.0). Plain <img>: next/image refuses SVG
+            sources without dangerouslyAllowSVG, which rendered a broken placeholder.
+            Official brand gradient — do not modify (TMDB branding requirements). */}
+        <img
+          src="/images/tmdb-logo.svg"
+          alt="TMDB logo"
+          className="h-24 w-auto object-contain"
+        />
       </div>
 
       <div className="card p-4 flex flex-col items-center text-center space-y-3">
         <p className="text-xs text-muted-foreground leading-relaxed">
           Streaming availability data provided by JustWatch.
         </p>
-        <Image src={JUSTWATCH_LOGO_URL} alt="JustWatch Logo" width={144} height={32} unoptimized className="object-contain" />
+        {/* Official JustWatch logo bundled locally (Wikimedia Commons:
+            File:JustWatch Logo.svg, sourced from JustWatch's theming assets). */}
+        <img
+          src="/images/justwatch-logo.svg"
+          alt="JustWatch logo"
+          className="h-8 w-auto object-contain"
+        />
       </div>
 
       <p className="text-center text-xs text-muted-foreground">

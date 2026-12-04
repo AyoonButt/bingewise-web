@@ -69,6 +69,14 @@ export async function POST(request: NextRequest) {
     maxAge: REFRESH_TOKEN_MAX_AGE,
     path: "/",
   });
+  const needsSetup = safe?.user?.needsSetup === true;
+  response.cookies.set("bw_needs_setup", needsSetup ? "1" : "0", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: REFRESH_TOKEN_MAX_AGE,
+    path: "/",
+  });
 
   return response;
 }

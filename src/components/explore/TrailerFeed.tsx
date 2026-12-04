@@ -409,14 +409,16 @@ export function TrailerFeed() {
   );
 
   // "Not interested": drop the slide immediately and persist the signal for the ML pipeline.
+  // Fallback cards (postId == null) are dismissed by tmdbId; the backend resolves a
+  // postId itself once the title is seeded into the catalog. The removal key matches
+  // the `postId ?? tmdbId` identity used by the items filter above.
   const handleNotInterested = useCallback((post: PostDto) => {
     const { user } = useAuthStore.getState();
     if (!user) {
       useUiStore.getState().openSignupPrompt();
       return;
     }
-    if (post.postId == null) return;
-    removedIdsRef.current.add(post.postId);
+    removedIdsRef.current.add(post.postId ?? post.tmdbId);
     setRemovedVersion((v) => v + 1);
     analytics.logTrailerNotInterested({
       postId: post.postId,
@@ -425,7 +427,11 @@ export function TrailerFeed() {
     });
     apiClient("/api/not-interested", {
       method: "POST",
-      body: JSON.stringify({ userId: user.userId, postId: post.postId }),
+      body: JSON.stringify({
+        userId: user.userId,
+        postId: post.postId ?? null,
+        tmdbId: post.tmdbId,
+      }),
     }).catch(() => {});
   }, []);
 
@@ -440,7 +446,8 @@ export function TrailerFeed() {
   if (items.length === 0) {
     return (
       <div className="text-center py-16 text-muted-foreground text-sm">
-        No trailers to show right now.
+        Your recommendations are being prepared — we&rsquo;re still personalizing
+        Explore. Check back in a moment.
       </div>
     );
   }

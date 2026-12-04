@@ -13,17 +13,15 @@ import {
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { SignupPromptModal } from "@/components/auth/SignupPromptModal";
+import { ONBOARDING_STEP_LIST } from "@/lib/onboarding-progress";
 
-const steps = [
-  { href: "/onboarding", label: "Start", id: "welcome" },
-  { href: "/onboarding/region-language", label: "Region", id: "region-language" },
-  { href: "/onboarding/ratings", label: "Rating", id: "content-rating" },
-  { href: "/onboarding/streaming", label: "Streaming", id: "streaming-services" },
-  { href: "/onboarding/stay-connected", label: "Alerts", id: "stay-connected" },
-  { href: "/onboarding/vibe-check", label: "Vibe", id: "vibe-check" },
-  { href: "/onboarding/taste-calibration", label: "Taste", id: "taste-calibration" },
-  { href: "/onboarding/recommended-for-you", label: "For You", id: "recommended-for-you" },
-];
+// Visual order lives in lib/onboarding-progress.ts so the shell and the welcome
+// page cannot drift from the canonical wizard order.
+const steps = ONBOARDING_STEP_LIST.map((s) => ({
+  href: s.href,
+  label: s.shortLabel,
+  id: s.id,
+}));
 
 const legacySteps: Record<string, number> = {
   "/onboarding/basics": 1,
@@ -38,6 +36,7 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const authStatus = useAuthStore((s) => s.authStatus);
   const userId = useAuthStore((s) => s.user?.userId);
+  const needsSetup = useAuthStore((s) => s.user?.needsSetup === true);
   const openSignupPrompt = useUiStore((s) => s.openSignupPrompt);
   const currentStep = steps.findIndex((s) => s.href === pathname);
   const stepIndex = currentStep >= 0 ? currentStep : (legacySteps[pathname] ?? 0);
@@ -51,6 +50,9 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
 
   const handleSkip = (event?: MouseEvent<HTMLElement>) => {
     event?.preventDefault();
+    if (authStatus === "authenticated" && needsSetup) {
+      return;
+    }
     if (authStatus !== "authenticated" && gateEnabled) {
       analytics.logOnboardingExited(stepId, "signup_prompt");
       openSignupPrompt({ required: true, destination: "/feed" });
@@ -74,7 +76,9 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <div className="flex items-center justify-between px-6 h-14 border-b border-border shrink-0">
-        {authStatus === "authenticated" ? (
+        {authStatus === "authenticated" && needsSetup ? (
+          <span className="text-sm text-muted-foreground/60">Setup required</span>
+        ) : authStatus === "authenticated" ? (
           <Link
             href="/feed"
             onClick={handleSkip}

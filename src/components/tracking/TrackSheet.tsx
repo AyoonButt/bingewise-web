@@ -95,10 +95,9 @@ export function TrackSheet({ candidate, onClose, onManageLists }: TrackSheetProp
       setNotice(`Marked ${status}`);
       if (
         status === "want" &&
-        candidate.postId != null &&
-        !isSaved(candidate.postId)
+        !isSaved(candidate.postId ?? null, candidate.tmdbId)
       ) {
-        toggleSave(candidate.postId);
+        toggleSave(candidate.postId ?? null, candidate.tmdbId);
       }
       if (status === "watched") openSubdialog("rating");
     } catch {

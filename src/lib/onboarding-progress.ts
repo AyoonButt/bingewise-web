@@ -1,3 +1,20 @@
+/** Single source of truth for the visible wizard order (labels included). */
+export const ONBOARDING_STEP_LIST: ReadonlyArray<{
+  id: string;
+  href: string;
+  shortLabel: string;
+  label: string;
+}> = [
+  { id: "welcome", href: "/onboarding", shortLabel: "Start", label: "Welcome" },
+  { id: "region-language", href: "/onboarding/region-language", shortLabel: "Region", label: "Region & Language" },
+  { id: "content-rating", href: "/onboarding/ratings", shortLabel: "Rating", label: "Content Rating" },
+  { id: "streaming-services", href: "/onboarding/streaming", shortLabel: "Streaming", label: "Streaming" },
+  { id: "stay-connected", href: "/onboarding/stay-connected", shortLabel: "Alerts", label: "Stay Connected" },
+  { id: "vibe-check", href: "/onboarding/vibe-check", shortLabel: "Vibe", label: "Vibe Check" },
+  { id: "taste-calibration", href: "/onboarding/taste-calibration", shortLabel: "Taste", label: "Taste Calibration" },
+  { id: "recommended-for-you", href: "/onboarding/recommended-for-you", shortLabel: "For You", label: "Recommended For You" },
+];
+
 export const ONBOARDING_SCHEMA_VERSION = 2;
 
 export const ONBOARDING_STEP_IDS = [

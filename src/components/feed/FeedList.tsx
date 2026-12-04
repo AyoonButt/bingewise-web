@@ -20,11 +20,11 @@ interface FeedListProps {
   isFetchingNextPage: boolean;
   hasNextPage: boolean;
   loadMore: () => void;
-  onLike: (postId: number) => void;
-  onSave: (postId: number) => void;
-  onNotInterested?: (postId: number) => void;
-  isLiked: (postId: number) => boolean;
-  isSaved: (postId: number) => boolean;
+  onLike: (post: PostDto) => void;
+  onSave: (post: PostDto) => void;
+  onNotInterested?: (post: PostDto) => void;
+  isLiked: (post: PostDto) => boolean;
+  isSaved: (post: PostDto) => boolean;
 }
 
 export function FeedList({
@@ -66,8 +66,8 @@ export function FeedList({
     return (
       <EmptyState
         icon={Film}
-        title="No posts yet"
-        description="Follow some users or explore movies to see posts here."
+        title="Your recommendations are being prepared"
+        description="We're still personalizing your feed — check back in a moment or pull to refresh."
       />
     );
   }
@@ -75,19 +75,23 @@ export function FeedList({
   return (
     <div className="space-y-4">
       {posts
-        .filter((p) => p?.postId != null)
+        // TMDB/degraded fallback cards (postId == null) render like any other
+        // card — matching the mobile feed. They are identified by tmdbId and only
+        // their postId-keyed actions (like/save) are unavailable until the
+        // backend seeds the real post.
+        .filter((p): p is PostDto => Boolean(p))
         .map((post, index) => {
-          const pid = post.postId as number;
+          const pid = post.postId;
           return (
-            <Fragment key={pid}>
+            <Fragment key={pid ?? post.tmdbId}>
               <PostCard
                 post={post}
-                isLiked={isLiked(pid)}
-                isSaved={isSaved(pid)}
-                onLike={() => onLike(pid)}
-                onSave={() => onSave(pid)}
+                isLiked={isLiked(post)}
+                isSaved={isSaved(post)}
+                onLike={() => onLike(post)}
+                onSave={() => onSave(post)}
                 onNotInterested={
-                  onNotInterested ? () => onNotInterested(pid) : undefined
+                  onNotInterested ? () => onNotInterested(post) : undefined
                 }
                 enablePosterDoubleTap
                 position={index}

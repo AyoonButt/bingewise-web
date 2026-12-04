@@ -27,7 +27,8 @@ export function useInteractions(userId: number | undefined) {
 
   const saveInteraction = useMutation({
     mutationFn: (vars: {
-      postId: number;
+      postId: number | null;
+      tmdbId: number;
       likeState: boolean;
       saveState: boolean;
     }) => {
@@ -38,6 +39,7 @@ export function useInteractions(userId: number | undefined) {
         interactionId: null,
         userId: user.userId,
         postId: vars.postId,
+        tmdbId: vars.tmdbId,
         startTimestamp: now - 1000,
         endTimestamp: now,
         likeState: vars.likeState,
@@ -57,16 +59,19 @@ export function useInteractions(userId: number | undefined) {
       const previousLiked = queryClient.getQueryData<number[]>(["likedPosts", userId]);
       const previousSaved = queryClient.getQueryData<number[]>(["savedPosts", userId]);
 
+      // Identity is postId ?? tmdbId so TMDB fallback cards track like/save state too.
+      const key = vars.postId ?? vars.tmdbId;
+
       queryClient.setQueryData<number[]>(["likedPosts", userId], (old = []) =>
         vars.likeState
-          ? old.includes(vars.postId) ? old : [...old, vars.postId]
-          : old.filter((id) => id !== vars.postId)
+          ? old.includes(key) ? old : [...old, key]
+          : old.filter((id) => id !== key)
       );
 
       queryClient.setQueryData<number[]>(["savedPosts", userId], (old = []) =>
         vars.saveState
-          ? old.includes(vars.postId) ? old : [...old, vars.postId]
-          : old.filter((id) => id !== vars.postId)
+          ? old.includes(key) ? old : [...old, key]
+          : old.filter((id) => id !== key)
       );
 
       return { previousLiked, previousSaved };
@@ -83,59 +88,64 @@ export function useInteractions(userId: number | undefined) {
   });
 
   const stateMutations = useCallback(
-    (postId: number) => {
-      const isCurrentlyLiked = likedQuery.data?.includes(postId) ?? false;
-      const isCurrentlySaved = savedQuery.data?.includes(postId) ?? false;
+    (postId: number | null, tmdbId: number) => {
+      const key = postId ?? tmdbId;
+      const isCurrentlyLiked = likedQuery.data?.includes(key) ?? false;
+      const isCurrentlySaved = savedQuery.data?.includes(key) ?? false;
       return { isCurrentlyLiked, isCurrentlySaved };
     },
     [likedQuery.data, savedQuery.data]
   );
 
   const toggleLike = useCallback(
-    (postId: number) => {
+    (postId: number | null, tmdbId: number) => {
       // Guest mode: prompt sign-up instead of hitting the API
       if (!useAuthStore.getState().user) {
         useUiStore.getState().openSignupPrompt();
         return;
       }
-      const { isCurrentlyLiked, isCurrentlySaved } = stateMutations(postId);
+      const { isCurrentlyLiked, isCurrentlySaved } = stateMutations(postId, tmdbId);
       saveInteraction.mutate({
         postId,
+        tmdbId,
         likeState: !isCurrentlyLiked,
         saveState: isCurrentlySaved,
       });
-      if (isCurrentlyLiked) analytics.logFeedPostUnlike({ postId });
-      else analytics.logFeedPostLike({ postId });
+      if (isCurrentlyLiked) analytics.logFeedPostUnlike({ postId, tmdbId });
+      else analytics.logFeedPostLike({ postId, tmdbId });
     },
     [stateMutations, saveInteraction]
   );
 
   const toggleSave = useCallback(
-    (postId: number) => {
+    (postId: number | null, tmdbId: number) => {
       // Guest mode: prompt sign-up instead of hitting the API
       if (!useAuthStore.getState().user) {
         useUiStore.getState().openSignupPrompt();
         return;
       }
-      const { isCurrentlyLiked, isCurrentlySaved } = stateMutations(postId);
+      const { isCurrentlyLiked, isCurrentlySaved } = stateMutations(postId, tmdbId);
       saveInteraction.mutate({
         postId,
+        tmdbId,
         likeState: isCurrentlyLiked,
         saveState: !isCurrentlySaved,
       });
-      if (isCurrentlySaved) analytics.logFeedPostUnsave({ postId });
-      else analytics.logFeedPostSave({ postId });
+      if (isCurrentlySaved) analytics.logFeedPostUnsave({ postId, tmdbId });
+      else analytics.logFeedPostSave({ postId, tmdbId });
     },
     [stateMutations, saveInteraction]
   );
 
   const isLiked = useCallback(
-    (postId: number) => likedQuery.data?.includes(postId) ?? false,
+    (postId: number | null, tmdbId: number) =>
+      likedQuery.data?.includes(postId ?? tmdbId) ?? false,
     [likedQuery.data]
   );
 
   const isSaved = useCallback(
-    (postId: number) => savedQuery.data?.includes(postId) ?? false,
+    (postId: number | null, tmdbId: number) =>
+      savedQuery.data?.includes(postId ?? tmdbId) ?? false,
     [savedQuery.data]
   );
 

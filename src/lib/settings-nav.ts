@@ -5,7 +5,6 @@ import {
   Palette,
   Tv,
   Globe,
-  Film,
   Star,
   Bell,
   Shield,
@@ -57,12 +56,6 @@ export const settingsLinks: SettingsLink[] = [
     label: "Language & Region",
     description: "Set your language and region",
     icon: Globe,
-  },
-  {
-    href: "/settings/media",
-    label: "Media Preferences",
-    description: "Duration and release year ranges",
-    icon: Film,
   },
   {
     href: "/settings/content-rating",

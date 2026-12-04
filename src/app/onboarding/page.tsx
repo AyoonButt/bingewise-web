@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Sparkles, Tv, Shield, Bell, List, CheckCircle2, ChevronRight, RotateCcw } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { cn } from "@/lib/utils";
+import { ONBOARDING_STEP_LIST } from "@/lib/onboarding-progress";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -30,15 +31,10 @@ function acquisitionSource(): string | undefined {
   );
 }
 
-const STEPS = [
-  { label: "Region & Language", href: "/onboarding/region-language" },
-  { label: "Content Rating", href: "/onboarding/ratings" },
-  { label: "Streaming", href: "/onboarding/streaming" },
-  { label: "Stay Connected", href: "/onboarding/stay-connected" },
-  { label: "Vibe Check", href: "/onboarding/vibe-check" },
-  { label: "Taste Calibration", href: "/onboarding/taste-calibration" },
-  { label: "Recommended For You", href: "/onboarding/recommended-for-you" },
-];
+// Derived from the canonical wizard order in lib/onboarding-progress.ts.
+const STEPS = ONBOARDING_STEP_LIST.filter((s) => s.id !== "welcome").map(
+  (s) => ({ label: s.label, href: s.href })
+);
 
 export default function OnboardingWelcomePage() {
   const router = useRouter();
@@ -246,17 +242,22 @@ export default function OnboardingWelcomePage() {
                 </button>
               </>
             ) : (
-              <button
-                onClick={() => {
-                  analytics.logOnboardingStarted(acquisitionSource());
-                  markStepCompleted("welcome");
-                  router.push("/onboarding/region-language");
-                }}
-                className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-              >
-                Get Started
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              <>
+                <button
+                  onClick={() => {
+                    analytics.logOnboardingStarted(acquisitionSource());
+                    markStepCompleted("welcome");
+                    router.push("/onboarding/region-language");
+                  }}
+                  className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+                >
+                  Get Started
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Takes about 2 minutes · 6 quick steps
+                </p>
+              </>
             )}
           </div>
         </div>

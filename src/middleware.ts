@@ -106,9 +106,12 @@ async function handleRequest(
   const loginUrl = new URL("/auth/login", request.url);
   loginUrl.searchParams.set("from", pathname);
 
+  const needsSetup = request.cookies.get("bw_needs_setup")?.value === "1";
+  const onboardingUrl = new URL("/onboarding", request.url);
+
   if (publicPaths.some((p) => pathname.startsWith(p))) {
     if (accessToken) {
-      const response = NextResponse.redirect(feedUrl);
+      const response = NextResponse.redirect(needsSetup ? onboardingUrl : feedUrl);
       if (refreshToken) setRefreshToken(response, refreshToken);
       return response;
     }
@@ -116,7 +119,9 @@ async function handleRequest(
     if (refreshToken) {
       const attempt = await tryRefresh(request, refreshToken);
       if (attempt.response) {
-        const response = NextResponse.redirect(feedUrl);
+        const refreshedNeedsSetup =
+          attempt.response.cookies.get("bw_needs_setup")?.value === "1" || needsSetup;
+        const response = NextResponse.redirect(refreshedNeedsSetup ? onboardingUrl : feedUrl);
         copyCookies(attempt.response, response);
         return response;
       }
@@ -129,6 +134,20 @@ async function handleRequest(
   }
 
   if (accessToken) {
+    if (needsSetup) {
+      const allowedDuringSetup =
+        pathname.startsWith("/onboarding") ||
+        pathname.startsWith("/auth/logout") ||
+        pathname.startsWith("/api/");
+      if (!allowedDuringSetup) {
+        const response = NextResponse.redirect(onboardingUrl);
+        if (refreshToken) setRefreshToken(response, refreshToken);
+        return response;
+      }
+      const response = NextResponse.next();
+      if (refreshToken) setRefreshToken(response, refreshToken);
+      return response;
+    }
     const shouldRedirect =
       pathname === "/" || pathname.startsWith("/onboarding");
     const response = shouldRedirect
