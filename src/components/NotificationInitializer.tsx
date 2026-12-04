@@ -30,22 +30,22 @@ export function NotificationInitializer() {
     const setup = async () => {
       if (!active) return;
       await registerServiceWorker();
-
-      if (getStoredToken()) {
-        await registerDevice(userId);
-      }
+      await registerDevice(userId);
 
       const unsubscribeMessage = onForegroundMessage((payload) => {
         if (!active) return;
         useUnreadStore.getState().bump();
         push({
+          notificationId: payload.notificationId,
           type: payload.type,
           title: payload.title,
           message: payload.message,
           referenceId: payload.referenceId,
           contentId: payload.contentId,
           senderName: payload.senderName,
+          senderUserId: payload.senderUserId,
           mediaType: payload.mediaType,
+          posterUrl: payload.posterUrl,
         });
       });
 

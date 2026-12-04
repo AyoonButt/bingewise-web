@@ -7,6 +7,7 @@ import { Bell, X } from "lucide-react";
 import { usePushToastStore } from "@/stores/push-toast-store";
 import { isPostNotification } from "@/types/notification";
 import { resolvePostNotificationHref } from "@/lib/notification-navigation";
+import { markNotificationAsRead } from "@/lib/notifications";
 
 const TOAST_DURATION_MS = 6000;
 
@@ -19,13 +20,16 @@ export function NotificationToastHost() {
         <NotificationToast
           key={toast.id}
           id={toast.id}
+          notificationId={toast.notificationId}
           type={toast.type}
           title={toast.title}
           message={toast.message}
           referenceId={toast.referenceId}
           contentId={toast.contentId}
           senderName={toast.senderName}
+          senderUserId={toast.senderUserId}
           mediaType={toast.mediaType}
+          posterUrl={toast.posterUrl}
           onDismiss={dismiss}
         />
       ))}
@@ -35,23 +39,29 @@ export function NotificationToastHost() {
 
 function NotificationToast({
   id,
+  notificationId,
   type,
   title,
   message,
   referenceId,
   contentId,
   senderName,
+  senderUserId,
   mediaType,
+  posterUrl,
   onDismiss,
 }: {
   id: number;
+  notificationId?: number;
   type: string;
   title: string;
   message: string;
   referenceId: number;
   contentId?: number;
   senderName: string;
+  senderUserId?: number;
   mediaType?: string;
+  posterUrl?: string;
   onDismiss: (id: number) => void;
 }) {
   useEffect(() => {
@@ -62,7 +72,9 @@ function NotificationToast({
   const router = useRouter();
 
   let href: string | null = null;
-  if (isPostNotification(type)) {
+  if (type === "WATCHLIST_SHARE") {
+    if (posterUrl && posterUrl.startsWith("/watchlists/")) href = posterUrl;
+  } else if (isPostNotification(type)) {
     if (contentId && contentId > 0) {
       const typeParam = mediaType === "movie" ? "movie" : "tv";
       href = `/post/${contentId}?type=${typeParam}`;
@@ -71,8 +83,9 @@ function NotificationToast({
     } else {
       href = null;
     }
-  } else if (type === "MESSAGE" || type.startsWith("FOLLOW") || type === "NEW_FOLLOWER") {
-    href = `/user/${senderName}`;
+  } else if (type === "MESSAGE" || type.startsWith("FOLLOW") || type === "NEW_FOLLOWER" || type === "follow") {
+    const username = message.match(/@([A-Za-z0-9_.-]+)/)?.[1];
+    href = username ? `/user/${username}` : senderUserId ? null : `/user/${senderName}`;
   } else {
     href = null;
   }
@@ -81,6 +94,9 @@ function NotificationToast({
   // tmdbId/type when the notification payload doesn't carry one.
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onDismiss(id);
+    if (notificationId && notificationId > 0) {
+      void markNotificationAsRead(notificationId).catch(() => {});
+    }
     if (!href) return;
     const fallback = href;
     if (isPostNotification(type)) {

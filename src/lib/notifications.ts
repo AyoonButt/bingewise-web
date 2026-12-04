@@ -10,7 +10,7 @@ export async function getNotificationHistory(
   pageSize = 20
 ): Promise<NotificationHistoryResponse> {
   return apiClient<NotificationHistoryResponse>(
-    `/api/notifications/user/${userId}/history?page=${page}&size=${pageSize}`
+    `/api/notifications/user/${userId}/history?page=${page}&pageSize=${pageSize}`
   );
 }
 

@@ -81,8 +81,8 @@ export function ShareDialog({
     let type = "SHARE";
     let title = "Shared post";
     let message = `${user?.name ?? user?.username ?? "Someone"} shared "${postTitle}" with you`;
-    let contentId = postId;
-    let referenceId = 0;
+    let contentId = 0;
+    let referenceId = postId;
     let mediaType: string | null = postMediaType ?? null;
 
     if (watchlistTarget) {

@@ -2,13 +2,16 @@ import { create } from "zustand";
 
 export interface PushToast {
   id: number;
+  notificationId?: number;
   type: string;
   title: string;
   message: string;
   referenceId: number;
   contentId?: number;
   senderName: string;
+  senderUserId?: number;
   mediaType?: string;
+  posterUrl?: string;
 }
 
 interface PushToastState {

@@ -12,6 +12,7 @@ export interface WebPushPayload {
   contentId: number;
   senderName: string;
   senderUserId: number;
+  notificationId?: number;
   posterUrl?: string;
   mediaType?: string;
 }
@@ -169,6 +170,7 @@ export function onForegroundMessage(
       contentId: Number(data.contentId ?? 0) || 0,
       senderName: data.senderName ?? "",
       senderUserId: Number(data.senderUserId ?? 0) || 0,
+      notificationId: Number(data.notificationId ?? 0) || undefined,
       posterUrl: data.posterUrl ?? undefined,
       mediaType: data.mediaType ?? undefined,
     });

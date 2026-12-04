@@ -39,7 +39,7 @@ messaging.onBackgroundMessage((payload) => {
     body,
     icon: posterUrl || "/images/bingewise.png",
     badge: "/images/bingewise.png",
-    tag: `${type}_${referenceId}`,
+    tag: `${type}_${referenceId}_${parseInt(data.notificationId || "0", 10) || 0}`,
     renotify: true,
     data: {
       type,
@@ -48,6 +48,9 @@ messaging.onBackgroundMessage((payload) => {
       senderName,
       senderUserId: parseInt(data.senderUserId || "0", 10) || 0,
       mediaType: data.mediaType || "",
+      notificationId: parseInt(data.notificationId || "0", 10) || 0,
+      posterUrl: data.posterUrl || data.imageUrl || "",
+      message: body || "",
     },
   };
 
@@ -61,6 +64,7 @@ const postTypes = [
   "SEQUEL_RELEASE",
   "NEW_COLLECTION_MOVIE",
   "NEW_SEASON",
+  "NEW_SEASON_SOON",
   "SHOW_STATUS_CHANGE",
   "NEW_FRANCHISE_SHOW",
   "STREAMING_AVAILABLE",
@@ -74,7 +78,12 @@ const postTypes = [
 // use its tmdbId/type — the same resolution the post card performs — falling
 // back to the post page only if that lookup fails.
 async function notificationUrl(notificationData) {
-  const { type, referenceId, contentId, senderName, mediaType } = notificationData || {};
+  const { type, referenceId, contentId, senderName, senderUserId, mediaType, posterUrl, message } = notificationData || {};
+  if (type === "WATCHLIST_SHARE") {
+    if (posterUrl && posterUrl.startsWith("/watchlists/")) return posterUrl;
+    if (contentId && contentId > 0) return `/watchlists/${contentId}`;
+    if (referenceId && referenceId > 0) return `/watchlists/${referenceId}`;
+  }
   if (postTypes.includes(type)) {
     if (contentId && contentId > 0) {
       const typeParam = mediaType === "movie" ? "movie" : "tv";
@@ -96,16 +105,24 @@ async function notificationUrl(notificationData) {
       return `/activity/item/${referenceId}`;
     }
   }
-  if (senderName && (type === "MESSAGE" || type === "FOLLOW_REQUEST" || type === "FOLLOW_REQUEST_ACCEPTED" || type === "NEW_FOLLOWER" || type === "follow")) {
-    return `/user/${senderName}`;
+  if (type === "MESSAGE" || type === "FOLLOW_REQUEST" || type === "FOLLOW_REQUEST_ACCEPTED" || type === "NEW_FOLLOWER" || type === "follow" || type === "FOLLOW") {
+    const username = (message || "").match(/@([A-Za-z0-9_.-]+)/)?.[1];
+    if (username) return `/user/${username}`;
+    if (senderName) return `/user/${senderName}`;
   }
   return "/feed";
 }
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const data = event.notification.data || {};
+  const notificationId = parseInt(data.notificationId || "0", 10) || 0;
+  const markRead = notificationId > 0
+    ? fetch(`/api/notifications/${notificationId}/read`, { method: "PUT", credentials: "include" }).catch(() => {})
+    : Promise.resolve();
   event.waitUntil(
-    notificationUrl(event.notification.data)
+    Promise.allSettled([markRead, notificationUrl(data)])
+      .then(([, urlResult]) => (urlResult.status === "fulfilled" ? urlResult.value : "/feed"))
       .then((url) =>
         self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
           for (const client of clients) {
