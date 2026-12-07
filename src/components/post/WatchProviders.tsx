@@ -53,11 +53,11 @@ function ProviderRow({
   tmdbLink?: string;
 }) {
   return (
-    <div className="flex items-center gap-2 py-1">
-      <span className="text-sm font-semibold text-muted-foreground shrink-0 min-w-[48px]">
+    <div className="flex items-start gap-2 py-1">
+      <span className="text-sm font-semibold text-muted-foreground shrink-0 min-w-[48px] pt-1">
         {label}:
       </span>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {providers.map((p) => (
           <a
             key={p.provider_id}
@@ -65,18 +65,20 @@ function ProviderRow({
             target="_blank"
             rel="noopener noreferrer"
             title={p.provider_name}
+            aria-label={p.provider_name}
             onClick={() =>
               analytics.logWatchProviderClick(p.provider_name, p.provider_id)
             }
-            className="w-9 h-9 rounded-lg overflow-hidden bg-muted border border-border hover:border-primary/50 transition-colors shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2 py-1 hover:border-primary/50 transition-colors max-w-full"
           >
             <Image
               src={`https://image.tmdb.org/t/p/original${p.logo_path}`}
-              alt={p.provider_name}
-              width={36}
-              height={36}
-              className="w-full h-full object-cover"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-md object-cover shrink-0"
             />
+            <span className="text-xs text-foreground/90 leading-tight">{p.provider_name}</span>
           </a>
         ))}
       </div>

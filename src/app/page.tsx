@@ -1,12 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Home as HomeIcon,
-  Compass,
-  Search,
-  Users,
-  Bookmark,
-} from "lucide-react";
 import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AuthenticatedRedirect } from "@/components/AuthenticatedRedirect";
@@ -71,14 +64,6 @@ const faqs = [
     answer:
       "For sure. You can follow other users, see what they are watching, and share your own lists. You can also make public watchlists that anyone can browse and save.",
   },
-];
-
-const guestLinks = [
-  { href: "/feed", label: "Feed", icon: HomeIcon, description: "See what's trending" },
-  { href: "/explore", label: "Explore", icon: Compass, description: "Discover new titles" },
-  { href: "/search", label: "Search", icon: Search, description: "Find any show or movie" },
-  { href: "/watchlists", label: "Lists", icon: Bookmark, description: "Browse public lists" },
-  { href: "/following", label: "Following", icon: Users, description: "See what others watch" },
 ];
 
 export default function Home() {
@@ -176,51 +161,6 @@ export default function Home() {
           <div className="h-px bg-border" />
         </div>
 
-        {/* Guest Mode Links */}
-        <section style={{ backgroundColor: "var(--section-guest)" }}>
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
-            <div className="text-center mb-10">
-              <span className="inline-block text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: "var(--secondary)" }}>
-                No account required
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Explore as Guest
-              </h2>
-              <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-                Browse the feed, search for titles, and check out public
-                watchlists, all without signing up.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {guestLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="card p-4 flex flex-col items-center text-center gap-3 hover:border-primary/40 hover:bg-accent/50 transition-all group"
-                  >
-                    <div className="h-10 w-10 rounded-xl flex items-center justify-center transition-colors" style={{ backgroundColor: "color-mix(in srgb, var(--secondary) 15%, transparent)" }}>
-                      <Icon className="h-5 w-5 text-secondary group-hover:text-primary transition-colors" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">{link.label}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {link.description}
-                      </p>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Divider */}
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="h-px bg-border" />
-        </div>
-
         {/* Social Proof / Trust */}
         <section style={{ backgroundColor: "var(--section-trust)" }}>
           <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
@@ -296,10 +236,10 @@ export default function Home() {
                 Create Account
               </Link>
               <Link
-                href="/onboarding"
+                href="/auth/login"
                 className="btn-ghost h-12 px-8 text-sm font-semibold text-muted-foreground"
               >
-                Try It First
+                Sign In
               </Link>
             </div>
           </div>

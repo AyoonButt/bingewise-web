@@ -12,7 +12,7 @@ import type { TmdbSearchResult } from "@/types/tmdb";
 import { Search as SearchIcon, TrendingUp, Loader2 } from "lucide-react";
 
 export default function SearchPage() {
-  const { results, isLoading, search, loadMore, refresh, hasMore } = useSearch();
+  const { results, isLoading, settledQuery, search, loadMore, refresh, hasMore } = useSearch();
   const [query, setQuery] = useState("");
   const [loadingMore, setLoadingMore] = useState(false);
   const [trending, setTrending] = useState<TmdbSearchResult[]>([]);
@@ -104,10 +104,14 @@ export default function SearchPage() {
     }
   }, [hasMore, loadingMore, loadMore]);
 
-  const showSkeleton = isLoading && !!query.trim();
+  const hasQuery = !!query.trim();
+  // Treat "loading" as either an in-flight request OR a typed-but-not-yet-settled query
+  // (the debounce window) so "No results found" never flashes before the skeleton.
+  const showSkeleton = hasQuery && (isLoading || settledQuery !== query);
   const showEmptyState =
-    !isLoading && !!query.trim() && results.length === 0;
-  const showResults = !isLoading && !!query.trim() && results.length > 0;
+    hasQuery && !isLoading && settledQuery === query && results.length === 0;
+  const showResults =
+    hasQuery && !isLoading && settledQuery === query && results.length > 0;
 
   return (
     <PullToRefresh onRefresh={refresh} refreshing={isLoading}>
@@ -198,7 +202,8 @@ export default function SearchPage() {
                           key={`${item.id}-${idx}`}
                           href={`/post/${item.id}?type=${item.media_type}`}
                           title={title}
-                          subtitle={date?.split("-")[0]}
+                          year={date?.split("-")[0]}
+                          mediaType={item.media_type === "tv" || item.media_type === "movie" ? item.media_type : undefined}
                           posterPath={posterPath}
                         />
                       );

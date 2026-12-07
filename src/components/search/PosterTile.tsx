@@ -5,13 +5,23 @@ import Image from "next/image";
 import { useState } from "react";
 import { Film } from "lucide-react";
 import { tmdbImage } from "@/lib/tmdb";
+import { cn } from "@/lib/utils";
 
 interface PosterTileProps {
   href: string;
   title: string;
   subtitle?: string;
+  year?: string;
+  mediaType?: "movie" | "tv" | "person";
+  showTypeLabel?: boolean;
   posterPath?: string | null;
   sizes?: string;
+}
+
+function mediaTypeLabel(mediaType?: string): string | null {
+  if (mediaType === "tv") return "TV";
+  if (mediaType === "movie") return "Movie";
+  return null;
 }
 
 /**
@@ -22,15 +32,20 @@ export function PosterTile({
   href,
   title,
   subtitle,
+  year,
+  mediaType,
+  showTypeLabel = false,
   posterPath,
   sizes = "(max-width: 640px) 50vw, (max-width: 768px) 33vw, 20vw",
 }: PosterTileProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = !!posterPath && !imgFailed;
+  const typeLabel = showTypeLabel ? mediaTypeLabel(mediaType) : null;
+  const meta = [typeLabel, year].filter(Boolean).join(" · ");
 
   return (
     <Link href={href} className="group">
-      <div className="relative aspect-[2/3] rounded-xl overflow-hidden shadow-md bg-muted">
+      <div className={cn("relative aspect-[2/3] rounded-xl overflow-hidden bg-muted shadow-md")}>
         {showImage ? (
           <Image
             src={tmdbImage(posterPath, "w342")}
@@ -48,8 +63,8 @@ export function PosterTile({
         )}
       </div>
       <p className="mt-2 text-sm font-medium truncate">{title}</p>
-      {subtitle && (
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      {(meta || subtitle) && (
+        <p className="text-xs text-muted-foreground">{meta || subtitle}</p>
       )}
     </Link>
   );

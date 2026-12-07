@@ -78,6 +78,15 @@ export function SignupPromptModal() {
     if (isOpen && authStatus === "authenticated") close();
   }, [authStatus, close, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, close]);
+
   if (!isOpen) return null;
 
   const target = destination || pathname || "/feed";
@@ -116,9 +125,7 @@ export function SignupPromptModal() {
   return (
     <div
       className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4"
-      onClick={() => {
-        if (!required) close();
-      }}
+      onClick={() => close()}
       role="dialog"
       aria-modal="true"
       aria-label="Create a free account"
@@ -127,15 +134,13 @@ export function SignupPromptModal() {
         className="relative w-full max-w-sm card p-6 space-y-5 text-center"
         onClick={(e) => e.stopPropagation()}
       >
-        {!required && (
-          <button
-            onClick={close}
-            className="absolute top-2 right-2 p-2.5 rounded-lg hover:bg-accent transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
+        <button
+          onClick={close}
+          className="absolute top-2 right-2 p-2.5 rounded-lg hover:bg-accent transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
         <div className="space-y-1">
           <h2 className="text-xl font-bold">

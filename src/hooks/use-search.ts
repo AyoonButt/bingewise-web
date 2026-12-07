@@ -7,6 +7,9 @@ import type { TmdbSearchResult } from "@/types/tmdb";
 export function useSearch() {
   const [results, setResults] = useState<TmdbSearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  // The query whose results are currently settled (success/empty), so we only show
+  // "No results found" after a completed search for the active query (never during debounce/load).
+  const [settledQuery, setSettledQuery] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
   const lastQuery = useRef("");
@@ -17,18 +20,33 @@ export function useSearch() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     if (!query.trim()) {
       setResults([]);
+      setIsLoading(false);
+      setSettledQuery("");
+      setTotalPages(0);
+      setPage(1);
       return;
     }
 
+    // Show loading immediately so we don't flash "No results found" during debounce.
+    // Mark unsettled for this query so stale empty state can't render as "No results".
+    setIsLoading(true);
+    setSettledQuery("");
     debounceRef.current = setTimeout(async () => {
-      setIsLoading(true);
+      const activeQuery = query;
       try {
-        const data = await searchMulti(query, 1);
+        const data = await searchMulti(activeQuery, 1);
+        // Ignore stale responses if the user kept typing.
+        if (lastQuery.current !== activeQuery) return;
         setResults(data.results);
         setTotalPages(data.total_pages);
         setPage(1);
+        setSettledQuery(activeQuery);
+      } catch {
+        // On error, settle to avoid a stuck skeleton. Existing results (if any) remain visible;
+        // a fresh failed search with no results will fall back to the empty state.
+        if (lastQuery.current === activeQuery) setSettledQuery(activeQuery);
       } finally {
-        setIsLoading(false);
+        if (lastQuery.current === activeQuery) setIsLoading(false);
       }
     }, 300);
   }, []);
@@ -49,11 +67,15 @@ export function useSearch() {
     const query = lastQuery.current;
     if (!query.trim()) return;
     setIsLoading(true);
+    setSettledQuery("");
     try {
         const data = await searchMulti(query, 1);
         setResults(data.results);
         setTotalPages(data.total_pages);
         setPage(1);
+        setSettledQuery(query);
+    } catch {
+      // leave unsettled
     } finally {
       setIsLoading(false);
     }
@@ -63,12 +85,14 @@ export function useSearch() {
     setResults([]);
     setPage(1);
     setTotalPages(0);
+    setSettledQuery("");
     lastQuery.current = "";
   }, []);
 
   return {
     results,
     isLoading,
+    settledQuery,
     search,
     loadMore,
     refresh,

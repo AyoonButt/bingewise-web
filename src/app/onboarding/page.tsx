@@ -48,22 +48,12 @@ export default function OnboardingWelcomePage() {
 
   const handleSkip = (event?: MouseEvent<HTMLElement>) => {
     event?.preventDefault();
-    if (authStatus !== "authenticated" && gateEnabled) {
-      analytics.logOnboardingExited("welcome", "signup_prompt");
-      openSignupPrompt({ required: true, destination: "/feed" });
-      return;
-    }
-    if (needsOnboardingResume(userId || undefined)) {
-      const resumeHref = onboardingResumeHref();
-      analytics.logOnboardingExited("welcome", resumeHref);
-      router.push(resumeHref);
-      return;
-    }
     if (authStatus === "authenticated") {
       analytics.logOnboardingExited("welcome", "/feed");
       router.push("/feed");
       return;
     }
+    // "Skip setup" should always let guests browse; don't trap them behind an account prompt.
     analytics.logOnboardingExited("welcome", "/feed?guest=1");
     router.push("/feed?guest=1");
   };

@@ -51,14 +51,7 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
   const handleSkip = (event?: MouseEvent<HTMLElement>) => {
     event?.preventDefault();
     if (authStatus === "authenticated" && needsSetup) {
-      return;
-    }
-    if (authStatus !== "authenticated" && gateEnabled) {
-      analytics.logOnboardingExited(stepId, "signup_prompt");
-      openSignupPrompt({ required: true, destination: "/feed" });
-      return;
-    }
-    if (needsOnboardingResume(userId)) {
+      // Authenticated but incomplete users should resume, not be trapped.
       const resumeHref = onboardingResumeHref();
       analytics.logOnboardingExited(stepId, resumeHref);
       router.push(resumeHref);
@@ -69,6 +62,7 @@ export function OnboardingShell({ children }: { children: React.ReactNode }) {
       router.push("/feed");
       return;
     }
+    // "Skip setup" should always let guests browse; don't trap them behind an account prompt.
     analytics.logOnboardingExited(stepId, "/feed?guest=1");
     router.push("/feed?guest=1");
   };

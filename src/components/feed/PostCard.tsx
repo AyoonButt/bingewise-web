@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Heart, Bookmark, MessageCircle, Share2, EyeOff } from "lucide-react";
 import { tmdbImage } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
+import { getProviderColorById } from "@/lib/provider-colors";
 import type { PostDto } from "@/types/post";
 import { useEffect, useRef, useState } from "react";
 import { CommentBottomSheet } from "@/components/comments/CommentBottomSheet";
@@ -140,8 +141,28 @@ export function PostCard({
     setShowComments(true);
   };
 
+  const providerColor =
+    post.providerIds && post.providerIds.length > 0
+      ? getProviderColorById(post.providerIds[0])
+      : null;
+  const year = post.releaseDate?.slice(0, 4);
+  const typeLabel = post.type === "tv" ? "TV" : post.type === "movie" ? "Movie" : post.type;
+  const meta = [typeLabel, year].filter(Boolean).join(" · ");
+
   return (
-    <article ref={cardRef} data-post-card className="rounded-xl border border-border bg-card overflow-hidden">
+    <article
+      ref={cardRef}
+      data-post-card
+      className="rounded-xl border bg-card overflow-hidden"
+      style={
+        providerColor
+          ? {
+              borderColor: `${providerColor}66`,
+              boxShadow: `0 0 0 1px ${providerColor}33, 0 8px 24px ${providerColor}1f`,
+            }
+          : undefined
+      }
+    >
       <Link
         href={posterHref}
         onClick={handlePosterClick}
@@ -165,9 +186,10 @@ export function PostCard({
       </Link>
       <div className="p-4 space-y-3">
         <div>
-          <Link href={posterHref}>
-            <h3 className="font-semibold text-lg hover:underline">{post.title}</h3>
+          <Link href={posterHref} className="min-w-0">
+            <h3 className="font-semibold text-lg hover:underline truncate">{post.title}</h3>
           </Link>
+          {meta && <p className="text-xs text-muted-foreground mt-0.5">{meta}</p>}
           {post.overview && <p className="text-sm text-muted-foreground line-clamp-3 mt-1">{post.overview}</p>}
           <TrackingPostBadges post={post} className="mt-2" />
         </div>
