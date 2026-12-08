@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { X, LogOut } from "lucide-react";
 import { useUiStore } from "@/stores/ui-store";
 import { useAuth } from "@/hooks/use-auth";
@@ -15,6 +15,8 @@ export function MobileSidebar() {
   const setOpen = useUiStore((s) => s.setSidebarOpen);
   const { logout } = useAuth();
   const pathname = usePathname();
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -28,6 +30,19 @@ export function MobileSidebar() {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
+
+  const handleSignOut = async () => {
+    setLogoutError("");
+    setLoggingOut(true);
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "Sign out failed. Please try again."
+      );
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <>
@@ -88,15 +103,18 @@ export function MobileSidebar() {
         </nav>
 
         <div className="mt-auto p-2 border-t border-border">
+          {logoutError && (
+            <p role="alert" className="px-3 pb-2 text-sm text-destructive">
+              {logoutError}
+            </p>
+          )}
           <button
-            onClick={() => {
-              setOpen(false);
-              logout();
-            }}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors"
+            onClick={() => void handleSignOut()}
+            disabled={loggingOut}
+            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors disabled:opacity-50"
           >
             <LogOut className="h-5 w-5" />
-            Sign Out
+            {loggingOut ? "Signing out..." : "Sign Out"}
           </button>
         </div>
       </aside>

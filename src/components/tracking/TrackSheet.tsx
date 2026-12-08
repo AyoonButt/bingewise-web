@@ -161,6 +161,28 @@ export function TrackSheet({ candidate, onClose, onManageLists }: TrackSheetProp
     }
   };
 
+  const handleCreateDefaultAndAdd = async () => {
+    if (isCreating) return;
+    try {
+      const created = await createList(
+        "My Watchlist",
+        null,
+        WATCHLIST_PALETTE[0],
+        listCandidate
+      );
+      if (created?.id) {
+        setAddedToIds((prev) => new Set(prev).add(created.id));
+      }
+      if (!entry) {
+        await upsert({ ...key, status: "want", note: null });
+        analytics.logTitleStatusSet(mediaRef, "want");
+      }
+      setNotice("Added to My Watchlist");
+    } catch {
+      setNotice("Could not create list");
+    }
+  };
+
   const showProgress =
     key.mediaType === "tv" && entry?.status === "watching";
 
@@ -273,9 +295,25 @@ export function TrackSheet({ candidate, onClose, onManageLists }: TrackSheetProp
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : watchlists.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-2">
-                No lists yet — create one below.
-              </p>
+              <div className="space-y-3 py-2">
+                <p className="text-sm text-muted-foreground text-center">
+                  You don&apos;t have any lists yet. Create one and this title
+                  will be added right away.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleCreateDefaultAndAdd()}
+                  disabled={isCreating}
+                  className="btn-primary w-full h-10 flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {isCreating ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
+                  Create &quot;My Watchlist&quot; &amp; add
+                </button>
+              </div>
             ) : (
               <div className="space-y-1">
                 {watchlists.map((w) => {

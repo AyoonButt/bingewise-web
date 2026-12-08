@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { apiClient } from "@/lib/api-client";
 import { changePassword } from "@/lib/auth";
 import { ChevronLeft, Loader2, Lock, Trash2, Eye, EyeOff } from "lucide-react";
 
 export default function AccountSettingsPage() {
-  const router = useRouter();
   const { user, logout } = useAuth();
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -76,8 +74,6 @@ export default function AccountSettingsPage() {
           reason: deleteReason || null,
         }),
       });
-      logout();
-      router.push("/auth/login");
     } catch (e) {
       let message = "Failed to delete account";
       if (e instanceof Error) {
@@ -89,6 +85,16 @@ export default function AccountSettingsPage() {
         }
       }
       setDeleteError(message);
+      setDeleting(false);
+      return;
+    }
+
+    try {
+      await logout();
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Account deleted, but sign out failed.";
+      setDeleteError(`Account deleted, but sign out failed: ${message}`);
     } finally {
       setDeleting(false);
     }

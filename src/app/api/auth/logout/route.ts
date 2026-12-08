@@ -24,5 +24,6 @@ export async function POST(request: NextRequest) {
   const response = NextResponse.json({ success: true });
   response.cookies.set("accessToken", "", { maxAge: 0, path: "/" });
   response.cookies.set("refreshToken", "", { maxAge: 0, path: "/" });
+  response.cookies.set("bw_needs_setup", "", { maxAge: 0, path: "/" });
   return response;
 }

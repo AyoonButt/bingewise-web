@@ -12,10 +12,14 @@ export function useAuth() {
 
   const logout = async () => {
     analytics.sessionEnd();
-    await unregisterDevice();
+    try {
+      await unregisterDevice();
+    } catch (error) {
+      console.error("Failed to unregister push notifications during sign out:", error);
+    }
     await apiLogout();
     storeLogout();
-    router.push("/auth/login");
+    router.replace("/auth/login");
   };
 
   return { user, isAuthenticated, setUser, logout };

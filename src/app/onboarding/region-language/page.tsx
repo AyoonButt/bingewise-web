@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import {
@@ -49,9 +49,32 @@ export default function RegionLanguagePage() {
   const [contentLanguagePreference, setContentLanguagePreference] =
     useState<ContentLanguagePreference>(store.contentLanguagePreference);
 
+  // First visit starts from the browser locale instead of assuming US/English.
+  // Existing picks and resumed flows are left alone.
+  useEffect(() => {
+    if (store.completedSteps.includes("region-language")) return;
+    if (typeof navigator === "undefined") return;
+    const primary = navigator.languages?.[0] || navigator.language;
+    if (!primary) return;
+    const [rawLanguage, rawRegion] = primary.split(/[-_]/);
+    if ((!store.language || store.language === "en") && rawLanguage) {
+      const code = rawLanguage.toLowerCase();
+      const next = getLanguageName(code) === code ? "en" : code;
+      setLanguage(next);
+    }
+    if ((!store.region || store.region === "US") && rawRegion) {
+      const code = rawRegion.toUpperCase();
+      setRegion(getRegionName(code) === code ? "US" : code);
+    }
+    // Run once per first visit; later edits are owned by the user.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const languageName = getLanguageName(language);
+  const canContinue = Boolean(language) && Boolean(region);
 
   const handleContinue = () => {
+    if (!canContinue) return;
     store.setLanguage(language || "en");
     store.setRegion(region || "US");
     store.setContentLanguagePreference(contentLanguagePreference);
@@ -134,11 +157,17 @@ export default function RegionLanguagePage() {
 
       <button
         onClick={handleContinue}
-        className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+        disabled={!canContinue}
+        className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
       >
         Next
         <ChevronRight className="h-4 w-4" />
       </button>
+      {!canContinue && (
+        <p className="text-center text-xs text-destructive">
+          Choose a language and country/region to continue.
+        </p>
+      )}
     </div>
   );
 }

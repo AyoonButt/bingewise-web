@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { LogOut, ChevronRight, ChevronLeft } from "lucide-react";
@@ -11,6 +12,21 @@ import Image from "next/image";
 export default function SettingsPage() {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setLogoutError("");
+    setLoggingOut(true);
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(
+        error instanceof Error ? error.message : "Sign out failed. Please try again."
+      );
+      setLoggingOut(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -91,12 +107,18 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {logoutError && (
+        <p role="alert" className="text-sm text-destructive">
+          {logoutError}
+        </p>
+      )}
       <button
-        onClick={logout}
-        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/5 transition-colors font-medium text-sm"
+        onClick={() => void handleSignOut()}
+        disabled={loggingOut}
+        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/5 transition-colors font-medium text-sm disabled:opacity-50"
       >
         <LogOut className="h-4 w-4" />
-        Sign Out
+        {loggingOut ? "Signing out..." : "Sign Out"}
       </button>
     </div>
   );

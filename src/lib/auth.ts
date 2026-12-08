@@ -127,7 +127,10 @@ export async function socialSignIn(
 
 export async function logout(): Promise<void> {
   clearScrollMemory();
-  await fetch("/api/auth/logout", { method: "POST" });
+  const res = await fetch("/api/auth/logout", { method: "POST" });
+  if (!res.ok) {
+    throw new Error(`Sign out failed (${res.status}). Please try again.`);
+  }
 }
 
 export async function refreshSession(): Promise<{ user: UserDto; tokenExpiresAt: number } | null> {

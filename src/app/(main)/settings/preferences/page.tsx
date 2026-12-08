@@ -183,7 +183,9 @@ export default function PreferencesPage() {
             options={FULL_LANGUAGES.map((l) => ({
               value: l.code,
               label:
-                l.nativeName !== l.name ? `${l.name} (${l.nativeName})` : l.name,
+                l.nativeName && l.nativeName !== l.name
+                  ? `${l.name} (${l.nativeName})`
+                  : l.name,
               keywords: `${l.name} ${l.nativeName ?? ""}`,
             }))}
           />
