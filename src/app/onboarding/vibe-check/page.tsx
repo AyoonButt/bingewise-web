@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ChevronLeft, Heart, X, Loader2, Sparkles } from "lucide-react";
 import { GENRES, useOnboardingStore } from "@/stores/onboarding-store";
 import { fetchVibeSlate, parseGenreIds } from "@/lib/onboarding-preview";
+import { tmdbImage } from "@/lib/tmdb";
 import type { PostDto } from "@/types/post";
 import { analytics } from "@/lib/analytics";
 
@@ -167,15 +168,15 @@ export default function VibeCheckPage() {
 
       {!loading && !error && current && (
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <div className="relative aspect-[16/10] bg-muted">
+          <div className="overflow-hidden rounded-xl border border-border bg-card sm:flex">
+            <div className="relative mx-auto aspect-[2/3] w-full max-w-xs bg-muted sm:mx-0 sm:w-48 sm:shrink-0 lg:w-56">
               {current.posterPath && (
                 <Image
-                  src={`https://image.tmdb.org/t/p/w500${current.posterPath}`}
+                  src={tmdbImage(current.posterPath, "w780")}
                   alt={current.title}
                   fill
                   className="object-cover"
-                  sizes="(max-width: 640px) 100vw, 512px"
+                  sizes="(min-width: 640px) 224px, 320px"
                 />
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4">
@@ -187,7 +188,7 @@ export default function VibeCheckPage() {
                 )}
               </div>
             </div>
-            <div className="space-y-2 p-4">
+            <div className="flex-1 space-y-2 p-4 sm:self-center">
               <div className="flex flex-wrap gap-1.5">
                 {parseGenreIds(current.genreIds)
                   .slice(0, 4)

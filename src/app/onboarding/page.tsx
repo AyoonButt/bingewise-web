@@ -107,17 +107,12 @@ export default function OnboardingWelcomePage() {
             Skip setup
           </Link>
         ) : (
-          <>
-            <Link
-              href="/auth/login?from=/onboarding"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Sign in
-            </Link>
-            <button type="button" onClick={handleSkip} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-              Skip setup
-            </button>
-          </>
+          <Link
+            href="/auth/login?from=/onboarding"
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            Sign in
+          </Link>
         )}
       </div>
 
