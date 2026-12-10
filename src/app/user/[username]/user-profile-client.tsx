@@ -656,7 +656,7 @@ function PosterGridItem({ post }: { post: PostDto }) {
   const title = decodeHtmlEntities(post.title);
   return (
     <Link
-      href={`/post/${post.postId}`}
+      href={`/post/${post.tmdbId}?type=${post.type}`}
       className="group relative aspect-[2/3] rounded-xl overflow-hidden bg-muted ring-1 ring-border/60"
       title={title}
     >

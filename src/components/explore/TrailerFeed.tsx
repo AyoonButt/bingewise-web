@@ -190,6 +190,38 @@ export function TrailerFeed({
     ready: items.length > 0,
   });
 
+  // On first mount, briefly wait then scroll the page so the reel (and its
+  // centered first/active card) fills the viewport with the page intro copy
+  // scrolled out of view. One-shot per mount, and skipped if the user has
+  // already scrolled the page themselves during the wait (or a restored
+  // session already positioned it).
+  const didAutoCenterRef = useRef(false);
+  useEffect(() => {
+    if (didAutoCenterRef.current || items.length === 0) return;
+    didAutoCenterRef.current = true;
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const timer = setTimeout(() => {
+      if (window.scrollY > 8) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.top <= 8) return;
+      const siteHeader = Array.from(document.querySelectorAll("header")).find(
+        (h) => ["sticky", "fixed"].includes(getComputedStyle(h).position)
+      );
+      const headerOffset = siteHeader?.offsetHeight ?? 0;
+      const targetY = Math.max(0, rect.top + window.scrollY - headerOffset);
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      window.scrollTo({
+        top: targetY,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [items.length]);
+
   const loading = query.isLoading && items.length === 0;
 
   const loadMore = useCallback(() => {
