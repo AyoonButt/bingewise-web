@@ -1,9 +1,32 @@
-"use client";
-
-import { TrailerFeed } from "@/components/explore/TrailerFeed";
+import { cookies, headers } from "next/headers";
 import { Compass } from "lucide-react";
+import { TrailerFeed } from "@/components/explore/TrailerFeed";
+import { fetchGuestTrailersForRender } from "@/lib/explore-server";
 
-export default function ExplorePage() {
+/**
+ * Guest region from edge geo headers (Vercel/Cloudflare), US fallback.
+ * Applied to both the SSR seed and the client's later guest fetches
+ * (via the guestRegion prop) so the two never diverge.
+ */
+function guestRegionFromHeaders(): string {
+  const raw =
+    headers().get("x-vercel-ip-country") ?? headers().get("cf-ipcountry");
+  return raw && /^[A-Z]{2}$/.test(raw) ? raw : "US";
+}
+
+// Guest-only SSR: with no accessToken cookie we server-fetch the first page
+// of guest trailers so the initial HTML contains real titles for crawlers
+// and signed-out visitors. Signed-in visitors (any accessToken cookie,
+// even expired) skip the fetch and get today's client-personalized path —
+// guest data is never seeded into an authenticated feed. Reading cookies
+// makes this route dynamic (ƒ); the backend read itself stays shared-cached.
+export default async function ExplorePage() {
+  const isGuest = !cookies().get("accessToken")?.value;
+  const guestRegion = guestRegionFromHeaders();
+  const initialPage = isGuest
+    ? await fetchGuestTrailersForRender(guestRegion)
+    : null;
+
   return (
     <section
       aria-label="Trending movies and TV shows"
@@ -25,7 +48,10 @@ export default function ExplorePage() {
         </p>
       </div>
 
-      <TrailerFeed />
+      <TrailerFeed
+        initialPage={initialPage}
+        guestRegion={isGuest ? guestRegion : undefined}
+      />
     </section>
   );
 }

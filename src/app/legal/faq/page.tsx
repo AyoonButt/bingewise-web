@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Frequently Asked Questions: BingeWise",
+  title: {
+    absolute: "BingeWise FAQ | Recommendations, Watchlists & Streaming",
+  },
   description:
-    "Get answers to common questions about BingeWise: how it works, which streaming services it supports, pricing, watchlist sharing, and more.",
+    "Answers to common questions about BingeWise: Is it free? How does it work? Which streaming services are supported? Learn about recommendations, watchlists, and tracking.",
   openGraph: {
-    title: "FAQ: BingeWise",
+    title: "BingeWise FAQ | Recommendations, Watchlists & Streaming",
     description:
-      "Common questions about BingeWise personalized TV & movie recommendations.",
+      "Is BingeWise free? How does it work? Which streaming services are supported? Answers to the most common questions.",
     url: "https://www.bingewise.net/legal/faq",
     siteName: "BingeWise",
     type: "website",
@@ -23,6 +25,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    title: "BingeWise FAQ | Recommendations, Watchlists & Streaming",
+    description:
+      "Is BingeWise free? How does it work? Which streaming services are supported? Answers to the most common questions.",
     images: ["https://www.bingewise.net/api/og/static/faq"],
   },
   alternates: { canonical: "https://www.bingewise.net/legal/faq" },

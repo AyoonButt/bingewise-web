@@ -52,6 +52,7 @@ const productLinks = [
 
 const companyLinks = [
   { label: "Blog", href: "/blog" },
+  { label: "TV Time Alternatives", href: "/alternatives/tv-time" },
   { label: "About", href: "/legal/about" },
   { label: "FAQ", href: "/legal/faq" },
   { label: "Support", href: "/legal/support" },

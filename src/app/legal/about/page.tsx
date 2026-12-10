@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import { PersonJsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = {
-  title: "About BingeWise: Personalized TV & Movie Recommendations",
+  title: {
+    absolute: "About BingeWise | Movie & TV Recommendation App",
+  },
   description:
-    "Learn about BingeWise, the free personalized TV show and movie recommendation platform. Discover how AI-powered taste profiling helps you find your next favorite binge across all streaming services.",
+    "BingeWise is a free movie and TV recommendation app with personalized picks, cross-service watchlists, and watch tracking. Learn how it works and what it offers.",
   openGraph: {
-    title: "About BingeWise",
+    title: "About BingeWise | Movie & TV Recommendation App",
     description:
-      "Free personalized TV & movie recommendations powered by AI taste profiling.",
+      "Free personalized movie and TV recommendations with cross-service watchlists and watch tracking.",
     url: "https://www.bingewise.net/legal/about",
     siteName: "BingeWise",
     type: "website",
@@ -23,6 +25,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    title: "About BingeWise | Movie & TV Recommendation App",
+    description:
+      "Free personalized movie and TV recommendations with cross-service watchlists and watch tracking.",
     images: ["https://www.bingewise.net/api/og/static/about.jpg"],
   },
   alternates: { canonical: "https://www.bingewise.net/legal/about" },
@@ -48,12 +53,12 @@ export default function AboutPage() {
           time is too valuable to spend scrolling past titles you&apos;ll never enjoy.
         </p>
         <p>
-          Our platform learns what you actually like: not just what&apos;s trending or
-          what the mainstream audience rates highly, and serves a curated feed of content
-          tailored to your unique taste. Whether you love hidden indie gems, prestige
-          dramas, niche anime, or blockbuster action, BingeWise finds the titles that
-          match your preferences and surfaces them before you even know to search for
-          them.
+          BingeWise is a free movie and TV recommendation app that learns what you
+          actually like: not just what&apos;s trending or what the mainstream audience
+          rates highly. It serves a curated feed of content tailored to your unique
+          taste. Whether you love hidden indie gems, prestige dramas, niche anime, or
+          blockbuster action, BingeWise finds the titles that match your preferences
+          and surfaces them before you even know to search for them.
         </p>
         <p>
           We combine AI-powered taste profiling with insights from a community of viewers

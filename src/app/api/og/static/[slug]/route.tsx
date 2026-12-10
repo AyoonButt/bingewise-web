@@ -23,8 +23,8 @@ async function loadFonts() {
 
 const PAGE_DATA: Record<string, { title: string; subtitle: string; accent: string }> = {
   home: {
-    title: "Find Your Next Binge",
-    subtitle: "Personalized TV & movie recommendations across all your streaming services.",
+    title: "Personalized Movie & TV Recommendations",
+    subtitle: "Find what to watch next across all your streaming services.",
     accent: "#1565C0",
   },
   explore: {
@@ -37,9 +37,19 @@ const PAGE_DATA: Record<string, { title: string; subtitle: string; accent: strin
     subtitle: "Personalized recommendations tailored to your taste.",
     accent: "#059669",
   },
+  watchlists: {
+    title: "Movie & TV Watchlists",
+    subtitle: "Browse public watchlists, share your own, and track what you watch.",
+    accent: "#0891B2",
+  },
+  "tv-time-alternative": {
+    title: "TV Time Alternatives in 2026",
+    subtitle: "What to use now that TV Time is gone, and what BingeWise replaces.",
+    accent: "#DC2626",
+  },
   about: {
     title: "About BingeWise",
-    subtitle: "Free personalized TV & movie recommendations powered by AI taste profiling.",
+    subtitle: "Free personalized movie and TV recommendations with watchlists and tracking.",
     accent: "#D97706",
   },
   faq: {

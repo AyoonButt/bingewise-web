@@ -52,10 +52,13 @@ Reelgood is a streaming guide for browsing and tracking titles across services. 
 Trakt focuses on tracking what you watch and syncing viewing history across apps. BingeWise also includes watch tracking (watching, watched, want to watch), but focuses on using that activity and your taste profile to recommend what to watch next.
 
 ### BingeWise vs TV Time
-TV Time focuses on episode tracking, show calendars, and fan communities. BingeWise also includes watch tracking, but focuses on cross-service recommendations and watchlists for deciding what to watch next.
+TV Time shut down on July 15, 2026. It focused on episode tracking, show calendars, and fan communities. BingeWise offers title-level watch tracking (want to watch, watching, watched), cross-service watchlists, and personalized recommendations. BingeWise does not import TV Time history and does not track individual episodes or offer a nightly release calendar. See https://www.bingewise.net/alternatives/tv-time for a full comparison.
 
 ## Links
 - Website: https://www.bingewise.net
+- Watchlists: https://www.bingewise.net/watchlists
+- Blog: https://www.bingewise.net/blog
+- TV Time alternatives: https://www.bingewise.net/alternatives/tv-time
 - Feed: https://www.bingewise.net/feed
 - Explore: https://www.bingewise.net/explore
 - Search: https://www.bingewise.net/search

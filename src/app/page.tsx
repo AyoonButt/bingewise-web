@@ -4,16 +4,18 @@ import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AuthenticatedRedirect } from "@/components/AuthenticatedRedirect";
 
+const HOME_TITLE = "BingeWise — Personalized Movie & TV Recommendations";
+const HOME_DESCRIPTION =
+  "BingeWise learns what you like and recommends movies and TV shows across Netflix, Prime Video, Disney+, and more. Build watchlists, track what you watch, and decide what to watch next.";
+
 export const metadata: Metadata = {
   title: {
-    absolute: "BingeWise: Find Your Next Binge",
+    absolute: HOME_TITLE,
   },
-  description:
-    "Discover your next favorite TV show and movie. BingeWise learns what you love and serves personalized recommendations across all your streaming services.",
+  description: HOME_DESCRIPTION,
   openGraph: {
-    title: "BingeWise: Find Your Next Binge",
-    description:
-      "Discover your next favorite TV show and movie. BingeWise learns what you love and serves personalized recommendations across all your streaming services.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     url: "https://www.bingewise.net",
     siteName: "BingeWise",
     images: [
@@ -21,16 +23,15 @@ export const metadata: Metadata = {
         url: "https://www.bingewise.net/api/og/static/home.jpg",
         width: 1200,
         height: 630,
-        alt: "BingeWise – Find Your Next Binge",
+        alt: "BingeWise – Personalized Movie & TV Recommendations",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "BingeWise: Find Your Next Binge",
-    description:
-      "Discover your next favorite TV show and movie. Personalized recommendations across all your streaming services.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ["https://www.bingewise.net/api/og/static/home.jpg"],
   },
   alternates: {
@@ -42,7 +43,7 @@ const faqs = [
   {
     question: "What is BingeWise?",
     answer:
-      "BingeWise helps you figure out what to watch next. It picks up on your taste over time and gives you recommendations that actually match what you like, pulling from all the streaming services you subscribe to.",
+      "BingeWise is a free personalized movie and TV recommendation app. It picks up on your taste over time and recommends titles across all the streaming services you subscribe to, so you can decide what to watch next without endless scrolling.",
   },
   {
     question: "Is BingeWise free?",
@@ -85,13 +86,13 @@ export default function Home() {
               <BrandLogo size="lg" />
             </div>
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-              BingeWise: Find Your Next Binge
+              Personalized Movie &amp; TV Recommendations
             </h1>
             <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              BingeWise learns what you love and recommends TV shows and movies
-              across every streaming service you use. Tell us your taste, and we
-              will surface hidden gems, trending picks, and classics, all
-              tailored to you.
+              BingeWise is a personalized movie and TV recommendation app. Tell
+              us what you like and we will surface hidden gems, trending picks,
+              and classics across every streaming service you use, so you spend
+              less time scrolling and get straight to your next binge.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link

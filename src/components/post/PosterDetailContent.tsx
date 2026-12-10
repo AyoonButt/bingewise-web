@@ -29,7 +29,7 @@ import type { AddWatchlistItemRequest } from "@/types/watchlist";
 import type { PostDto } from "@/types/post";
 import type { TmdbMovieDetail, TmdbTvDetail } from "@/types/tmdb";
 
-type MediaDetail = TmdbMovieDetail & {
+export type MediaDetail = TmdbMovieDetail & {
   name?: string;
   first_air_date?: string;
   episode_run_time?: number[];
@@ -98,7 +98,20 @@ function getRegionProviders(detail: MediaDetail, region: string) {
  * renders the poster grid, info, cast, recommendations and comments — but NOT
  * the surrounding chrome (top bar / modal close), which each surface supplies.
  */
-export function PosterDetailContent() {
+export function PosterDetailContent({
+  initialMedia = null,
+  initialIsMovie = true,
+  initialLanguageRegion,
+}: {
+  /**
+   * Server-rendered TMDB detail (see lib/post-server). When present and the
+   * render locale matches, the client loader is skipped — the page ships
+   * real content in its HTML. A locale change later re-runs the loader.
+   */
+  initialMedia?: MediaDetail | null;
+  initialIsMovie?: boolean;
+  initialLanguageRegion?: string;
+} = {}) {
   const params = useParams();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
@@ -118,9 +131,9 @@ export function PosterDetailContent() {
       .filter((v) => Number.isInteger(v) && v > 0);
   }, [commentIdParam]);
 
-  const [media, setMedia] = useState<MediaDetail | null>(null);
-  const [isMovie, setIsMovie] = useState(true);
-  const [loading, setLoading] = useState(true);
+  const [media, setMedia] = useState<MediaDetail | null>(initialMedia);
+  const [isMovie, setIsMovie] = useState(initialIsMovie);
+  const [loading, setLoading] = useState(!initialMedia);
   const [error, setError] = useState<string | null>(null);
   const [showComments, setShowComments] = useState(false);
   const [showShare, setShowShare] = useState(false);
@@ -150,6 +163,12 @@ export function PosterDetailContent() {
   }, [highlightCommentIds]);
 
   useEffect(() => {
+    // Server-seeded detail already matches this render locale — skip the
+    // client fetch (guest SSR path). Locale changes fall through to load().
+    if (initialMedia && initialLanguageRegion === languageRegion) {
+      setLoading(false);
+      return;
+    }
     async function load() {
       setLoading(true);
       setError(null);
@@ -183,7 +202,7 @@ export function PosterDetailContent() {
       }
     }
     if (id) load();
-  }, [id, explicitIsMovie, languageRegion]);
+  }, [id, explicitIsMovie, languageRegion, initialMedia, initialLanguageRegion]);
 
   useEffect(() => {
     if (!id || loading || !media) return;

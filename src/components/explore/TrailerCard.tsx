@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   Volume2,
   VolumeX,
@@ -152,7 +153,14 @@ export function TrailerCard({
       </button>
 
       <div className="absolute bottom-0 inset-x-0 z-40 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none">
-        <h3 className="text-white font-semibold text-lg line-clamp-1">{title}</h3>
+        <h3 className="text-white font-semibold text-lg line-clamp-1">
+          <Link
+            href={`/post/${post.tmdbId}?type=${post.type}`}
+            className="pointer-events-auto hover:underline"
+          >
+            {title}
+          </Link>
+        </h3>
         <div className="flex items-center gap-2">
           <p className="text-white/70 text-sm">
             {year ? `${year} · ` : ""}

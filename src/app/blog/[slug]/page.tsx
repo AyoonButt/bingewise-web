@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { ArticleJsonLd } from "@/components/seo/JsonLd";
 import { getBlogPost, getBlogSlugs } from "@/lib/blog/posts";
 
@@ -79,15 +80,26 @@ export default function BlogArticlePage({
         url={url}
         image={imageUrl}
         datePublished={new Date(post.datePublished).toISOString()}
+        dateModified={
+          post.dateModified
+            ? new Date(post.dateModified).toISOString()
+            : undefined
+        }
         authorName="BingeWise Team"
         authorUrl={`${SITE_URL}/legal/about`}
       />
 
       <header className="space-y-4">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <span>BingeWise Blog</span>
           <span>&middot;</span>
           <time dateTime={post.datePublished}>{post.date}</time>
+          {post.updated && (
+            <>
+              <span>&middot;</span>
+              <span>Updated {post.updated}</span>
+            </>
+          )}
           <span>&middot;</span>
           <span>{post.readTime}</span>
         </div>
@@ -101,6 +113,39 @@ export default function BlogArticlePage({
           <p key={i}>{paragraph}</p>
         ))}
       </main>
+
+      <aside className="border-t border-border pt-8 space-y-3">
+        <h2 className="text-lg font-semibold text-foreground">
+          Keep exploring
+        </h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Ready to put this into practice?{" "}
+          <Link
+            href="/watchlists"
+            className="underline text-primary hover:text-primary/80"
+          >
+            Build a movie and TV watchlist
+          </Link>{" "}
+          or{" "}
+          <Link
+            href="/"
+            className="underline text-primary hover:text-primary/80"
+          >
+            get personalized recommendations
+          </Link>{" "}
+          from BingeWise.
+        </p>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          Rebuilding your list after TV Time shut down? See our{" "}
+          <Link
+            href="/alternatives/tv-time"
+            className="underline text-primary hover:text-primary/80"
+          >
+            TV Time alternatives guide
+          </Link>
+          .
+        </p>
+      </aside>
     </article>
   );
 }

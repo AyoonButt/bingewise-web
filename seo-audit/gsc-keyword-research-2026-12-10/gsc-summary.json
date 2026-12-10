@@ -1,0 +1,1047 @@
+{
+  "property": "sc-domain:bingewise.net",
+  "date_range": {
+    "from": "2026-09-08",
+    "to": "2026-12-08",
+    "note": "Search Console final data lags 2-3 days"
+  },
+  "totals": {
+    "clicks": 25,
+    "impressions": 345,
+    "ctr": 0.07246376811594203,
+    "position": 18.133333333333333,
+    "days_with_impressions": 69,
+    "days": 91
+  },
+  "trend_28d": {
+    "prior": {
+      "from": "2026-10-14",
+      "to": "2026-11-10",
+      "clicks": 7,
+      "impressions": 48
+    },
+    "last": {
+      "from": "2026-11-11",
+      "to": "2026-12-08",
+      "clicks": 9,
+      "impressions": 249
+    }
+  },
+  "devices": [
+    {
+      "Device": "Mobile",
+      "clicks": 19.0,
+      "impressions": 107.0,
+      "ctr": 17.76,
+      "position": 12.08
+    },
+    {
+      "Device": "Desktop",
+      "clicks": 6.0,
+      "impressions": 218.0,
+      "ctr": 2.75,
+      "position": 22.5
+    },
+    {
+      "Device": "Tablet",
+      "clicks": 0.0,
+      "impressions": 20.0,
+      "ctr": 0.0,
+      "position": 2.85
+    }
+  ],
+  "countries": [
+    {
+      "Country": "United States",
+      "clicks": 15.0,
+      "impressions": 98.0,
+      "ctr": 15.31,
+      "position": 21.99
+    },
+    {
+      "Country": "Tanzania",
+      "clicks": 2.0,
+      "impressions": 5.0,
+      "ctr": 40.0,
+      "position": 5.6
+    },
+    {
+      "Country": "Turkey",
+      "clicks": 1.0,
+      "impressions": 6.0,
+      "ctr": 16.67,
+      "position": 4.5
+    },
+    {
+      "Country": "Algeria",
+      "clicks": 1.0,
+      "impressions": 6.0,
+      "ctr": 16.67,
+      "position": 5.0
+    },
+    {
+      "Country": "Indonesia",
+      "clicks": 1.0,
+      "impressions": 4.0,
+      "ctr": 25.0,
+      "position": 2.25
+    },
+    {
+      "Country": "Czechia",
+      "clicks": 1.0,
+      "impressions": 4.0,
+      "ctr": 25.0,
+      "position": 4.5
+    },
+    {
+      "Country": "Spain",
+      "clicks": 1.0,
+      "impressions": 3.0,
+      "ctr": 33.33,
+      "position": 2.67
+    },
+    {
+      "Country": "Poland",
+      "clicks": 1.0,
+      "impressions": 2.0,
+      "ctr": 50.0,
+      "position": 24.0
+    },
+    {
+      "Country": "Croatia",
+      "clicks": 1.0,
+      "impressions": 2.0,
+      "ctr": 50.0,
+      "position": 38.5
+    },
+    {
+      "Country": "Portugal",
+      "clicks": 1.0,
+      "impressions": 1.0,
+      "ctr": 100.0,
+      "position": 1.0
+    },
+    {
+      "Country": "New Zealand",
+      "clicks": 0.0,
+      "impressions": 25.0,
+      "ctr": 0.0,
+      "position": 4.56
+    },
+    {
+      "Country": "Canada",
+      "clicks": 0.0,
+      "impressions": 14.0,
+      "ctr": 0.0,
+      "position": 24.0
+    },
+    {
+      "Country": "United Kingdom",
+      "clicks": 0.0,
+      "impressions": 14.0,
+      "ctr": 0.0,
+      "position": 38.07
+    },
+    {
+      "Country": "India",
+      "clicks": 0.0,
+      "impressions": 12.0,
+      "ctr": 0.0,
+      "position": 8.67
+    },
+    {
+      "Country": "France",
+      "clicks": 0.0,
+      "impressions": 12.0,
+      "ctr": 0.0,
+      "position": 25.25
+    },
+    {
+      "Country": "Brazil",
+      "clicks": 0.0,
+      "impressions": 10.0,
+      "ctr": 0.0,
+      "position": 23.7
+    },
+    {
+      "Country": "Netherlands",
+      "clicks": 0.0,
+      "impressions": 8.0,
+      "ctr": 0.0,
+      "position": 7.75
+    },
+    {
+      "Country": "Bangladesh",
+      "clicks": 0.0,
+      "impressions": 7.0,
+      "ctr": 0.0,
+      "position": 17.86
+    },
+    {
+      "Country": "Pakistan",
+      "clicks": 0.0,
+      "impressions": 5.0,
+      "ctr": 0.0,
+      "position": 19.0
+    },
+    {
+      "Country": "Australia",
+      "clicks": 0.0,
+      "impressions": 5.0,
+      "ctr": 0.0,
+      "position": 43.8
+    },
+    {
+      "Country": "Egypt",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 2.5
+    },
+    {
+      "Country": "United Arab Emirates",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 3.5
+    },
+    {
+      "Country": "Ireland",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 4.25
+    },
+    {
+      "Country": "Switzerland",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 6.25
+    },
+    {
+      "Country": "South Africa",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 10.75
+    },
+    {
+      "Country": "Argentina",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 25.25
+    },
+    {
+      "Country": "Israel",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 27.75
+    },
+    {
+      "Country": "Kenya",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 68.75
+    },
+    {
+      "Country": "Austria",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 1.67
+    },
+    {
+      "Country": "Colombia",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 3.67
+    },
+    {
+      "Country": "Philippines",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 6.33
+    },
+    {
+      "Country": "South Korea",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 33.33
+    },
+    {
+      "Country": "Russia",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 54.33
+    },
+    {
+      "Country": "Peru",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 1.0
+    },
+    {
+      "Country": "Iran",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 1.5
+    },
+    {
+      "Country": "Ecuador",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Moldova",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 2.5
+    },
+    {
+      "Country": "Albania",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 3.5
+    },
+    {
+      "Country": "Serbia",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 3.5
+    },
+    {
+      "Country": "Trinidad & Tobago",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 4.0
+    },
+    {
+      "Country": "Sri Lanka",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 6.0
+    },
+    {
+      "Country": "Italy",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 29.0
+    },
+    {
+      "Country": "Lithuania",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 46.0
+    },
+    {
+      "Country": "Hong Kong",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 56.5
+    },
+    {
+      "Country": "Latvia",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 76.5
+    },
+    {
+      "Country": "Costa Rica",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Ethiopia",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Honduras",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Lebanon",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Malaysia",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Romania",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Singapore",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 2.0
+    },
+    {
+      "Country": "Finland",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Greece",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Haiti",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Kazakhstan",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Kuwait",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Tunisia",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Country": "Bosnia & Herzegovina",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 5.0
+    },
+    {
+      "Country": "Uruguay",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 5.0
+    },
+    {
+      "Country": "Botswana",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 6.0
+    },
+    {
+      "Country": "Norway",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 6.0
+    },
+    {
+      "Country": "Saudi Arabia",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 6.0
+    },
+    {
+      "Country": "Germany",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Country": "Sweden",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Country": "Venezuela",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Country": "Ghana",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 8.0
+    },
+    {
+      "Country": "Denmark",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 9.0
+    },
+    {
+      "Country": "Iraq",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 9.0
+    },
+    {
+      "Country": "Georgia",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 10.0
+    },
+    {
+      "Country": "Senegal",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 10.0
+    },
+    {
+      "Country": "Belgium",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 11.0
+    },
+    {
+      "Country": "Qatar",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 11.0
+    },
+    {
+      "Country": "China",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 32.0
+    },
+    {
+      "Country": "Hungary",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 94.0
+    },
+    {
+      "Country": "Morocco",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 94.0
+    }
+  ],
+  "pages": [
+    {
+      "Top pages": "https://www.bingewise.net/",
+      "clicks": 22.0,
+      "impressions": 202.0,
+      "ctr": 10.89,
+      "position": 22.63
+    },
+    {
+      "Top pages": "https://www.bingewise.net/legal/about",
+      "clicks": 1.0,
+      "impressions": 70.0,
+      "ctr": 1.43,
+      "position": 5.94
+    },
+    {
+      "Top pages": "https://www.bingewise.net/legal/faq",
+      "clicks": 1.0,
+      "impressions": 41.0,
+      "ctr": 2.44,
+      "position": 5.9
+    },
+    {
+      "Top pages": "http://www.bingewise.net/",
+      "clicks": 1.0,
+      "impressions": 4.0,
+      "ctr": 25.0,
+      "position": 2.5
+    },
+    {
+      "Top pages": "https://www.bingewise.net/watchlists",
+      "clicks": 0.0,
+      "impressions": 107.0,
+      "ctr": 0.0,
+      "position": 11.21
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog/best-movies-2026",
+      "clicks": 0.0,
+      "impressions": 19.0,
+      "ctr": 0.0,
+      "position": 17.47
+    },
+    {
+      "Top pages": "https://www.bingewise.net/legal/terms",
+      "clicks": 0.0,
+      "impressions": 12.0,
+      "ctr": 0.0,
+      "position": 9.17
+    },
+    {
+      "Top pages": "https://www.bingewise.net/legal/account-deletion",
+      "clicks": 0.0,
+      "impressions": 11.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Top pages": "https://www.bingewise.net/legal/privacy",
+      "clicks": 0.0,
+      "impressions": 11.0,
+      "ctr": 0.0,
+      "position": 12.64
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog/building-the-perfect-watchlist",
+      "clicks": 0.0,
+      "impressions": 10.0,
+      "ctr": 0.0,
+      "position": 8.4
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog",
+      "clicks": 0.0,
+      "impressions": 5.0,
+      "ctr": 0.0,
+      "position": 8.6
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog/streaming-fatigue-solutions",
+      "clicks": 0.0,
+      "impressions": 4.0,
+      "ctr": 0.0,
+      "position": 7.5
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog/tv-series-to-binge-this-year",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 8.0
+    },
+    {
+      "Top pages": "https://www.bingewise.net/blog/hidden-gems-on-netflix",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 6.0
+    }
+  ],
+  "queries": [
+    {
+      "Top queries": "bingewise",
+      "clicks": 3.0,
+      "impressions": 5.0,
+      "ctr": 60.0,
+      "position": 1.0
+    },
+    {
+      "Top queries": "binge list",
+      "clicks": 0.0,
+      "impressions": 26.0,
+      "ctr": 0.0,
+      "position": 4.81
+    },
+    {
+      "Top queries": "binge watch",
+      "clicks": 0.0,
+      "impressions": 19.0,
+      "ctr": 0.0,
+      "position": 5.42
+    },
+    {
+      "Top queries": "bingewatch",
+      "clicks": 0.0,
+      "impressions": 18.0,
+      "ctr": 0.0,
+      "position": 26.67
+    },
+    {
+      "Top queries": "bingespree",
+      "clicks": 0.0,
+      "impressions": 14.0,
+      "ctr": 0.0,
+      "position": 35.0
+    },
+    {
+      "Top queries": "binge",
+      "clicks": 0.0,
+      "impressions": 13.0,
+      "ctr": 0.0,
+      "position": 24.15
+    },
+    {
+      "Top queries": "binge watcher",
+      "clicks": 0.0,
+      "impressions": 10.0,
+      "ctr": 0.0,
+      "position": 81.6
+    },
+    {
+      "Top queries": "bingewatch com",
+      "clicks": 0.0,
+      "impressions": 8.0,
+      "ctr": 0.0,
+      "position": 5.12
+    },
+    {
+      "Top queries": "binge-watcher",
+      "clicks": 0.0,
+      "impressions": 7.0,
+      "ctr": 0.0,
+      "position": 83.0
+    },
+    {
+      "Top queries": "binge spree",
+      "clicks": 0.0,
+      "impressions": 6.0,
+      "ctr": 0.0,
+      "position": 24.67
+    },
+    {
+      "Top queries": "bingewatcher",
+      "clicks": 0.0,
+      "impressions": 6.0,
+      "ctr": 0.0,
+      "position": 50.33
+    },
+    {
+      "Top queries": "bingemaster",
+      "clicks": 0.0,
+      "impressions": 3.0,
+      "ctr": 0.0,
+      "position": 54.0
+    },
+    {
+      "Top queries": "binge-watch",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 3.0
+    },
+    {
+      "Top queries": "binge tv",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Top queries": "binge-watched",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 31.0
+    },
+    {
+      "Top queries": "binge.lol",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 34.0
+    },
+    {
+      "Top queries": "binge spree.net",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 48.0
+    },
+    {
+      "Top queries": "binge watch website",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 62.0
+    },
+    {
+      "Top queries": "binge live tv guide",
+      "clicks": 0.0,
+      "impressions": 2.0,
+      "ctr": 0.0,
+      "position": 72.5
+    },
+    {
+      "Top queries": "bingewatch movie site",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 1.0
+    },
+    {
+      "Top queries": "binge slayer",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 5.0
+    },
+    {
+      "Top queries": "binge watching",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 5.0
+    },
+    {
+      "Top queries": "trending 2026 movies",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 5.0
+    },
+    {
+      "Top queries": "binge network",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Top queries": "binge wat",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 7.0
+    },
+    {
+      "Top queries": "best movies of 2026 to stream",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 9.0
+    },
+    {
+      "Top queries": "bingecat",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 9.0
+    },
+    {
+      "Top queries": "bingepree",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 9.0
+    },
+    {
+      "Top queries": "binge stream",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 10.0
+    },
+    {
+      "Top queries": "bingspree",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 10.0
+    },
+    {
+      "Top queries": "bingebatch",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 11.0
+    },
+    {
+      "Top queries": "best move rule in 2026",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 14.0
+    },
+    {
+      "Top queries": "bingewatch.com",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 24.0
+    },
+    {
+      "Top queries": "binge watch com",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 28.0
+    },
+    {
+      "Top queries": "binge live tv guide free",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 34.0
+    },
+    {
+      "Top queries": "binge base",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 52.0
+    },
+    {
+      "Top queries": "binge watch streaming",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 54.0
+    },
+    {
+      "Top queries": "bingw",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 64.0
+    },
+    {
+      "Top queries": "binge browse",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 66.0
+    },
+    {
+      "Top queries": "binge browser",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 79.0
+    },
+    {
+      "Top queries": "bingwatch",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 95.0
+    },
+    {
+      "Top queries": "hingewatch",
+      "clicks": 0.0,
+      "impressions": 1.0,
+      "ctr": 0.0,
+      "position": 99.0
+    }
+  ],
+  "sitemaps": [
+    {
+      "path": "https://www.bingewise.net/sitemap.xml",
+      "lastSubmitted": "2026-12-10T03:40:54.394Z",
+      "lastDownloaded": "2026-12-10T03:40:56.053Z",
+      "isPending": false,
+      "warnings": "0",
+      "errors": "0",
+      "contents": [
+        {
+          "type": "web",
+          "submitted": "14",
+          "indexed": "0"
+        }
+      ]
+    }
+  ],
+  "url_inspection": [
+    {
+      "url": "https://www.bingewise.net/",
+      "verdict": "PASS",
+      "coverageState": "Submitted and indexed",
+      "lastCrawlTime": "2026-11-23T05:17:23Z",
+      "googleCanonical": "https://www.bingewise.net/",
+      "userCanonical": "https://www.bingewise.net/"
+    },
+    {
+      "url": "https://www.bingewise.net/watchlists",
+      "verdict": "PASS",
+      "coverageState": "Submitted and indexed",
+      "lastCrawlTime": "2026-11-24T18:17:47Z",
+      "googleCanonical": "https://www.bingewise.net/watchlists",
+      "userCanonical": "https://www.bingewise.net/watchlists"
+    },
+    {
+      "url": "https://www.bingewise.net/blog/best-movies-2026",
+      "verdict": "PASS",
+      "coverageState": "Submitted and indexed",
+      "lastCrawlTime": "2026-11-16T14:05:51Z",
+      "googleCanonical": "https://www.bingewise.net/blog/best-movies-2026",
+      "userCanonical": "https://www.bingewise.net/blog/best-movies-2026"
+    },
+    {
+      "url": "https://www.bingewise.net/explore",
+      "verdict": "NEUTRAL",
+      "coverageState": "URL is unknown to Google"
+    },
+    {
+      "url": "https://www.bingewise.net/search",
+      "verdict": "NEUTRAL",
+      "coverageState": "URL is unknown to Google"
+    },
+    {
+      "url": "https://www.bingewise.net/feed",
+      "verdict": "NEUTRAL",
+      "coverageState": "URL is unknown to Google"
+    }
+  ],
+  "data_caveats": [
+    "Query rows sum to 172 impressions vs 345 total; GSC omits/anonymizes low-volume queries.",
+    "Page rows sum to 499 impressions vs 345 total; individual rows match the CSV export but do not reconcile.",
+    "No search volume in GSC; validate new targets with Keyword Planner/Ahrefs/Semrush.",
+    "Recent code changes are not yet reflected: home last crawl 2026-11-23, /watchlists 2026-11-24, blog 2026-11-16."
+  ]
+}

@@ -103,13 +103,16 @@ function PreviewPolaroids({
 export function WatchlistCard({
   watchlist,
   showSharedBy = true,
+  initialPosters,
 }: {
   watchlist: Watchlist;
   showSharedBy?: boolean;
+  /** Server-rendered poster paths; when provided the client preview fetch is skipped. */
+  initialPosters?: string[];
 }) {
   const router = useRouter();
   const color = parseCoverColor(watchlist.coverColor);
-  const posters = useWatchlistPreviewPosters(watchlist.id);
+  const posters = useWatchlistPreviewPosters(watchlist.id, initialPosters);
   const handleCardClick = () => {
     router.push(`/watchlist/${watchlist.id}`);
   };
@@ -167,9 +170,13 @@ export function WatchlistCard({
           )}
 
           <div className="mt-auto space-y-1.5">
-            <p className="line-clamp-2 text-[17px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-primary dark:text-white">
+            <Link
+              href={`/watchlist/${watchlist.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="line-clamp-2 text-[17px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-primary dark:text-white"
+            >
               {watchlist.name}
-            </p>
+            </Link>
             {watchlist.description && (
               <p className="line-clamp-1 text-sm text-zinc-900/65 dark:text-white/65">
                 {watchlist.description}

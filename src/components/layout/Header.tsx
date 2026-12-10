@@ -46,9 +46,9 @@ export function Header() {
         <Menu className="h-5 w-5" />
       </button>
 
-      <h1 className="lg:hidden text-lg font-bold tracking-tight">
+      <span className="lg:hidden text-lg font-bold tracking-tight">
         <BingeWiseWordmark />
-      </h1>
+      </span>
 
       <div className="flex-1" />
 

@@ -1,60 +1,74 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { fetchWatchlistDetailForRender } from "@/lib/watchlist-server";
+import { MIN_INDEXABLE_WATCHLIST_ITEMS } from "@/lib/watchlist-indexing";
 import WatchlistDetailPage from "./watchlist-detail";
 
 const BASE_URL = "https://www.bingewise.net";
 
-function getShareToken(
-  searchParams: { [key: string]: string | string[] | undefined }
-): string | null {
-  const st = searchParams.st;
-  return typeof st === "string" ? st : null;
-}
+// Public watchlists are shared, mostly-static pages. One minute keeps edits
+// reasonably fresh while letting the backend read be shared across visitors
+// and crawlers instead of hitting the API on every view.
+export const revalidate = 60;
 
-function getInviteToken(
-  searchParams: { [key: string]: string | string[] | undefined }
-): string | null {
-  const invite = searchParams.invite;
-  return typeof invite === "string" ? invite : null;
+// NOTE: deliberately no generateStaticParams. The client detail component
+// reads share/invite tokens via useSearchParams, which bails out to the
+// Suspense fallback during static prerendering — prerendered pages would ship
+// a shell with no list content in the HTML. Rendering per request (ƒ) with
+// the 60s shared data cache below keeps real content in the initial HTML.
+function parseWatchlistId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: {
   params: { id: string };
-  searchParams: { [key: string]: string | string[] | undefined };
 }): Promise<Metadata> {
-  const watchlistId = Number(params.id);
-  const shareToken = getShareToken(searchParams);
-  const inviteToken = getInviteToken(searchParams);
-  const hasToken = Boolean(shareToken || inviteToken);
-  const data = await fetchWatchlistDetailForRender(
-    watchlistId,
-    shareToken,
-    inviteToken
-  );
+  const watchlistId = parseWatchlistId(params.id);
+  if (watchlistId === null) {
+    return { title: "Watchlist not found", robots: { index: false, follow: false } };
+  }
 
-  if (!data) {
+  const result = await fetchWatchlistDetailForRender(watchlistId);
+
+  // A timeout/5xx is not proof that the page is gone. Keep it indexable and
+  // canonical so a transient backend failure cannot trigger deindexing.
+  if (result.status === "error") {
+    return {
+      title: "Watchlist",
+      alternates: { canonical: `${BASE_URL}/watchlist/${watchlistId}` },
+    };
+  }
+
+  // 403/404: private, deleted, or token-gated. The client retries with the
+  // visitor's own auth/share token, so serve the page but keep it out of the
+  // index. We deliberately do not 404 here: an unauthenticated server fetch
+  // cannot tell a private list from a deleted one.
+  if (result.status === "unavailable") {
     return {
       title: "Watchlist",
       robots: { index: false, follow: true },
     };
   }
 
-  const { watchlist } = data;
+  const { watchlist } = result.data;
   const description =
     watchlist.description ||
     `A public watchlist of ${watchlist.itemCount} ${
       watchlist.itemCount === 1 ? "title" : "titles"
     } curated on BingeWise.`;
   const canonical = `${BASE_URL}/watchlist/${watchlistId}`;
+  const indexable =
+    watchlist.isPublic &&
+    watchlist.itemCount >= MIN_INDEXABLE_WATCHLIST_ITEMS;
 
   return {
     title: watchlist.name,
     description,
     alternates: { canonical },
-    robots: hasToken ? { index: false, follow: true } : { index: true, follow: true },
+    robots: { index: indexable, follow: true },
     openGraph: {
       title: `${watchlist.name} | Watchlist`,
       description,
@@ -81,21 +95,18 @@ export async function generateMetadata({
 
 export default async function WatchlistPage({
   params,
-  searchParams,
 }: {
   params: { id: string };
-  searchParams: { [key: string]: string | string[] | undefined };
 }) {
-  const watchlistId = Number(params.id);
-  // Server-render the list so public watchlists ship real content (name,
-  // items, collaborators) in the HTML for crawlers and share-link recipients.
-  // If it fails (private list w/o token, backend hiccup) the client component
-  // falls back to its own client-side fetch and shows the normal error/empty states.
-  const initialData = await fetchWatchlistDetailForRender(
-    watchlistId,
-    getShareToken(searchParams),
-    getInviteToken(searchParams)
-  );
+  const watchlistId = parseWatchlistId(params.id);
+  if (watchlistId === null) notFound();
+
+  // Server-render the public view so public watchlists ship real content in
+  // the HTML. Private/share-token lists resolve client-side with the visitor's
+  // own credentials — the client component falls back automatically when
+  // initialData is null.
+  const result = await fetchWatchlistDetailForRender(watchlistId);
+  const initialData = result.status === "ok" ? result.data : null;
 
   return <WatchlistDetailPage initialData={initialData} />;
 }

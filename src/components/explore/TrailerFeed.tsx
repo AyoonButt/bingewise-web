@@ -26,7 +26,24 @@ import { useScrollRestoration } from "@/hooks/use-scroll-restoration";
 import { useReelHeight } from "@/hooks/use-reel-height"
 import type { ContentResponse, PostDto } from "@/types/post";
 
-export function TrailerFeed() {
+export function TrailerFeed({
+  initialPage,
+  guestRegion,
+}: {
+  /**
+   * Server-rendered first guest page (see lib/explore-server). Seeded into the
+   * infinite query for every non-authenticated state — on the server the auth
+   * store is still "restoring", and gating on "guest" would render the empty
+   * state instead of trailers. The server only fetches this when no
+   * accessToken cookie is present, and authenticated queries never receive it.
+   */
+  initialPage?: ContentResponse | null;
+  /**
+   * Edge-geo region for guest fetches, matching the SSR seed's region.
+   * Signed-in users ignore this (their locale comes from their profile).
+   */
+  guestRegion?: string;
+}) {
   const user = useAuthStore((s) => s.user);
   const authStatus = useAuthStore((s) => s.authStatus);
   const userId = user?.userId;
@@ -99,8 +116,11 @@ export function TrailerFeed() {
       // Backend returns a ContentResponse object (with `.posts`); keep the bare
       // array fallback just in case.
       const [lang] = language.split("-");
+      // Limit 100: at 15 the US guest slate returns fallback cards without
+      // videoKeys (filtered out below → empty feed). Keep in sync with
+      // lib/explore-server's SSR fetch.
       const guestData = await fetch(
-        `/api/backend/api/recommendations/guest?language=${lang}&region=${region}&contentType=trailers&limit=15`
+        `/api/backend/api/recommendations/guest?language=${lang}&region=${guestRegion ?? region}&contentType=trailers&limit=100`
       ).then((r) => {
         if (!r.ok) throw new Error(`Guest trailers error: ${r.status}`);
         return r.json();
@@ -122,6 +142,13 @@ export function TrailerFeed() {
     getNextPageParam: (lastPage) =>
       lastPage?.hasMore && lastPage?.nextCursor ? lastPage.nextCursor : undefined,
     initialPageParam: null as string | null,
+    // Render the server-fetched guest page immediately (SSR HTML + no
+    // refetch on mount — the global staleTime is 5 min). Never seed an
+    // authenticated query: guest data must not leak into a personal feed.
+    initialData:
+      authStatus !== "authenticated" && initialPage
+        ? { pages: [initialPage], pageParams: [null] }
+        : undefined,
   });
 
   useEffect(() => {

@@ -1,0 +1,43 @@
+query,clicks,impressions,ctr,position,intent_class,verdict
+binge list,0,26,0%,4.81,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge watch,0,19,0%,5.42,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+bingewatch,0,18,0%,26.67,competitor/typo brand,Do not target; wrong intent
+bingespree,0,14,0%,35,competitor/typo brand,Do not target; wrong intent
+binge,0,13,0%,24.15,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge watcher,0,10,0%,81.6,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+bingewatch com,0,8,0%,5.12,competitor/typo brand,Do not target; wrong intent
+binge-watcher,0,7,0%,83,competitor/typo brand,Do not target; wrong intent
+binge spree,0,6,0%,24.67,competitor/typo brand,Do not target; wrong intent
+bingewatcher,0,6,0%,50.33,competitor/typo brand,Do not target; wrong intent
+bingewise,3,5,60%,1,brand,Protect; currently #1 / 60% CTR
+bingemaster,0,3,0%,54,competitor/typo brand,Do not target; wrong intent
+binge-watch,0,2,0%,3,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge tv,0,2,0%,7,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge-watched,0,2,0%,31,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge.lol,0,2,0%,34,competitor/typo brand,Do not target; wrong intent
+binge spree.net,0,2,0%,48,competitor/typo brand,Do not target; wrong intent
+binge watch website,0,2,0%,62,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge live tv guide,0,2,0%,72.5,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+bingewatch movie site,0,1,0%,1,competitor/typo brand,Do not target; wrong intent
+binge slayer,0,1,0%,5,competitor/typo brand,Do not target; wrong intent
+binge watching,0,1,0%,5,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+trending 2026 movies,0,1,0%,5,relevant content,Targetable; map to blog/explore
+binge network,0,1,0%,7,competitor/typo brand,Do not target; wrong intent
+binge wat,0,1,0%,7,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+best movies of 2026 to stream,0,1,0%,9,relevant content,Targetable; map to blog/explore
+bingecat,0,1,0%,9,competitor/typo brand,Do not target; wrong intent
+bingepree,0,1,0%,9,competitor/typo brand,Do not target; wrong intent
+binge stream,0,1,0%,10,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+bingspree,0,1,0%,10,competitor/typo brand,Do not target; wrong intent
+bingebatch,0,1,0%,11,competitor/typo brand,Do not target; wrong intent
+best move rule in 2026,0,1,0%,14,other/unclear,Review; low priority
+bingewatch.com,0,1,0%,24,competitor/typo brand,Do not target; wrong intent
+binge watch com,0,1,0%,28,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge live tv guide free,0,1,0%,34,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+binge base,0,1,0%,52,competitor/typo brand,Do not target; wrong intent
+binge watch streaming,0,1,0%,54,ambiguous binge term,Do not target as primary; wrong/ambiguous intent
+bingw,0,1,0%,64,competitor/typo brand,Do not target; wrong intent
+binge browse,0,1,0%,66,competitor/typo brand,Do not target; wrong intent
+binge browser,0,1,0%,79,competitor/typo brand,Do not target; wrong intent
+bingwatch,0,1,0%,95,competitor/typo brand,Do not target; wrong intent
+hingewatch,0,1,0%,99,competitor/typo brand,Do not target; wrong intent

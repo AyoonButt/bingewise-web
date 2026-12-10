@@ -1,9 +1,26 @@
-import { fetchPublicWatchlistsForRender } from "@/lib/watchlist-server";
+import {
+  fetchPublicWatchlistsForRender,
+  fetchWatchlistPreviewPosters,
+} from "@/lib/watchlist-server";
 import WatchlistsClient from "./watchlists-client";
 
-export const revalidate = 60;
+// Render per request rather than at build time: an unreachable backend during
+// a deploy must not bake an empty Discover page into the output. The backend
+// reads themselves stay shared-cached for 60s via fetch revalidation, so this
+// is still cheap.
+export const dynamic = "force-dynamic";
 
 export default async function WatchlistsPage() {
-  const initialPublicWatchlists = await fetchPublicWatchlistsForRender(50);
-  return <WatchlistsClient initialPublicWatchlists={initialPublicWatchlists} />;
+  const { watchlists, ok } = await fetchPublicWatchlistsForRender(50);
+  const previewPosters = ok
+    ? await fetchWatchlistPreviewPosters(watchlists.map((watchlist) => watchlist.id))
+    : {};
+
+  return (
+    <WatchlistsClient
+      initialPublicWatchlists={watchlists}
+      initialFetchOk={ok}
+      initialPreviewPosters={previewPosters}
+    />
+  );
 }

@@ -1,0 +1,46 @@
+priority,cluster,keyword,intent,target_page,demand_signal,notes
+P1,Brand,bingewise,Navigational,/,"GSC: 5 imp, #1, 60% CTR",Protect. Add sitelinks and app-store links; keep brand in title.
+P1,Brand,bingewise app,Navigational / transactional,/,GSC: not visible separately,Pair with App Store / Google Play links and an app page section.
+P1,Core recommendation,movie recommendation app,Commercial investigation,/,GSC: no visibility yet,Best-fit head term. Put it in the title/H1/first paragraph once the page is crawlable.
+P1,Core recommendation,tv show recommendation app,Commercial investigation,/,GSC: no visibility yet,"Same intent as above; use naturally in H2/FAQ, not as a second competing page."
+P1,Core recommendation,movie and tv recommendation app,Commercial investigation,/,GSC: no visibility yet,Long-tail variant; good for title/meta and FAQ.
+P1,Core recommendation,what to watch app,Commercial investigation,/,GSC: no visibility yet,High-intent; pair with 'stop scrolling' / 'decide what to watch next'.
+P1,Core recommendation,personalized movie recommendations,Informational / commercial,/,GSC: no visibility yet,Matches the product's core promise; use in copy and blog intros.
+P1,Watchlist,movie watchlist app,Commercial investigation,/watchlists,"GSC: /watchlists has 107 imp on wrong 'binge' queries, 0 clicks",Do not optimize the page for 'binge list'. Rebuild title/H1/intro around this intent.
+P1,Watchlist,tv show watchlist app,Commercial investigation,/watchlists,"GSC: /watchlists 107 imp, 0 clicks",Same page; use 'TV shows' naturally in copy. Avoid a second competing page.
+P1,Watchlist,watchlist app for streaming services,Commercial investigation,/watchlists,GSC: no visibility yet,Matches cross-service positioning; add an explanatory intro above the Discover grid.
+P1,Tracking,track movies and tv shows,Informational / commercial,/watchlists,GSC: no visibility yet,Product has watching/watched/want-to-watch tracking; describe it in the page copy.
+P1,TV Time opportunity,tv time alternative,Commercial investigation,New: /alternatives/tv-time,"GSC: no visibility yet; external demand confirmed (TV Time shut down July 15, 2026)","High-intent, time-sensitive. Publish only if the page is honest about import limits."
+P1,TV Time opportunity,apps like tv time,Commercial investigation,New: /alternatives/tv-time,GSC: no visibility yet,Same page; list what BingeWise does and does not replace.
+P1,TV Time opportunity,tv time replacement,Commercial investigation,New: /alternatives/tv-time,GSC: no visibility yet,Same page; use 'replacement' in H2/FAQ.
+P1,Content,how to build a movie watchlist,Informational,/blog/building-the-perfect-watchlist,"GSC: 10 imp, avg pos 8.4, 0 clicks","Near-win. Expand with a concrete framework, screenshots, and internal links."
+P1,Content,best movies to watch in 2026,Informational,/blog/best-movies-2026,"GSC: 19 imp, avg pos 17.47, 0 clicks",Refresh title/meta/intro; add actual title list and update date. Current post is thin.
+P1,Content,best movies to stream in 2026,Informational,/blog/best-movies-2026,"GSC: 1 imp, pos 9 for 'best movies of 2026 to stream'",Use as title/meta variant; keep one canonical page.
+P1,Content,streaming fatigue too many streaming services,Informational,/blog/streaming-fatigue-solutions,"GSC: 4 imp, avg pos 7.5","Good position, tiny volume. Strengthen with data, examples, and links to product."
+P1,Content,hidden gems on netflix 2026,Informational,/blog/hidden-gems-on-netflix,"GSC: 1 imp, pos 6",Refresh with current titles and year; keep it genuinely useful.
+P1,Content,best tv shows to binge 2026,Informational,/blog/tv-series-to-binge-this-year,"GSC: 2 imp, pos 8","Use 'binge' only as content language, not as the page's primary brand keyword."
+P2,Tracking,movie tracker app,Commercial investigation,/watchlists or new /tracking page,GSC: no visibility yet,High fit with watch tracking. Consider a dedicated tracking landing page if /watchlists gets crowded.
+P2,Tracking,tv show tracker app,Commercial investigation,/watchlists or new /tracking page,GSC: no visibility yet,Same as above; TV Time refugees often search 'tracker'.
+P2,Tracking,watch tracker app,Commercial investigation,/watchlists or new /tracking page,GSC: no visibility yet,Use if you build a tracking-first page; avoid claiming automatic scrobbling.
+P2,Watchlist,share movie watchlist with friends,Informational / transactional,/watchlists,GSC: no visibility yet,Product supports share links / clone; make this a visible section or FAQ.
+P2,Watchlist,public watchlists,Informational / navigational,/watchlists,GSC: /watchlists already public and indexable,Now SSR'd after deploy; make sure the initial HTML contains list cards.
+P2,Comparison,justwatch alternative,Commercial investigation,New: /alternatives/justwatch,GSC: no visibility yet,"JustWatch owns 'where to watch'; position BingeWise as taste-based discovery, not a replacement for availability search."
+P2,Comparison,letterboxd alternative,Commercial investigation,New: /alternatives/letterboxd,GSC: no visibility yet,Letterboxd is movies-only; BingeWise covers TV + movies. Be fair about logging/reviews.
+P2,Comparison,trakt alternative,Commercial investigation,New: /alternatives/trakt,GSC: no visibility yet,Trakt is tracking-first; BingeWise is recommendation-first with tracking. Acknowledge the difference.
+P2,Comparison,reelgood alternative,Commercial investigation,New: /alternatives/reelgood,GSC: no visibility yet,Reelgood is US-heavy streaming guide; BingeWise is personalized discovery across services.
+P2,Explore,trending movies 2026,Informational,/explore,"GSC: 1 imp, pos 5 on blog post",Do not target until /explore server-renders public trending content; current initial HTML is a loading placeholder.
+P2,Explore,trending tv shows 2026,Informational,/explore,GSC: no visibility yet,Same blocker: /explore is unknown to Google and client-rendered.
+P2,Explore,what to watch on netflix tonight,Informational,/explore or new service hub,GSC: no visibility yet,Only build if you can keep it fresh and unique; otherwise it becomes thin affiliate-style content.
+P2,Explore,what to watch on prime video,Informational,New service hub,GSC: no visibility yet,"Same as above. Start with one service, not ten thin pages."
+P2,Core recommendation,what should i watch tonight,Informational / transactional,/,GSC: no visibility yet,"Strong intent; use in FAQ and hero subcopy, not as a separate page yet."
+P2,Core recommendation,recommend movies based on what i've watched,Informational,/,GSC: no visibility yet,Directly describes the product; good for FAQ and blog explainers.
+P2,Core recommendation,tv show recommender,Commercial investigation,/,GSC: no visibility yet,Lower-volume synonym; use in body copy.
+P2,Watchlist,cross-service watchlist,Commercial investigation,/watchlists,GSC: no visibility yet,Matches product; use in H2 and meta description.
+P2,Watchlist,movie and tv tracker,Commercial investigation,/watchlists or new /tracking page,GSC: no visibility yet,Pairs tracking with watchlists; avoid competing with a future tracking page.
+P3,Comparison,bingewise vs justwatch,Commercial investigation,New: /compare/bingewise-vs-justwatch,GSC: no visibility yet,Build after the alternatives page; link both ways.
+P3,Comparison,bingewise vs letterboxd,Commercial investigation,New: /compare/bingewise-vs-letterboxd,GSC: no visibility yet,Fair feature comparison; no unverifiable claims.
+P3,Comparison,bingewise vs trakt,Commercial investigation,New: /compare/bingewise-vs-trakt,GSC: no visibility yet,Tracking vs recommendation distinction is the story.
+P3,Comparison,bingewise vs tv time,Commercial investigation,New: /compare/bingewise-vs-tv-time,GSC: no visibility yet,Acknowledge TV Time's shutdown; do not claim import unless it exists.
+P3,Content,best movies 2026,Informational,/blog/best-movies-2026,"GSC: adjacent query has 19 imp, pos 17.5","Broader head term; only after the page has a real, updated list."
+P3,Content,best tv series 2026,Informational,/blog/tv-series-to-binge-this-year,"GSC: 2 imp, pos 8",Expand with current shows and streaming availability.
+P3,Content,netflix hidden gems,Informational,/blog/hidden-gems-on-netflix,"GSC: 1 imp, pos 6",Refresh and keep current; avoid a generic list that goes stale.

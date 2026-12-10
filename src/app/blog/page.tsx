@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BlogPostCard } from "@/components/blog/BlogPostCard";
+import { BLOG_POSTS } from "@/lib/blog/posts";
 
 export const metadata: Metadata = {
-  title: "Blog",
+  title: "Movie & TV Blog",
   description:
-    "Read movie and TV show recommendations, streaming tips, and watchlist ideas from the BingeWise team. Discover what to watch next with expert picks and editorial coverage.",
+    "Movie and TV recommendations, streaming tips, and watchlist ideas from the BingeWise team. Find what to watch next with editorial picks and practical guides.",
   openGraph: {
-    title: "BingeWise Blog",
+    title: "Movie & TV Blog | BingeWise",
     description:
-      "Read movie and TV show recommendations, streaming tips, and watchlist ideas from the BingeWise team.",
+      "Movie and TV recommendations, streaming tips, and watchlist ideas from the BingeWise team.",
     url: "https://www.bingewise.net/blog",
     siteName: "BingeWise",
     type: "website",
@@ -23,65 +25,29 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    title: "Movie & TV Blog | BingeWise",
+    description:
+      "Movie and TV recommendations, streaming tips, and watchlist ideas from the BingeWise team.",
     images: ["https://www.bingewise.net/api/og/static/blog"],
   },
   alternates: { canonical: "https://www.bingewise.net/blog" },
 };
 
-const posts = [
-  {
-    slug: "best-movies-2026",
-    title: "The Best Movies to Watch in 2026",
-    excerpt:
-      "From sci-fi epics to intimate dramas, here are the most anticipated films of 2026 and how to plan your watchlist before they hit streaming platforms.",
-    date: "2026-01-15",
-    readTime: "5 min read",
-    image: "https://www.bingewise.net/api/og/static/blog-best-movies-2026",
-  },
-  {
-    slug: "building-the-perfect-watchlist",
-    title: "How to Build the Perfect Watchlist",
-    excerpt:
-      "Stop endlessly scrolling and start curating. Learn the framework BingeWise uses to organize recommendations by mood, genre, and viewing occasion.",
-    date: "2026-01-10",
-    readTime: "4 min read",
-    image: "https://www.bingewise.net/api/og/static/blog-watchlist-guide",
-  },
-  {
-    slug: "streaming-fatigue-solutions",
-    title: "Beat Streaming Fatigue with Smarter Recommendations",
-    excerpt:
-      "With dozens of services and thousands of titles, choosing what to watch can feel impossible. Here is how AI-powered taste profiling cuts through the noise.",
-    date: "2025-12-28",
-    readTime: "6 min read",
-    image: "https://www.bingewise.net/api/og/static/blog-streaming-fatigue",
-  },
-  {
-    slug: "hidden-gems-on-netflix",
-    title: "Hidden Gems on Netflix You Missed Last Month",
-    excerpt:
-      "The algorithm pushes you toward the obvious. These under-the-radar titles are what BingeWise users are quietly adding to their watchlists right now.",
-    date: "2025-12-20",
-    readTime: "4 min read",
-    image: "https://www.bingewise.net/api/og/static/blog-hidden-gems",
-  },
-  {
-    slug: "tv-series-to-binge-this-year",
-    title: "TV Series Worth Binge-Watching This Year",
-    excerpt:
-      "From comeback seasons of fan favorites to debut series generating buzz, these are the shows that dominated conversations on BingeWise this winter.",
-    date: "2025-12-15",
-    readTime: "5 min read",
-    image: "https://www.bingewise.net/api/og/static/blog-tv-series",
-  },
-];
-
 export default function BlogPage() {
+  const posts = BLOG_POSTS.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt,
+    date: post.datePublished,
+    readTime: post.readTime,
+    image: `https://www.bingewise.net/api/og/blog/${post.slug}`,
+  }));
+
   return (
     <section aria-label="BingeWise Blog" className="space-y-8">
       <header className="space-y-4">
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
-          BingeWise Blog
+          Movie &amp; TV Blog
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl">
           Movie picks, streaming advice, and watchlist strategies from the
@@ -94,6 +60,18 @@ export default function BlogPage() {
         {posts.map((post) => (
           <BlogPostCard key={post.slug} post={post} />
         ))}
+      </div>
+
+      <div className="card p-6 space-y-2">
+        <h2 className="text-lg font-semibold">Looking for a TV Time replacement?</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          TV Time shut down in July 2026. If you are rebuilding your watch
+          history, see our guide to{" "}
+          <Link href="/alternatives/tv-time" className="underline text-primary hover:text-primary/80">
+            TV Time alternatives and how BingeWise compares
+          </Link>
+          .
+        </p>
       </div>
 
       <div className="text-center py-8">

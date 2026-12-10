@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Bookmark, Compass, ListChecks, Plus, Search } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -17,26 +17,44 @@ type Tab = "discover" | "mine" | "tracking";
 
 export default function WatchlistsClient({
   initialPublicWatchlists,
+  initialFetchOk,
+  initialPreviewPosters,
 }: {
   initialPublicWatchlists: Watchlist[];
+  initialFetchOk: boolean;
+  initialPreviewPosters: Record<number, string[]>;
 }) {
   const user = useAuthStore((s) => s.user);
+  const authStatus = useAuthStore((s) => s.authStatus);
   const openSignupPrompt = useUiStore((s) => s.openSignupPrompt);
   const { watchlists, isLoading, isCreating, error, createList } = useWatchlists(
     user?.userId
   );
-  // Guests land on Discover; they have no lists of their own.
-  const [tab, setTab] = useState<Tab>(user ? "mine" : "discover");
+  // Guests land on Discover. Signed-in users land on My Lists, but the auth
+  // store is still "restoring" on the first client render — so default to
+  // Discover (matches the server HTML) and flip to My Lists once auth resolves.
+  // `userPickedTab` prevents yanking the tab if someone clicks before restore.
+  const [tab, setTab] = useState<Tab>("discover");
+  const [userPickedTab, setUserPickedTab] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const trackingEnabled = isTitleTrackingEnabled();
 
-  const subtitle =
+  useEffect(() => {
+    if (userPickedTab) return;
+    if (authStatus === "authenticated") {
+      setTab("mine");
+    } else if (authStatus === "guest") {
+      setTab("discover");
+    }
+  }, [authStatus, userPickedTab]);
+
+  const tabHint =
     tab === "tracking"
       ? "Track what you want to watch, what you're watching, and what you've finished."
-      : tab === "discover"
-        ? "Discover public lists from other users and clone the ones you like."
-        : "Organize movies and TV shows into collections. Keep lists private or publish them so others can discover and clone them.";
+      : tab === "mine"
+        ? "Organize movies and TV shows into collections. Keep lists private or publish them so others can discover and clone them."
+        : null;
 
   const handleCreateClick = () => {
     // Guest mode: prompt sign-up instead of opening the dialog
@@ -65,9 +83,16 @@ export default function WatchlistsClient({
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            Lists
+            Movie &amp; TV Watchlists
           </h1>
-          <p className="text-sm text-muted-foreground">{subtitle}</p>
+          <p className="text-sm text-muted-foreground">
+            Browse public watchlists for movies and TV shows, or create your
+            own. BingeWise watchlists work across streaming services, and you
+            can share or clone lists with friends.
+          </p>
+          {tabHint && (
+            <p className="text-sm text-muted-foreground">{tabHint}</p>
+          )}
         </div>
         {tab === "mine" && (
           <button
@@ -83,7 +108,7 @@ export default function WatchlistsClient({
       {/* Tabs */}
       <div className="flex p-1 rounded-xl bg-muted/60">
         <button
-          onClick={() => setTab("discover")}
+          onClick={() => { setUserPickedTab(true); setTab("discover"); }}
           className={cn(
             "flex-1 h-9 rounded-lg text-sm font-medium transition-colors inline-flex items-center justify-center gap-2",
             tab === "discover"
@@ -95,7 +120,7 @@ export default function WatchlistsClient({
           Discover
         </button>
         <button
-          onClick={() => setTab("mine")}
+          onClick={() => { setUserPickedTab(true); setTab("mine"); }}
           className={cn(
             "flex-1 h-9 rounded-lg text-sm font-medium transition-colors inline-flex items-center justify-center gap-2",
             tab === "mine"
@@ -108,7 +133,7 @@ export default function WatchlistsClient({
         </button>
         {trackingEnabled && (
           <button
-            onClick={() => setTab("tracking")}
+            onClick={() => { setUserPickedTab(true); setTab("tracking"); }}
             className={cn(
               "flex-1 h-9 rounded-lg text-sm font-medium transition-colors inline-flex items-center justify-center gap-2",
               tab === "tracking"
@@ -133,6 +158,8 @@ export default function WatchlistsClient({
           query={searchQuery}
           onQueryChange={setSearchQuery}
           initialResults={initialPublicWatchlists}
+          initialFetchOk={initialFetchOk}
+          initialPreviewPosters={initialPreviewPosters}
         />
       ) : (
         <MyListsTab
@@ -158,12 +185,21 @@ function DiscoverTab({
   query,
   onQueryChange,
   initialResults,
+  initialFetchOk,
+  initialPreviewPosters,
 }: {
   query: string;
   onQueryChange: (q: string) => void;
   initialResults: Watchlist[];
+  initialFetchOk: boolean;
+  initialPreviewPosters: Record<number, string[]>;
 }) {
-  const feed = usePublicWatchlists(query, initialResults);
+  // Memoize the initial state so the hook's effect doesn't re-run on every render.
+  const initial = useMemo(
+    () => ({ results: initialResults, ok: initialFetchOk }),
+    [initialResults, initialFetchOk]
+  );
+  const feed = usePublicWatchlists(query, initial);
   return (
     <div className="space-y-5">
       <div className="relative">
@@ -204,7 +240,12 @@ function DiscoverTab({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {feed.results.map((w) => (
-            <WatchlistCard key={w.id} watchlist={w} showSharedBy={false} />
+            <WatchlistCard
+              key={w.id}
+              watchlist={w}
+              showSharedBy={false}
+              initialPosters={!query.trim() ? initialPreviewPosters[w.id] : undefined}
+            />
           ))}
         </div>
       )}
