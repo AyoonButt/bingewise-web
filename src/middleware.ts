@@ -147,7 +147,12 @@ async function handleRequest(
       const allowedDuringSetup =
         pathname.startsWith("/onboarding") ||
         pathname.startsWith("/auth/logout") ||
-        pathname.startsWith("/api/");
+        pathname.startsWith("/api/") ||
+        // Read-only discovery surfaces guests can already browse (blog,
+        // public watchlists, search, titles, ...) stay open while setup is
+        // incomplete: arriving from a search result must not dead-end into
+        // onboarding. Root still funnels into setup.
+        (pathname !== "/" && isGuestAllowed(pathname));
       if (!allowedDuringSetup) {
         const response = NextResponse.redirect(onboardingUrl);
         if (refreshToken) setRefreshToken(response, refreshToken);
