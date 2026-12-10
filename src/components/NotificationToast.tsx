@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, X } from "lucide-react";
 import { usePushToastStore } from "@/stores/push-toast-store";
-import { isPostNotification } from "@/types/notification";
+import { isPostNotification, isTmdbReferenceNotification } from "@/types/notification";
 import { resolvePostNotificationHref } from "@/lib/notification-navigation";
 import { markNotificationAsRead } from "@/lib/notifications";
 
@@ -75,9 +75,12 @@ function NotificationToast({
   if (type === "WATCHLIST_SHARE") {
     if (posterUrl && posterUrl.startsWith("/watchlists/")) href = posterUrl;
   } else if (isPostNotification(type)) {
+    const typeParam = mediaType?.toLowerCase().startsWith("m") ? "movie" : "tv";
     if (contentId && contentId > 0) {
-      const typeParam = mediaType === "movie" ? "movie" : "tv";
       href = `/post/${contentId}?type=${typeParam}`;
+    } else if (referenceId > 0 && isTmdbReferenceNotification(type)) {
+      // referenceId carries the TMDB id for these types (see types/notification).
+      href = `/post/${referenceId}?type=${typeParam}`;
     } else if (referenceId > 0) {
       href = `/activity/item/${referenceId}`;
     } else {
@@ -101,7 +104,7 @@ function NotificationToast({
     const fallback = href;
     if (isPostNotification(type)) {
       e.preventDefault();
-      resolvePostNotificationHref({ referenceId, contentId, mediaType }).then(
+      resolvePostNotificationHref({ referenceId, contentId, mediaType, type }).then(
         (target) => {
           router.push(target ?? fallback);
         }

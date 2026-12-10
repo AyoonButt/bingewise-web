@@ -27,7 +27,7 @@ import {
   User,
   UserPlus,
 } from "lucide-react";
-import { isPostNotification } from "@/types/notification";
+import { isPostNotification, isTmdbReferenceNotification } from "@/types/notification";
 import type { NotificationEntity } from "@/types/notification";
 import { cn } from "@/lib/utils";
 import { tmdbImage } from "@/lib/tmdb";
@@ -56,11 +56,16 @@ function notificationHref(notification: NotificationEntity): string | null {
     return notification.posterUrl;
   }
   if (isPostNotification(notification.type)) {
+    const typeParam =
+      notification.mediaType?.toLowerCase().startsWith("m") ? "movie" : "tv";
     if (notification.contentId && notification.contentId > 0) {
-      const typeParam = notification.mediaType === "movie" ? "movie" : "tv";
       return `/post/${notification.contentId}?type=${typeParam}`;
     }
     if (notification.referenceId > 0) {
+      // TMDB-reference types carry the TMDB id in referenceId (see types/notification).
+      if (isTmdbReferenceNotification(notification.type)) {
+        return `/post/${notification.referenceId}?type=${typeParam}`;
+      }
       return `/activity/item/${notification.referenceId}`;
     }
   }
@@ -108,6 +113,7 @@ function NotificationItem({
           referenceId: notification.referenceId,
           contentId: notification.contentId,
           mediaType: notification.mediaType,
+          type: notification.type,
         }).then((target) => {
           router.push(target ?? href);
         });

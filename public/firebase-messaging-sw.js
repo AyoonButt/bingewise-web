@@ -68,10 +68,18 @@ const postTypes = [
   "SHOW_STATUS_CHANGE",
   "NEW_FRANCHISE_SHOW",
   "STREAMING_AVAILABLE",
+  "MOVIE_RELEASING_SOON",
+  "MOVIE_RELEASING",
+  "UPCOMING_SEASON",
   "comment",
   "share",
   "new_release",
 ];
+
+// Backend jobs that carry the TMDB id in referenceId (contentId = 0) instead
+// of a post id — verified against production payloads. Treating their
+// referenceId as a post id lands on /activity/item/{tmdbId} → post not found.
+const tmdbReferenceTypes = ["UPCOMING_RELEASE", "UPCOMING_SEASON"];
 
 // Content notifications open poster detail (media) via the TMDB id carried in
 // contentId; when only the post id (referenceId) is known, fetch the post and
@@ -85,9 +93,13 @@ async function notificationUrl(notificationData) {
     if (referenceId && referenceId > 0) return `/watchlists/${referenceId}`;
   }
   if (postTypes.includes(type)) {
+    // Backend mediaType has shipped typos ('mobie') — prefix-match 'm'.
+    const typeParam = String(mediaType || "").toLowerCase().startsWith("m") ? "movie" : "tv";
     if (contentId && contentId > 0) {
-      const typeParam = mediaType === "movie" ? "movie" : "tv";
       return `/post/${contentId}?type=${typeParam}`;
+    }
+    if (referenceId && tmdbReferenceTypes.includes(type)) {
+      return `/post/${referenceId}?type=${typeParam}`;
     }
     if (referenceId) {
       try {
