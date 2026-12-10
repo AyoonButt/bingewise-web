@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }> = [
     { path: "/", priority: 1.0, changeFrequency: "daily", lastModified: STATIC_LAST_MODIFIED },
     { path: "/explore", priority: 0.8, changeFrequency: "daily", lastModified: STATIC_LAST_MODIFIED },
+    { path: "/watchlists", priority: 0.8, changeFrequency: "daily", lastModified: STATIC_LAST_MODIFIED },
     { path: "/blog", priority: 0.8, changeFrequency: "weekly", lastModified: STATIC_LAST_MODIFIED },
     ...BLOG_POSTS.map((post) => ({
       path: `/blog/${post.slug}`,

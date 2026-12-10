@@ -1,7 +1,12 @@
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { normalizeDetail, type WatchlistDetailDTO } from "./watchlist-normalize";
-import type { WatchlistDetailResponse } from "@/types/watchlist";
+import {
+  normalizeDetail,
+  normalizeWatchlists,
+  type WatchlistDTO,
+  type WatchlistDetailDTO,
+} from "./watchlist-normalize";
+import type { Watchlist, WatchlistDetailResponse } from "@/types/watchlist";
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";
 
@@ -40,7 +45,7 @@ export const fetchWatchlistDetailForRender = cache(
     try {
       const res = await fetch(`${BACKEND_URL}/api/watchlists/${id}${qs}`, {
         headers: fetchHeaders,
-        next: { revalidate: 0 },
+        next: { revalidate: 60 },
       });
       if (!res.ok) return null;
       return normalizeDetail((await res.json()) as WatchlistDetailDTO);
@@ -49,3 +54,22 @@ export const fetchWatchlistDetailForRender = cache(
     }
   }
 );
+
+/**
+ * Server-side public watchlist feed for the /watchlists Discover tab.
+ * Returns an empty array on failure so the page still renders.
+ */
+export async function fetchPublicWatchlistsForRender(
+  limit = 50
+): Promise<Watchlist[]> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/watchlists?limit=${limit}`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const data = normalizeWatchlists((await res.json()) as WatchlistDTO[]);
+    return [...data].sort((a, b) => b.itemCount - a.itemCount);
+  } catch {
+    return [];
+  }
+}

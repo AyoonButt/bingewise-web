@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Lists",
+  title: "Watchlists",
   description:
-    "Manage your lists. Track shows and movies across all your streaming services in one place.",
-  robots: {
-    index: false,
-    follow: true,
-  },
+    "Discover public movie and TV watchlists from the BingeWise community. Browse curated lists and create your own.",
   openGraph: {
-    title: "Lists",
+    title: "Watchlists",
     description:
-      "Manage your lists. Track shows and movies across all your streaming services in one place.",
+      "Discover public movie and TV watchlists from the BingeWise community. Browse curated lists and create your own.",
     url: "https://www.bingewise.net/watchlists",
     siteName: "BingeWise",
     type: "website",
