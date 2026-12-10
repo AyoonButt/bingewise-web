@@ -12,7 +12,10 @@ export async function generateMetadata({
   const user = await fetchUserForRender(params.username);
 
   if (!user) {
-    return { title: "User Not Found" };
+    return {
+      title: "User Not Found",
+      robots: { index: false, follow: false },
+    };
   }
 
   const description = `Check out ${user.name}'s profile on BingeWise. See their preferences, watchlists, and recommended TV shows and movies.`;
@@ -21,6 +24,7 @@ export async function generateMetadata({
   return {
     title: `${user.name} (@${user.username})`,
     description,
+    robots: { index: false, follow: false },
     openGraph: {
       title: `${user.name} on BingeWise`,
       description,

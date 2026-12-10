@@ -1,0 +1,22 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /settings/
+Disallow: /onboarding/
+Disallow: /notifications/
+Disallow: /activity
+Disallow: /activity/
+Disallow: /user/
+
+User-Agent: GPTBot
+User-Agent: ClaudeBot
+User-Agent: PerplexityBot
+User-Agent: Google-Extended
+User-Agent: Bytespider
+User-Agent: CCBot
+User-Agent: anthropic-ai
+User-Agent: cohere-ai
+Allow: /
+
+Sitemap: https://www.bingewise.net/sitemap.xml

@@ -88,7 +88,7 @@ export default function OnboardingWelcomePage() {
     {
       icon: Shield,
       title: "You're in control",
-      description: "Set maturity filters, skip the genres you dislike, and tune your feed to fit.",
+      description: "Set maturity filters and tune your preferences so your feed feels right for you.",
     },
   ];
 
@@ -145,11 +145,11 @@ export default function OnboardingWelcomePage() {
               <BrandLogo size="md" className="text-primary" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
-              Stop scrolling. Start watching.
+              Discover. Curate. Connect.
             </h1>
             <p className="text-muted-foreground leading-relaxed">
-              There&apos;s so much to watch and no time to sort through it. BingeWise learns what you
-              love and serves up a feed of only the stuff worth your evening.
+              Recommendations matched to your taste, watchlists you&apos;ll actually use, and picks
+              worth sharing.
             </p>
           </div>
 

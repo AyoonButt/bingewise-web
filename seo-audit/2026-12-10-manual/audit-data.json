@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "domain": "www.bingewise.net",
+    "url": "https://www.bingewise.net/",
+    "audit_date": "2026-12-10",
+    "audit_mode": "manual-best-effort",
+    "skill": "seo-audit",
+    "scripts_available": false,
+    "pages_crawled": 8,
+    "data_sources": [
+      "local-code-inspection",
+      "live-http-headers",
+      "live-html-head-tags",
+      "robots.txt",
+      "sitemap.xml",
+      "llms.txt"
+    ],
+    "unavailable": [
+      "Google Search Console",
+      "GA4",
+      "CrUX/PageSpeed field+lab run",
+      "Backlink data",
+      "Full rendered crawl",
+      "Indexation/ranking logs"
+    ]
+  },
+  "summary": {
+    "health_score": null,
+    "health_score_note": "Not scored numerically because full scripted crawl/CWV/GSC/backlink signals were unavailable; manual prioritized audit completed.",
+    "business_type": "Consumer SaaS / entertainment discovery app",
+    "top_findings": [
+      "User profile URLs are disallowed in robots.txt but guest-allowed and emit indexable metadata/canonical (indexation policy conflict).",
+      "Sitemap includes app/personalized routes (/feed, /explore, /search, /watchlists, /following) that are weak SEO landing pages.",
+      "Blog post metadata is missing OG/Twitter images even though an OG image endpoint exists.",
+      "Support email is inconsistent across legal pages, schema, and llms.txt.",
+      "Sitemap lastModified is mostly set to new Date(), which makes lastmod unreliable."
+    ],
+    "quick_wins": [
+      "Add OG/Twitter image metadata to blog posts using existing /api/og/static/blog endpoint.",
+      "Standardize support email across privacy/account-deletion/support/schema/llms.txt.",
+      "Set explicit noindex,follow for utility pages not intended for SERP landing (starting with /search).",
+      "Remove low-value routes from sitemap and stop using new Date() for lastModified."
+    ]
+  },
+  "categories": [
+    {
+      "name": "Technical SEO",
+      "score": null,
+      "weight": 22,
+      "what_works": [
+        "HTTPS live with HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy.",
+        "robots.txt and sitemap.xml are live and reachable.",
+        "Canonical host strategy is mostly consistent (metadataBase + canonicals; vercel.app gets X-Robots-Tag noindex)."
+      ],
+      "findings": [
+        {
+          "title": "User profile indexing policy conflict",
+          "severity": "High",
+          "description": "robots.txt disallows /user/ while middleware allows guest access and user pages emit indexable metadata/canonical.",
+          "evidence": ["src/app/robots.ts", "src/middleware.ts", "src/app/user/[username]/page.tsx"],
+          "recommendation": "Choose one policy: index public profiles (allow crawl + sitemap + clean 404s) or noindex them (keep disallow + robots noindex).",
+          "effort": "Medium"
+        },
+        {
+          "title": "Sitemap contains low-value app routes",
+          "severity": "High",
+          "description": "Sitemap includes /feed, /explore, /search, /watchlists, /following which are app surfaces and may be thin/personalized for anonymous crawlers.",
+          "evidence": ["src/app/sitemap.ts", "src/app/(main)/*/layout.tsx"],
+          "recommendation": "Keep sitemap to stable public landing URLs; apply noindex,follow to utility routes as needed.",
+          "effort": "Low"
+        },
+        {
+          "title": "Sitemap lastModified uses current date",
+          "severity": "Medium",
+          "description": "Most sitemap entries set lastModified to new Date(), making lastmod unreliable.",
+          "evidence": ["src/app/sitemap.ts"],
+          "recommendation": "Use real content modification dates or omit lastModified.",
+          "effort": "Low"
+        }
+      ]
+    },
+    {
+      "name": "On-Page SEO",
+      "score": null,
+      "weight": 20,
+      "what_works": [
+        "Homepage and key app layouts define titles, descriptions, canonicals, and OG metadata.",
+        "Homepage has a clear H1 and crawlable internal links."
+      ],
+      "findings": [
+        {
+          "title": "Blog posts missing OG/Twitter images",
+          "severity": "High",
+          "description": "Blog metadata defines OG/Twitter fields but omits images; live blog page head has no og:image/twitter:image while Article JSON-LD references /api/og/static/blog.",
+          "evidence": ["src/app/blog/[slug]/page.tsx", "seo-audit/2026-12-10-manual/raw/blog-best-movies-2026.head-tags.txt", "src/app/api/og/static/[slug]/route.tsx"],
+          "recommendation": "Add OG/Twitter image metadata for blog posts (reuse /api/og/static/blog initially).",
+          "effort": "Low"
+        },
+        {
+          "title": "Search page is indexable utility route",
+          "severity": "Medium",
+          "description": "/search has canonical and is in sitemap but is query-driven with limited standalone landing value.",
+          "evidence": ["src/app/(main)/search/layout.tsx", "src/app/sitemap.ts"],
+          "recommendation": "Mark /search as noindex,follow unless a public search landing strategy exists.",
+          "effort": "Low"
+        }
+      ]
+    },
+    {
+      "name": "Content Quality",
+      "score": null,
+      "weight": 23,
+      "what_works": [
+        "Homepage copy explains product value clearly and includes FAQ content.",
+        "Blog posts contain substantive text (not placeholders)."
+      ],
+      "findings": [
+        {
+          "title": "Limited topical content footprint",
+          "severity": "Medium",
+          "description": "Blog/content hub is small (5 static posts) and manually coded, limiting non-brand discovery potential.",
+          "evidence": ["src/app/blog/[slug]/page.tsx", "src/app/blog/page.tsx"],
+          "recommendation": "Expand content hub with intent-driven articles and internal linking to core landing pages.",
+          "effort": "High"
+        }
+      ]
+    },
+    {
+      "name": "Schema / Structured Data",
+      "score": null,
+      "weight": 10,
+      "what_works": [
+        "Organization and WebSite/SearchAction JSON-LD on all pages via root layout.",
+        "Homepage FAQPage JSON-LD matches visible FAQ content.",
+        "Blog posts emit Article JSON-LD."
+      ],
+      "findings": [
+        {
+          "title": "Schema/social image consistency gap on blog posts",
+          "severity": "Low",
+          "description": "Article JSON-LD includes image URL but page social metadata does not include image tags.",
+          "evidence": ["src/app/blog/[slug]/page.tsx"],
+          "recommendation": "Align Article JSON-LD image and OG/Twitter image metadata.",
+          "effort": "Low"
+        }
+      ]
+    },
+    {
+      "name": "Performance (CWV)",
+      "score": null,
+      "weight": 10,
+      "what_works": [
+        "Next.js app with static/legal/blog routes and Vercel CDN caching observed."
+      ],
+      "findings": [
+        {
+          "title": "Image optimization disabled",
+          "severity": "Medium",
+          "description": "next.config.mjs sets images.unoptimized=true, which can increase image payload/LCP risk.",
+          "evidence": ["next.config.mjs"],
+          "recommendation": "Validate CWV and enable Next/image optimization or equivalent CDN optimization if feasible.",
+          "effort": "Medium"
+        },
+        {
+          "title": "Third-party script/CSP tradeoff not performance-measured",
+          "severity": "Low",
+          "description": "AdSense script is loaded globally and CSP allows unsafe-inline/unsafe-eval; impact on CWV not measured.",
+          "evidence": ["src/app/layout.tsx", "next.config.mjs"],
+          "recommendation": "Run PSI/CrUX and adjust script loading/CSP where safe.",
+          "effort": "Medium"
+        }
+      ]
+    },
+    {
+      "name": "AI Search Readiness",
+      "score": null,
+      "weight": 10,
+      "what_works": [
+        "robots.txt allows major AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended etc.).",
+        "llms.txt exists and is served with product/about/links/FAQ.",
+        "Clear entity/brand schema and descriptive metadata."
+      ],
+      "findings": [
+        {
+          "title": "llms.txt/support contact consistency and claim hygiene",
+          "severity": "Medium",
+          "description": "llms.txt contains promotional/numeric claims and uses support@bingewise.net while legal pages use support@api-bingewise.com.",
+          "evidence": ["public/llms.txt", "src/app/legal/privacy/page.tsx", "src/app/legal/account-deletion/page.tsx"],
+          "recommendation": "Standardize contact email and keep llms.txt factual/verifiable.",
+          "effort": "Low"
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "score": null,
+      "weight": 5,
+      "what_works": [
+        "OG image generation endpoint exists for static pages and returns image/png.",
+        "Manifest/icons are configured."
+      ],
+      "findings": [
+        {
+          "title": "No OG image on blog metadata",
+          "severity": "Medium",
+          "description": "Static OG endpoint exists but blog pages do not reference it in metadata.",
+          "evidence": ["src/app/api/og/static/[slug]/route.tsx", "src/app/blog/[slug]/page.tsx"],
+          "recommendation": "Wire existing OG image into blog metadata.",
+          "effort": "Low"
+        }
+      ]
+    }
+  ],
+  "fix_kit": {
+    "fixes_dir": "seo-audit/2026-12-10-manual/fixes/",
+    "files": [
+      "01-blog-og-twitter-image.patch.md",
+      "02-indexation-policy-user-and-app-routes.md",
+      "03-support-email-consistency.md",
+      "04-sitemap-and-route-policy.ts.example.md"
+    ]
+  },
+  "limitations": [
+    "No claude-seo scripts/subagents available; manual audit only.",
+    "No GSC/GA4/CrUX/backlink/indexation data.",
+    "No full crawl or browser-rendered crawl.",
+    "No Lighthouse/PageSpeed run performed in this environment."
+  ]
+}

@@ -4,6 +4,10 @@ export const metadata: Metadata = {
   title: "Following",
   description:
     "See what the community is watching. Follow fans with similar taste and discover new recommendations.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Following",
     description:

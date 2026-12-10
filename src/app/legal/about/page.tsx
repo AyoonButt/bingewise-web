@@ -151,8 +151,8 @@ export default function AboutPage() {
         <ul className="list-disc pl-5 space-y-1">
           <li>
             Email:{" "}
-            <a className="underline" href="mailto:support@bingewise.net">
-              support@bingewise.net
+            <a className="underline" href="mailto:support@api-bingewise.com">
+              support@api-bingewise.com
             </a>
           </li>
           <li>

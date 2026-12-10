@@ -1,45 +1,58 @@
 # BingeWise — Personalized TV & Movie Recommendations
 
 ## About
-BingeWise is a free personalized TV show and movie recommendation platform. It learns your viewing preferences and serves a curated feed of content worth watching across all your streaming services. Unlike traditional recommendation engines, BingeWise combines AI-powered taste profiling with community insights from fans with similar preferences.
+BingeWise is a personalized TV show and movie recommendation platform. It learns your viewing preferences and serves a curated feed of content worth watching across your streaming services. BingeWise combines taste-based recommendations with community insights from fans with similar preferences.
 
 ## Key Features
-- **Personalized Feed**: AI-powered recommendations that learn from your likes, saves, and viewing history
-- **Cross-Service Watchlists**: Track shows and movies across Netflix, Hulu, Disney+, HBO Max, Amazon Prime, Apple TV+, and more
-- **Streaming Availability**: Instantly see which streaming service has the show you want to watch
-- **Community**: Follow users with similar taste, discover recommendations from real fans
+- **Personalized Feed**: Recommendations based on your likes, saves, and viewing history
+- **Watch Tracking**: Track titles as watching, watched, or want to watch. Watch activity helps improve recommendations.
+- **Cross-Service Watchlists**: Track shows and movies across streaming services in one place
+- **Streaming Availability**: See where a title is available to stream
+- **Community**: Follow users with similar taste and discover recommendations from other fans
 - **Content Ratings**: Age-appropriate filtering with customizable content rating preferences
-- **Multi-Language**: Available in 73 languages with region-specific streaming availability for 139 countries
+- **Multi-Language**: Available in 73 languages and 139 regions based on TMDB-supported locales, with region-specific streaming availability
 
 ## How It Works
-1. Create a free account and tell BingeWise which streaming services you subscribe to
-2. Rate shows and movies to train your personal recommendation engine
-3. Browse your personalized feed of trailers, reviews, and recommendations
-4. Save interesting titles to organized watchlists
+1. Create an account and select your streaming services
+2. Rate shows and movies and track what you watch to train your personal recommendation profile
+3. Browse your personalized feed of trailers and recommendations
+4. Save interesting titles to watchlists
 5. Share watchlists with friends and discover what the community is watching
 
 ## FAQ
 ### Is BingeWise free?
-Yes, BingeWise is completely free to use. Create an account, build watchlists, and get personalized recommendations at no cost.
+BingeWise offers free account access for creating watchlists and getting personalized recommendations.
 
 ### Which streaming services does BingeWise support?
-BingeWise supports Netflix, Hulu, Disney+, HBO Max, Amazon Prime Video, Apple TV+, Peacock, Paramount+, Crunchyroll, and many more. Availability varies by region.
+BingeWise supports major streaming services including Netflix, Hulu, Disney+, Max (HBO Max), Amazon Prime Video, Apple TV+, Peacock, Paramount+, and Crunchyroll, with availability varying by region based on provider data.
 
 ### How does BingeWise find shows for me?
-BingeWise uses machine learning to analyze your viewing preferences based on the shows you like, save, and add to watchlists. It combines this with community data from users with similar taste to surface recommendations you'll actually enjoy.
+BingeWise analyzes your viewing preferences based on shows you like, save, and add to watchlists. It combines this with community signals from users with similar taste to surface relevant recommendations.
 
 ### Can I share my watchlists with friends?
 Yes. You can share watchlists via a secret link or by sending a notification to other BingeWise users. Friends can clone your watchlist to their own collection.
 
 ### Is BingeWise available as a mobile app?
-Yes, BingeWise is available on both Android and iOS. Search "BingeWise" in your app store.
+BingeWise is available on Android and iOS. Search "BingeWise" in your app store.
 
 ## Comparison
 ### BingeWise vs JustWatch
-JustWatch focuses primarily on streaming availability — telling you where to watch a specific title. BingeWise goes further by learning your preferences and proactively recommending new content you haven't discovered yet. Both tools are complementary: use JustWatch to find where to watch, and BingeWise to decide what to watch next.
+JustWatch focuses primarily on streaming availability—where to watch a specific title. BingeWise focuses on helping you decide what to watch next with personalized recommendations and watchlists across your streaming services. The two can be complementary.
 
 ### BingeWise vs IMDb
-IMDb is an encyclopedia of film and TV data. BingeWise is a recommendation engine that learns your personal taste. While IMDb tells you what others think, BingeWise tells what you'll think based on your unique preferences.
+IMDb is a broad database for film and TV information, ratings, cast, and reviews. BingeWise focuses on personalized recommendations based on your taste and watchlist activity.
+
+### BingeWise vs Letterboxd
+Letterboxd is a social platform centered on movie logging, reviews, and lists, especially for film enthusiasts. BingeWise focuses on personalized TV and movie recommendations and cross-service watchlists to help you pick what to watch next.
+
+### BingeWise vs Reelgood
+Reelgood is a streaming guide for browsing and tracking titles across services. BingeWise focuses on taste-based recommendations and a personalized feed, alongside watchlists and availability.
+
+### BingeWise vs Trakt
+Trakt focuses on tracking what you watch and syncing viewing history across apps. BingeWise also includes watch tracking (watching, watched, want to watch), but focuses on using that activity and your taste profile to recommend what to watch next.
+
+### BingeWise vs TV Time
+TV Time focuses on episode tracking, show calendars, and fan communities. BingeWise also includes watch tracking, but focuses on cross-service recommendations and watchlists for deciding what to watch next.
 
 ## Links
 - Website: https://www.bingewise.net
@@ -48,13 +61,14 @@ IMDb is an encyclopedia of film and TV data. BingeWise is a recommendation engin
 - Search: https://www.bingewise.net/search
 - About: https://www.bingewise.net/legal/about
 - FAQ: https://www.bingewise.net/legal/faq
+- Support: https://www.bingewise.net/legal/support
 - Terms: https://www.bingewise.net/legal/terms
 - Privacy: https://www.bingewise.net/legal/privacy
 - Android App: https://play.google.com/store/apps/details?id=com.bingewise.app
 - iOS App: https://apps.apple.com/app/bingewise/id6785883525
 
 ## Contact
-- Email: support@bingewise.net
+- Email: support@api-bingewise.com
 - Instagram: https://www.instagram.com/bingewise_official
 - TikTok: https://www.tiktok.com/@bingewise_official
 - Facebook: https://www.facebook.com/bingewise_official

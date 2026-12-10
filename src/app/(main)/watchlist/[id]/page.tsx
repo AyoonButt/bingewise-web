@@ -26,14 +26,20 @@ export async function generateMetadata({
   searchParams: { [key: string]: string | string[] | undefined };
 }): Promise<Metadata> {
   const watchlistId = Number(params.id);
+  const shareToken = getShareToken(searchParams);
+  const inviteToken = getInviteToken(searchParams);
+  const hasToken = Boolean(shareToken || inviteToken);
   const data = await fetchWatchlistDetailForRender(
     watchlistId,
-    getShareToken(searchParams),
-    getInviteToken(searchParams)
+    shareToken,
+    inviteToken
   );
 
   if (!data) {
-    return { title: "Watchlist" };
+    return {
+      title: "Watchlist",
+      robots: { index: false, follow: true },
+    };
   }
 
   const { watchlist } = data;
@@ -48,6 +54,7 @@ export async function generateMetadata({
     title: watchlist.name,
     description,
     alternates: { canonical },
+    robots: hasToken ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
       title: `${watchlist.name} | Watchlist`,
       description,

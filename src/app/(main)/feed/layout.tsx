@@ -4,6 +4,10 @@ export const metadata: Metadata = {
   title: "Feed",
   description:
     "Your personalized feed of TV show and movie recommendations. Discover trending content, trailers, and fan picks tailored to your taste on BingeWise.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Feed",
     description:

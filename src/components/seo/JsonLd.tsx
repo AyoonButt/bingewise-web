@@ -24,7 +24,7 @@ export function OrganizationJsonLd({
   name = "BingeWise",
   url = SITE_URL,
   logo = `${SITE_URL}/images/bingewise_appicon.png`,
-  email = "support@bingewise.net",
+  email = "support@api-bingewise.com",
   sameAs = [
     "https://www.instagram.com/bingewise_official",
     "https://www.tiktok.com/@bingewise_official",

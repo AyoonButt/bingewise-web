@@ -4,6 +4,10 @@ export const metadata: Metadata = {
   title: "Lists",
   description:
     "Manage your lists. Track shows and movies across all your streaming services in one place.",
+  robots: {
+    index: false,
+    follow: true,
+  },
   openGraph: {
     title: "Lists",
     description:
