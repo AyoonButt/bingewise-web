@@ -44,43 +44,23 @@ export function isVideoKeyFailed(key: string): boolean {
 }
 
 /**
- * Load known-failed video keys from the backend so they persist across sessions.
- * Call once on app init (e.g., in TrailerFeed mount).
- * Uses raw fetch (not apiClient) so 401s never trigger a refresh loop.
+ * Failed-key persistence is session-scoped on web: the backend has no
+ * /api/video-keys/failed endpoint (calls to it 404 — verified against
+ * REST-API), so keys are tracked in memory only, matching the effective
+ * behavior before. Kept as a named hook for TrailerFeed/TrailerPager mounts
+ * and parity with the mobile pool (which persists locally on-device).
  */
 export async function loadFailedVideoKeys(): Promise<void> {
   if (failedKeysLoaded) return;
   failedKeysLoaded = true;
-  try {
-    const res = await fetch("/api/backend/api/video-keys/failed");
-    if (!res.ok) return; // 401 for guests — silently skip
-    const keys = await res.json();
-    if (Array.isArray(keys)) {
-      for (const k of keys) failedVideoKeys.add(k);
-    }
-  } catch {
-    // best-effort — fall back to in-memory only
-  }
 }
 
-/**
- * Report a failed video key to the backend for persistence.
- * Uses raw fetch (not apiClient) so 401s never trigger a refresh loop.
- */
+/** Record a failed video key for this session (see loadFailedVideoKeys). */
 export async function reportVideoKeyFailed(
   key: string,
-  errorReason: string
+  _errorReason: string
 ): Promise<void> {
   markVideoKeyFailed(key);
-  try {
-    await fetch("/api/backend/api/video-keys/failed", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ videoKey: key, errorReason }),
-    });
-  } catch {
-    // best-effort
-  }
 }
 
 interface AcquireOptions {
