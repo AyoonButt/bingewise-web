@@ -42,6 +42,26 @@ function loadSession(): SessionData | null {
 function persistSession(session: SessionData) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   lastActivityWriteMs = session.lastActivityAt ?? Date.now();
+  syncSessionHintCookie(true);
+}
+
+/**
+ * Non-httpOnly session hint read by middleware (see SESSION_HINT_COOKIE).
+ * Server auth routes set it too; this keeps it in sync for sessions restored
+ * or refreshed purely client-side.
+ */
+function syncSessionHintCookie(hasSession: boolean) {
+  if (typeof window === "undefined") return;
+  try {
+    if (hasSession) {
+      const secure = window.location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `bw_has_session=1; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax${secure}`;
+    } else {
+      document.cookie = "bw_has_session=; path=/; max-age=0";
+    }
+  } catch {
+    // Cookies unavailable (private mode etc.) — hint is best-effort only.
+  }
 }
 
 function saveSession(user: UserDto, tokenExpiresAt: number) {
@@ -64,6 +84,7 @@ function syncNeedsSetupCookie(needsSetup: boolean | undefined) {
 function clearSession() {
   localStorage.removeItem(SESSION_KEY);
   lastActivityWriteMs = 0;
+  syncSessionHintCookie(false);
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({

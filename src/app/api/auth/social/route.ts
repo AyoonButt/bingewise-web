@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { ACCESS_TOKEN_MAX_AGE, REFRESH_TOKEN_MAX_AGE } from "@/lib/session";
+import { ACCESS_TOKEN_MAX_AGE, REFRESH_TOKEN_MAX_AGE, SESSION_HINT_COOKIE } from "@/lib/session";
 import { hasAllowedOrigin } from "@/lib/request-guard";
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";
@@ -71,6 +71,13 @@ export async function POST(request: NextRequest) {
   });
   const needsSetup = safe?.user?.needsSetup === true;
   response.cookies.set("bw_needs_setup", needsSetup ? "1" : "0", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: REFRESH_TOKEN_MAX_AGE,
+    path: "/",
+  });
+  response.cookies.set(SESSION_HINT_COOKIE, "1", {
     httpOnly: false,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

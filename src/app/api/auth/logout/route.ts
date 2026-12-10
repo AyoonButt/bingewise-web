@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hasAllowedOrigin } from "@/lib/request-guard";
+import { SESSION_HINT_COOKIE } from "@/lib/session";
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";
 
@@ -25,5 +26,6 @@ export async function POST(request: NextRequest) {
   response.cookies.set("accessToken", "", { maxAge: 0, path: "/" });
   response.cookies.set("refreshToken", "", { maxAge: 0, path: "/" });
   response.cookies.set("bw_needs_setup", "", { maxAge: 0, path: "/" });
+  response.cookies.set(SESSION_HINT_COOKIE, "", { maxAge: 0, path: "/" });
   return response;
 }

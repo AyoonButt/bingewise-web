@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
+  SESSION_HINT_COOKIE,
   isDefinitiveRefreshFailure,
 } from "@/lib/session";
 import { hasAllowedOrigin } from "@/lib/request-guard";
@@ -53,6 +54,13 @@ export async function POST(request: NextRequest) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    maxAge: REFRESH_TOKEN_MAX_AGE,
+    path: "/",
+  });
+  response.cookies.set(SESSION_HINT_COOKIE, "1", {
+    httpOnly: false,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     maxAge: REFRESH_TOKEN_MAX_AGE,
     path: "/",
   });

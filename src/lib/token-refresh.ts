@@ -107,6 +107,7 @@ export async function forceLogout(): Promise<void> {
     typeof window !== "undefined" &&
     window.location.pathname !== "/auth/login"
   ) {
-    window.location.href = "/auth/login";
+    const from = window.location.pathname + window.location.search;
+    window.location.href = `/auth/login?from=${encodeURIComponent(from)}`;
   }
 }

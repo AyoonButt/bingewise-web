@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
+  SESSION_HINT_COOKIE,
   isDefinitiveRefreshFailure,
 } from "@/lib/session";
 
@@ -56,6 +57,7 @@ function setRefreshToken(response: NextResponse, token: string) {
 function clearAuthCookies(response: NextResponse) {
   response.cookies.set("accessToken", "", { maxAge: 0, path: "/" });
   response.cookies.set("refreshToken", "", { maxAge: 0, path: "/" });
+  response.cookies.set(SESSION_HINT_COOKIE, "", { maxAge: 0, path: "/" });
 }
 
 function copyCookies(source: NextResponse, target: NextResponse) {
@@ -107,6 +109,13 @@ async function handleRequest(
   loginUrl.searchParams.set("from", pathname);
 
   const needsSetup = request.cookies.get("bw_needs_setup")?.value === "1";
+  // Lax session hint (see SESSION_HINT_COOKIE): present even when the Strict
+  // token cookies are withheld (cross-site top-level navigation) or the
+  // access cookie has lapsed. When set, middleware lets the request through
+  // and the client resolves the session (refresh via /api/auth/refresh, or
+  // force-logout back to /auth/login with `from` preserved) instead of
+  // bouncing here before client JS can run.
+  const hasSessionHint = request.cookies.get(SESSION_HINT_COOKIE)?.value === "1";
   const onboardingUrl = new URL("/onboarding", request.url);
 
   if (publicPaths.some((p) => pathname.startsWith(p))) {
@@ -170,6 +179,13 @@ async function handleRequest(
       return attempt.response;
     }
     if (attempt.definitiveFailure) {
+      // Hinted session: don't bounce (or clear cookies) here — let the client
+      // attempt its own refresh first; if that also definitively fails it
+      // force-logs-out to /auth/login with `from` preserved. No data leaks:
+      // API routes still require the httpOnly tokens via the proxy.
+      if (hasSessionHint && !isGuestAllowed(pathname)) {
+        return NextResponse.next();
+      }
       const response = isGuestAllowed(pathname)
         ? NextResponse.next()
         : NextResponse.redirect(loginUrl);
@@ -180,6 +196,13 @@ async function handleRequest(
 
   // Guest mode: no usable session — still allow read-only discovery surfaces.
   if (isGuestAllowed(pathname)) {
+    return NextResponse.next();
+  }
+
+  // Hinted session whose Strict tokens weren't sent (cross-site navigation)
+  // or whose access cookie lapsed without a refresh token reaching us:
+  // pass through and let the client resolve it (see hint comment above).
+  if (hasSessionHint) {
     return NextResponse.next();
   }
 
@@ -221,6 +244,13 @@ async function tryRefresh(
     // Persist the new tokens in the browser
     setAccessToken(response, data.accessToken);
     setRefreshToken(response, nextRefreshToken);
+    response.cookies.set(SESSION_HINT_COOKIE, "1", {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: REFRESH_TOKEN_MAX_AGE,
+      path: "/",
+    });
     return { response, definitiveFailure: false };
   } catch {
     return { response: null, definitiveFailure: false };

@@ -1,5 +1,14 @@
 export const SESSION_KEY = "bingewise-session";
 export const FIRST_VISIT_KEY = "bw-first-visit-complete";
+/**
+ * Non-httpOnly hint that a session exists (value "1"). The real tokens are
+ * SameSite=Strict and can be withheld on cross-site top-level navigations or
+ * lapse with the 15-min access cookie; middleware uses this Lax hint to let
+ * the request through so the client can refresh/resolve the session instead
+ * of bouncing to /auth/login. It carries no credential value on its own —
+ * API access still requires the httpOnly tokens.
+ */
+export const SESSION_HINT_COOKIE = "bw_has_session";
 
 // Refresh window: 30 days balances convenience against the exposure period if
 // a refresh token is ever stolen. Activity on authenticated requests rolls it
