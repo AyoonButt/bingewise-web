@@ -9,10 +9,7 @@ import { AdUnit } from "@/components/ads/AdUnit";
 import { AD_INTERVALS, isPlacementEnabled } from "@/lib/ads";
 import type { PostDto } from "@/types/post";
 
-// Feed display ads are currently disabled. Flip FEED_ADS_DISABLED to false to
-// reintroduce them — the AdUnit component, slots, and interval logic are intact.
-const FEED_ADS_DISABLED = true;
-const FEED_ADS = !FEED_ADS_DISABLED && isPlacementEnabled("feed");
+const FEED_ADS = isPlacementEnabled("feed");
 
 interface FeedListProps {
   posts: PostDto[];

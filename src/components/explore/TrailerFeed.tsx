@@ -53,11 +53,7 @@ export function TrailerFeed({
   const scrollRef = useRef<HTMLDivElement>(null);
   const reelHeight = useReelHeight(scrollRef);
 
-  // Explore display ads are currently disabled. Flip EXPLORE_ADS_DISABLED to
-  // false to reintroduce them — the AdUnit component, slots, and interval logic
-  // are intact.
-  const EXPLORE_ADS_DISABLED = true;
-  const EXPLORE_ADS = !EXPLORE_ADS_DISABLED && isPlacementEnabled("explore");
+  const EXPLORE_ADS = isPlacementEnabled("explore");
 
   // Videos that failed to play are hidden for the rest of the session.
   const removedIdsRef = useRef<Set<number>>(new Set());
