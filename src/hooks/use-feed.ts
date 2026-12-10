@@ -89,8 +89,9 @@ export function useFeed(
       // Backend returns a ContentResponse object (with `.posts`); keep the bare
       // array fallback just in case.
       const [lang] = language.split("-");
+      const guestLimit = guestFetchCountRef.current++ % 2 === 0 ? 25 : 100;
       const guestResponse = await fetch(
-        `/api/backend/api/recommendations/guest?language=${lang}&region=${region}&contentType=posts&limit=25`
+        `/api/backend/api/recommendations/guest?language=${lang}&region=${region}&contentType=posts&limit=${guestLimit}`
       );
       setRankingHeaders(readRecommendationHeaders(guestResponse.headers));
       if (!guestResponse.ok) {
@@ -126,6 +127,10 @@ export function useFeed(
   // loadMore. Cap consecutive empty fetches so a sparse catalog can't storm the
   // recommendations endpoint.
   const emptyStreakRef = useRef(0);
+  // Guest slates are sampled per request but rotate slowly; alternating the
+  // requested limit between fetches makes pull-to-refresh return a visibly
+  // different set instead of the identical cached slate.
+  const guestFetchCountRef = useRef(0);
   const loadMore = useCallback(() => {
     if (!(query.hasNextPage && !query.isFetchingNextPage)) return;
     if (emptyStreakRef.current >= 3) return;
@@ -136,10 +141,31 @@ export function useFeed(
     });
   }, [query]);
 
-  const refresh = useCallback(() => {
+  const refresh = useCallback(async () => {
     emptyStreakRef.current = 0;
-    query.refetch();
-  }, [query]);
+    // Guest slates rotate slowly and often come back identical, which makes
+    // refresh look broken. The backend alternates between sampled sets per
+    // request, so one extra refetch when the IDs are unchanged lands on the
+    // alternate slate.
+    const idsOf = (pages: ContentResponse[] | undefined): string =>
+      (pages ?? [])
+        .flatMap((p) => p?.posts ?? [])
+        .map((p) => p?.postId ?? p?.tmdbId)
+        .join(",");
+    const before = idsOf(query.data?.pages);
+
+    // Return the promise chain so pull-to-refresh can await the actual
+    // refetch instead of flashing the spinner and resetting immediately.
+    const result = await query.refetch();
+
+    if (!userId && authStatus === "guest") {
+      const after = idsOf(result.data?.pages);
+      if (before && after === before) {
+        await query.refetch();
+      }
+    }
+    return result;
+  }, [query, userId, authStatus]);
 
   const rescore = useCallback(
     async (rescoreLanguage = language) => {

@@ -25,6 +25,8 @@ interface FeedListProps {
   onNotInterested?: (post: PostDto) => void;
   isLiked: (post: PostDto) => boolean;
   isSaved: (post: PostDto) => boolean;
+  /** Retry affordance for the empty state (e.g. guest slate came back empty). */
+  onRetry?: () => void;
 }
 
 export function FeedList({
@@ -38,6 +40,7 @@ export function FeedList({
   onNotInterested,
   isLiked,
   isSaved,
+  onRetry,
 }: FeedListProps) {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -68,6 +71,17 @@ export function FeedList({
         icon={Film}
         title="Your recommendations are being prepared"
         description="We're still personalizing your feed — check back in a moment or pull to refresh."
+        action={
+          onRetry ? (
+            <button
+              type="button"
+              onClick={() => onRetry()}
+              className="btn-primary h-10 px-5 text-sm font-semibold"
+            >
+              Try again
+            </button>
+          ) : undefined
+        }
       />
     );
   }

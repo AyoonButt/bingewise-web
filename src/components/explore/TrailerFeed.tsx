@@ -116,11 +116,11 @@ export function TrailerFeed({
       // Backend returns a ContentResponse object (with `.posts`); keep the bare
       // array fallback just in case.
       const [lang] = language.split("-");
-      // Limit 100: at 15 the US guest slate returns fallback cards without
-      // videoKeys (filtered out below → empty feed). Keep in sync with
-      // lib/explore-server's SSR fetch.
+      // Same single-region request mobile makes (lib/explore-server mirrors
+      // it for SSR). The seed-playable gate below + backend quality pre-filter
+      // make a separate region-escalation workaround unnecessary.
       const guestData = await fetch(
-        `/api/backend/api/recommendations/guest?language=${lang}&region=${guestRegion ?? region}&contentType=trailers&limit=100`
+        `/api/backend/api/recommendations/guest?language=${lang}&region=${guestRegion ?? region}&contentType=trailers&limit=15`
       ).then((r) => {
         if (!r.ok) throw new Error(`Guest trailers error: ${r.status}`);
         return r.json();
@@ -145,8 +145,12 @@ export function TrailerFeed({
     // Render the server-fetched guest page immediately (SSR HTML + no
     // refetch on mount — the global staleTime is 5 min). Never seed an
     // authenticated query: guest data must not leak into a personal feed.
+    // Never seed a page with zero playable posts either: a fresh-but-empty
+    // seed suppresses the client fetch and strands guests on the empty
+    // state (the server already refuses to send such pages; belt + braces).
     initialData:
-      authStatus !== "authenticated" && initialPage
+      authStatus !== "authenticated" &&
+      initialPage?.posts.some((p) => Boolean(p.videoKey))
         ? { pages: [initialPage], pageParams: [null] }
         : undefined,
   });
@@ -472,9 +476,18 @@ export function TrailerFeed({
 
   if (items.length === 0) {
     return (
-      <div className="text-center py-16 text-muted-foreground text-sm">
-        Your recommendations are being prepared — we&rsquo;re still personalizing
-        Explore. Check back in a moment.
+      <div className="text-center py-16 px-4 space-y-4">
+        <p className="text-muted-foreground text-sm">
+          Your recommendations are being prepared — we&rsquo;re still
+          personalizing Explore. Check back in a moment.
+        </p>
+        <button
+          type="button"
+          onClick={() => void refresh()}
+          className="btn-primary h-10 px-5 text-sm font-semibold"
+        >
+          Try again
+        </button>
       </div>
     );
   }

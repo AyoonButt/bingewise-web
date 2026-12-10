@@ -80,9 +80,9 @@ export default function FeedPage() {
     [posts, hiddenIds]
   );
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     analytics.logFeedRefresh();
-    refresh();
+    await refresh();
   }, [refresh]);
 
   return (
@@ -112,6 +112,7 @@ Your personalized feed, ranked by predicted fit from your genre
           onNotInterested={handleNotInterested}
           isLiked={(post) => isLiked(post.postId, post.tmdbId)}
           isSaved={(post) => isSaved(post.postId, post.tmdbId)}
+          onRetry={handleRefresh}
         />
       </section>
     </PullToRefresh>

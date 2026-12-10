@@ -226,3 +226,27 @@ Remaining: Phase 5 (deploy, GSC indexing request, 429/LCP monitoring, 14/28-day 
 - **E2E:** `e2e/explore.spec.ts` + `e2e/poster-detail-actions.spec.ts` could not run in this environment (Playwright's bundled Chromium is not installed; tests fail at browser launch/beforeEach, before any assertion). Equivalent coverage was provided by the headless-Chrome spikes above. One pre-existing ESLint warning in `PosterDetailContent` (`handleTrackClick` missing `id` dep) is untouched by this work.
 
 Remaining: Phase 5 operational steps only — deploy/commit decision, GSC sitemap resubmit + indexing requests, Week-1 429/LCP watch, 14/28-day judgment.
+
+### Phase 5 status (2026-12-10, later)
+
+- **Committed and pushed** as `973955c SEO + SSR` (origin/master); production deploy went live within minutes.
+- **Live verification:** `/post/550?type=movie` serves `Fight Club (Movie) | BingeWise` metadata (new SSR); `sitemap.xml` serves 30 URLs including 14 watchlists and `/alternatives/tv-time`. `/explore` SSR fetch runs in production (`initialPage` present in payload); it renders the empty state only while the live US guest slate contains no playable trailers — the GB slate (and GB-geo visitors) get playable cards SSR'd.
+- **GSC (via Zernio):** `https://www.bingewise.net/sitemap.xml` is submitted, 0 errors/warnings. Zernio exposes no sitemap-submit operation, and Google re-downloads the sitemap on its own schedule (submitted count will update from 14 to 30). URL Inspection for `/explore` and `/post/550?type=movie` both report "URL is unknown to Google" (expected minutes after deploy). Request-indexing is not available via the API — use the inspection result links in the GSC UI if expedited discovery is wanted.
+- **Still outstanding (operational):** Week-1 watch of `[explore-ssr]` server logs (429s) and `/explore` LCP; 14/28-day judgment on trend-query impressions/clicks.
+
+### Guest empty-feed bugfix (2026-12-10, later)
+
+Reported: guest Explore videos never load; guest feed doesn't refresh. Root causes:
+
+1. The US guest trailer slate currently consists of fallback cards with `videoKey: null` (backend-side; GB/AU slates are playable). Our SSR seed faithfully rendered that slate, the feed filtered every card out, and the fresh seed (5-min `staleTime`) suppressed the client's own fetch — guests were stranded on the empty state with no recovery.
+2. Feed pull-to-refresh didn't await the refetch (spinner flashed and reset instantly), and guest slates rotate slowly/alternate per request, so refresh often returned identical content and looked broken.
+
+Fixes:
+
+- `explore-server` + `TrailerFeed` guest branch: region escalation (geo → GB → AU) returning the first slate with ≥1 playable post; server returns `null` (no seed) when none is playable; client additionally refuses to seed a zero-playable page.
+- Explore empty state gained a **Try again** button wired to the existing refresh path.
+- Feed: `refresh()` now returns the refetch promise (spinner tracks the real fetch); guest refresh retries once when returned IDs are unchanged (lands on the alternate slate); guest feed limit alternates 25 ↔ 100 per fetch; feed empty state gained a **Try again** button.
+
+Verified locally against the real backend: `/explore` SSR renders 10 playable cards with a mounted YouTube iframe and zero client guest-API calls; feed re-tap refresh fires and visibly changes titles. Proper fix for the empty US slate itself is backend-side (trailer pool for `region=US` guest recommendations).
+
+**Backend fix + workaround removal (2026-12-10, later):** REST-API `VectorService.findSimilarPosts` now applies quality thresholds in SQL before `LIMIT` (strict, then relaxed fill) and popularity-weighted ordering for the zero-vector/guest branch — no Redis (the in-memory exclusion map suffices once the pool is large). The web GB/AU escalation and `limit=100` bump were then removed from `explore-server.ts` and `TrailerFeed` (back to single-region `limit=15`, mobile parity; stub-verified: exactly one backend request per region, cards SSR'd); the seed-playable gate and Try-again buttons remain as cheap resilience. Backend change is uncommitted in REST-API and not yet deployed; web removal is uncommitted in bingewise-web. Until the backend deploys, web guests may still hit the empty US slate (with Try-again recovery).
