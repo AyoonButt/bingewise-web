@@ -262,12 +262,11 @@ export function TrailerFeed({
     const container = scrollRef.current;
     if (!container) return;
 
-    let ticking = false;
-    let lockedUntil = 0;
-    let pendingCheck: ReturnType<typeof setTimeout> | null = null;
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
 
     const evaluate = () => {
       const { scrollTop, clientHeight } = container;
+      if (!clientHeight) return;
       const raw = scrollTop / clientHeight;
       const snappedIndex = Math.round(raw);
       // Deadband: only commit once the scroll has genuinely settled into a
@@ -278,41 +277,45 @@ export function TrailerFeed({
         snappedIndex < itemsLengthRef.current &&
         Math.abs(raw - snappedIndex) < 0.25
       ) {
-        // Cooldown after committing an index switch: while the snap animation
-        // settles (and the player swaps videos), boundary jitter must not flip
-        // activeIndex back and forth — each flip releases/acquires the pooled
-        // player and restarts the video, producing a runaway "next video"
-        // cascade.
-        lockedUntil = performance.now() + 400;
         activeIndexRef.current = snappedIndex;
         setActiveIndex(snappedIndex);
       }
     };
 
+    // Settle-based commits: only evaluate after scrolling has been quiet for
+    // a beat. The previous rAF + 400ms cooldown could still ping-pong when
+    // the snap animation or a container resize (measured reel height landing
+    // after mount) kept nudging scrollTop across a slide boundary — each
+    // flip swaps the pooled player, producing the runaway "next video"
+    // cascade. Mid-scroll the player simply stays on the last committed
+    // slide, which is also what native reels do.
     const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const delay = lockedUntil - performance.now();
-        if (delay > 0) {
-          if (pendingCheck) clearTimeout(pendingCheck);
-          pendingCheck = setTimeout(() => {
-            pendingCheck = null;
-            evaluate();
-          }, delay);
-          return;
-        }
-        evaluate();
-      });
+      if (settleTimer) clearTimeout(settleTimer);
+      settleTimer = setTimeout(evaluate, 150);
     };
 
     container.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       container.removeEventListener("scroll", onScroll);
-      if (pendingCheck) clearTimeout(pendingCheck);
+      if (settleTimer) clearTimeout(settleTimer);
     };
   }, []);
+
+  // Anchor the scroll position when the measured reel height replaces the
+  // CSS calc height (mobile): slides are 100% of container height, so a
+  // height change without scrollTop adjustment shifts `scrollTop /
+  // clientHeight` by whole slides and can commit a phantom index change.
+  const prevReelHeightRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (reelHeight == null) return;
+    const container = scrollRef.current;
+    const prev = prevReelHeightRef.current;
+    prevReelHeightRef.current = reelHeight;
+    if (!container || prev == null || prev === reelHeight) return;
+    if (activeIndexRef.current > 0) {
+      container.scrollTop = activeIndexRef.current * reelHeight;
+    }
+  }, [reelHeight]);
 
   const activeId = useMemo(() => {
     const post = items[activeIndex];
@@ -495,6 +498,7 @@ export function TrailerFeed({
   return (
     <div
       ref={scrollRef}
+      data-active-index={activeIndex}
       className="w-full h-[calc(100dvh-8rem-env(safe-area-inset-bottom,0px))] lg:h-[calc(100vh-4rem)] overflow-y-scroll snap-y snap-mandatory snap-scroll"
       style={{
         scrollBehavior: "auto",

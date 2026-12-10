@@ -530,19 +530,29 @@ class YoutubePlayerPool {
     const autoPlay = opts.shouldAutoPlay?.() ?? opts.autoPlay;
     const resumeAt = opts.startSeconds ?? this.getLastKnownPosition(opts.videoKey);
     try {
+      // Mute BEFORE loadVideoById: mobile browsers (notably iOS Safari) block
+      // an autoplay attempt that starts unmuted, even if mute() is issued
+      // immediately afterwards — the first video survives because creation
+      // autoplay=0 + load races differently, subsequent swapped videos get
+      // stuck paused/cued. Muting first makes the load itself a muted autoplay.
+      if (this.muted) this.player.mute();
+      else this.player.unMute();
       if (autoPlay) {
         this.player.loadVideoById({
           videoId: opts.videoKey,
           startSeconds: resumeAt,
         });
+        // Explicit play intent after load: if the browser/YouTube widget treats
+        // loadVideoById's implicit autoplay as blocked (cued state), this
+        // queued play command starts playback once the video is ready. It is
+        // a no-op when loadVideoById already autoplays.
+        this.player.playVideo?.();
       } else {
         this.player.cueVideoById({
           videoId: opts.videoKey,
           startSeconds: resumeAt,
         });
       }
-      if (this.muted) this.player.mute();
-      else this.player.unMute();
     } catch {
       // Player iframe not attached to DOM — safe to ignore; the next
       // acquire will re-attach via ensureHost.
