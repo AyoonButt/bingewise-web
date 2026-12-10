@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -50,7 +50,17 @@ export function TrailerFeed({
   const language = getLanguageRegion(user);
   const region = language.split("-")[1] ?? "US";
   const router = useRouter();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null) as MutableRefObject<HTMLDivElement | null>;
+  // Track the scroll container node itself: it only mounts once items exist
+  // (loading/empty branches render instead), so a mount-only effect reading
+  // scrollRef.current can miss it entirely. Logged-in visitors hit this on
+  // every direct load (no SSR seed, auth still "restoring" at first render),
+  // leaving activeIndex pinned at 0 — only the first trailer ever plays.
+  const [scrollNode, setScrollNode] = useState<HTMLDivElement | null>(null);
+  const setScrollRef = useCallback((node: HTMLDivElement | null) => {
+    scrollRef.current = node;
+    setScrollNode(node);
+  }, []);
   const reelHeight = useReelHeight(scrollRef);
 
   const EXPLORE_ADS = isPlacementEnabled("explore");
@@ -287,7 +297,7 @@ export function TrailerFeed({
   }, [items.length, query.hasNextPage, query.isFetchingNextPage, query.isLoading, loadMore]);
 
   useEffect(() => {
-    const container = scrollRef.current;
+    const container = scrollNode;
     if (!container) return;
 
     let settleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -327,7 +337,7 @@ export function TrailerFeed({
       container.removeEventListener("scroll", onScroll);
       if (settleTimer) clearTimeout(settleTimer);
     };
-  }, []);
+  }, [scrollNode]);
 
   // Anchor the scroll position when the measured reel height replaces the
   // CSS calc height (mobile): slides are 100% of container height, so a
@@ -525,7 +535,7 @@ export function TrailerFeed({
 
   return (
     <div
-      ref={scrollRef}
+      ref={setScrollRef}
       data-active-index={activeIndex}
       className="w-full h-[calc(100dvh-8rem-env(safe-area-inset-bottom,0px))] lg:h-[calc(100vh-4rem)] overflow-y-scroll snap-y snap-mandatory snap-scroll"
       style={{

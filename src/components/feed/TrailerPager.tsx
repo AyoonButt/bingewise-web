@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -44,7 +44,14 @@ export function TrailerPager({
 }: TrailerPagerProps) {
   const user = useAuthStore((s) => s.user);
   const router = useRouter();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null) as MutableRefObject<HTMLDivElement | null>;
+  // Same trap as TrailerFeed: the container only mounts once items exist,
+  // so track the node itself and (re)attach the scroll listener to it.
+  const [scrollNode, setScrollNode] = useState<HTMLDivElement | null>(null);
+  const setScrollRef = useCallback((node: HTMLDivElement | null) => {
+    scrollRef.current = node;
+    setScrollNode(node);
+  }, []);
   const reelHeight = useReelHeight(scrollRef);
   const [muted, setMuted] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -127,7 +134,7 @@ export function TrailerPager({
   // Only the settled page is active. A cooldown after each switch prevents
   // snap jitter from cascading acquire/release on the pooled player.
   useEffect(() => {
-    const container = scrollRef.current;
+    const container = scrollNode;
     if (!container) return;
 
     let ticking = false;
@@ -169,7 +176,7 @@ export function TrailerPager({
       container.removeEventListener("scroll", onScroll);
       if (settleTimer) clearTimeout(settleTimer);
     };
-  }, []);
+  }, [scrollNode]);
 
   const activeId = useMemo(() => {
     const post = items[activeIndex];
@@ -287,7 +294,7 @@ export function TrailerPager({
   return (
     <>
       <div
-        ref={scrollRef}
+        ref={setScrollRef}
         className={
           className ??
           "w-full h-[calc(100dvh-8rem-env(safe-area-inset-bottom,0px))] lg:h-[calc(100vh-4rem)] overflow-y-scroll snap-y snap-mandatory snap-scroll"
