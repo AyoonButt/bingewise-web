@@ -60,7 +60,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  const verifyMode = process.env.ADSENSE_VERIFY === "true";
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -71,7 +70,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" sizes="180x180" href="/images/bingewise_180.png" />
         <OrganizationJsonLd />
         <WebSiteJsonLd />
-        {verifyMode && adClient && (
+        {adClient && (
           <script
             async
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`}

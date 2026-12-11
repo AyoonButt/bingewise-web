@@ -9,6 +9,7 @@ import { apiClient } from "@/lib/api-client";
 import { formatDate } from "@/lib/utils";
 import { userAvatarUrl } from "@/lib/avatar";
 import { useAuth } from "@/hooks/use-auth";
+import { DELETED_COMMENT_TEXT, isDeletedComment } from "@/types/comment";
 import type { CommentDto } from "@/types/comment";
 
 interface CommentBottomSheetProps {
@@ -285,11 +286,15 @@ export function CommentBottomSheet({
                 .filter((c) => c.commentId !== null)
                 .map((comment) => {
                   const cid = comment.commentId as number;
+                  // Hide deleted roots with no visible replies; tombstone only
+                  // when replies remain threaded underneath.
+                  if (isDeletedComment(comment) && (replyCounts[cid] || 0) === 0) return null;
                   return (
                 <CommentItem
                   key={cid}
                   comment={comment}
                   replyCount={replyCounts[cid] || 0}
+                  replyCounts={replyCounts}
                   replies={repliesCache[cid] || []}
                   isRepliesVisible={visibleReplySections.has(cid)}
                   isLoadingReplies={loadingReplies.has(cid)}
@@ -442,6 +447,7 @@ export function CommentBottomSheet({
 function CommentItem({
   comment,
   replyCount,
+  replyCounts,
   replies,
   isRepliesVisible,
   isLoadingReplies,
@@ -459,6 +465,7 @@ function CommentItem({
 }: {
   comment: CommentDto;
   replyCount: number;
+  replyCounts: Record<number, number>;
   replies: CommentDto[];
   isRepliesVisible: boolean;
   isLoadingReplies: boolean;
@@ -476,6 +483,13 @@ function CommentItem({
 }) {
   const commentId = comment.commentId ?? 0;
   const isSelected = selectedComments.has(commentId);
+  // Hide deleted leaf replies; keep tombstones that still anchor replies.
+  const visibleReplies = replies.filter(
+    (r) =>
+      !isDeletedComment(r) ||
+      (replyCounts[r.commentId ?? 0] || 0) > 0 ||
+      replies.some((o) => o.parentCommentId === r.commentId)
+  );
 
   return (
     <div
@@ -487,6 +501,16 @@ function CommentItem({
       }`}
     >
       {/* Root comment content */}
+      {isDeletedComment(comment) ? (
+        <div className="flex items-start gap-3">
+          <div className="h-10 w-10 rounded-full shrink-0 bg-muted" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm mt-0.5 italic text-muted-foreground">
+              {DELETED_COMMENT_TEXT}
+            </p>
+          </div>
+        </div>
+      ) : (
       <div
         className="flex items-start gap-3"
         onContextMenu={(e) => {
@@ -524,6 +548,7 @@ function CommentItem({
           </div>
         </div>
       </div>
+      )}
 
       {/* View replies button (collapsed) */}
       {(replyCount > 0 || replies.length > 0) && !isRepliesVisible && (
@@ -548,9 +573,9 @@ function CommentItem({
       )}
 
       {/* Replies section */}
-      {isRepliesVisible && replies.length > 0 && (
+      {isRepliesVisible && visibleReplies.length > 0 && (
         <div className="ml-[52px] mt-2 space-y-2">
-          {replies.map((reply) => {
+          {visibleReplies.map((reply) => {
             const parentUsername = findParentUsername(
               reply.parentCommentId ?? undefined,
               comment,
@@ -620,6 +645,16 @@ function ReplyItem({
           : ""
       }`}
     >
+      {isDeletedComment(reply) ? (
+        <div className="flex items-start gap-2">
+          <div className="h-8 w-8 rounded-full shrink-0 bg-muted" aria-hidden="true" />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs mt-0.5 italic text-muted-foreground">
+              {DELETED_COMMENT_TEXT}
+            </p>
+          </div>
+        </div>
+      ) : (
       <div
         className="flex items-start gap-2"
         onContextMenu={(e) => {
@@ -662,6 +697,7 @@ function ReplyItem({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }
@@ -672,6 +708,9 @@ function findParentUsername(
   replies: CommentDto[]
 ): string | null {
   if (!parentCommentId) return null;
-  if (parentCommentId === rootComment.commentId) return rootComment.username;
-  return replies.find((r) => r.commentId === parentCommentId)?.username || null;
+  if (parentCommentId === rootComment.commentId) {
+    return isDeletedComment(rootComment) ? null : rootComment.username;
+  }
+  const parent = replies.find((r) => r.commentId === parentCommentId);
+  return parent && !isDeletedComment(parent) ? parent.username : null;
 }

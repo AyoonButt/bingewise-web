@@ -4,7 +4,6 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { MobileSidebar } from "@/components/layout/MobileSidebar";
 import { Header } from "@/components/layout/Header";
-import { AdSense } from "@/components/ads/AdSense";
 import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { SignupPromptModal } from "@/components/auth/SignupPromptModal";
 import { GuestBanner } from "@/components/guest/GuestBanner";
@@ -29,7 +28,6 @@ export default function MainLayout({
       </div>
       <MobileNav />
       <MobileSidebar />
-      <AdSense />
       <ConsentBanner />
       <SignupPromptModal />
       <TrackSheetHost />

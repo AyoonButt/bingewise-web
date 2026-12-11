@@ -5,12 +5,23 @@ import { connectComments, subscribeToPost, unsubscribeFromPost } from "@/lib/web
 import { apiClient } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth-store";
 import { analytics } from "@/lib/analytics";
+import { DELETED_COMMENT_TEXT, DELETED_USERNAME } from "@/types/comment";
 import type { CommentDto, CommentEvent, CommentResponse, ReplyCountDto } from "@/types/comment";
 
 const REPLIES_PAGE_SIZE = 20;
 
 function getCommentId(c: CommentDto): number {
   return c.commentId ?? 0;
+}
+
+/** Replace a comment with its tombstone placeholder in place (keeps thread structure). */
+function tombstoneComment(c: CommentDto): CommentDto {
+  return {
+    ...c,
+    deleted: true,
+    username: DELETED_USERNAME,
+    content: DELETED_COMMENT_TEXT,
+  };
 }
 
 export function useComments(postId: number) {
@@ -109,13 +120,15 @@ export function useComments(postId: number) {
         case "COMMENT_DELETED":
           if (event.commentId) {
             setComments((prev) =>
-              prev.filter((c) => getCommentId(c) !== event.commentId)
+              prev.map((c) =>
+                getCommentId(c) === event.commentId ? tombstoneComment(c) : c
+              )
             );
             setRepliesCache((prev) => {
               const next = { ...prev };
               for (const key of Object.keys(next)) {
-                next[Number(key)] = next[Number(key)].filter(
-                  (r) => getCommentId(r) !== event.commentId
+                next[Number(key)] = next[Number(key)].map((r) =>
+                  getCommentId(r) === event.commentId ? tombstoneComment(r) : r
                 );
               }
               return next;
@@ -159,6 +172,7 @@ export function useComments(postId: number) {
             ...prev,
             [commentId]: offset === 0 ? replies : [...(prev[commentId] || []), ...replies],
           }));
+          fetchReplyCounts(replies.map(getCommentId));
           setVisibleReplySections((prev) => new Set([...prev, commentId]));
         } catch {
           // ignore
@@ -171,7 +185,7 @@ export function useComments(postId: number) {
         }
       }
     },
-    [visibleReplySections, repliesCache]
+    [visibleReplySections, repliesCache, fetchReplyCounts]
   );
 
   const loadMoreReplies = useCallback(
@@ -186,6 +200,7 @@ export function useComments(postId: number) {
           ...prev,
           [commentId]: [...(prev[commentId] || []), ...replies],
         }));
+        fetchReplyCounts(replies.map(getCommentId));
       } catch {
         // ignore
       } finally {
@@ -196,7 +211,7 @@ export function useComments(postId: number) {
         });
       }
     },
-    [repliesCache]
+    [repliesCache, fetchReplyCounts]
   );
 
   const hasMoreReplies = useCallback(
@@ -212,12 +227,15 @@ export function useComments(postId: number) {
     setDeletingComments((prev) => new Set([...prev, commentId]));
     try {
       await apiClient(`/api/comments/${commentId}`, { method: "DELETE" });
-      setComments((prev) => prev.filter((c) => getCommentId(c) !== commentId));
+      // Tombstone in place: keep the row (and replies under it), swap in the placeholder.
+      setComments((prev) =>
+        prev.map((c) => (getCommentId(c) === commentId ? tombstoneComment(c) : c))
+      );
       setRepliesCache((prev) => {
         const next = { ...prev };
         for (const key of Object.keys(next)) {
-          next[Number(key)] = next[Number(key)].filter(
-            (r) => getCommentId(r) !== commentId
+          next[Number(key)] = next[Number(key)].map((r) =>
+            getCommentId(r) === commentId ? tombstoneComment(r) : r
           );
         }
         return next;

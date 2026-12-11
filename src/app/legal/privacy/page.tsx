@@ -245,6 +245,33 @@ export default function PrivacyPolicyPage() {
           If you opt out, you will still see ads, but they will not be personalized based on
           your interests.
         </p>
+        <p>
+          Third-party vendors, including Google, use cookies (such as the DoubleClick
+          cookie) to serve ads on this website based on your prior visits to this and
+          other websites. Google&apos;s use of advertising cookies enables advertisers
+          to serve ads based on your visits to this site and other sites on the
+          Internet. You may opt out of personalized advertising by visiting{" "}
+          <a
+            className="underline"
+            href="https://myadcenter.google.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Ads Settings
+          </a>{" "}
+          or{" "}
+          <a
+            className="underline"
+            href="https://www.aboutads.info/choices/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            aboutads.info
+          </a>
+          . Third-party ad servers or ad networks may also place cookies on your
+          device when ads are shown, over which we have no control; those third
+          parties are governed by their own privacy policies.
+        </p>
       </section>
 
       <section className="space-y-2">

@@ -102,6 +102,19 @@ async function handleRequest(
   request: NextRequest,
   pathname: string
 ): Promise<NextResponse> {
+  // Conventional public paths resolve to their canonical legal pages for
+  // everyone (guests included) instead of falling through to the auth gate.
+  const legacyPublicRedirects: Record<string, string> = {
+    "/about": "/legal/about",
+    "/contact": "/legal/support",
+    "/privacy": "/legal/privacy",
+    "/terms": "/legal/terms",
+  };
+  const legacyTarget = legacyPublicRedirects[pathname];
+  if (legacyTarget) {
+    return NextResponse.redirect(new URL(legacyTarget, request.url));
+  }
+
   const accessToken = request.cookies.get("accessToken")?.value;
   const refreshToken = request.cookies.get("refreshToken")?.value;
   const feedUrl = new URL("/feed", request.url);

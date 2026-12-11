@@ -7,6 +7,15 @@ export interface CommentDto {
   timestamp: number | null;
   parentCommentId: number | null;
   commentType: string;
+  /** Tombstone: author deleted this comment; render a placeholder in place. */
+  deleted?: boolean;
+}
+
+export const DELETED_COMMENT_TEXT = "This comment was deleted.";
+export const DELETED_USERNAME = "[deleted]";
+
+export function isDeletedComment(c: CommentDto): boolean {
+  return c.deleted === true || c.content === DELETED_COMMENT_TEXT;
 }
 
 export interface CommentResponse {

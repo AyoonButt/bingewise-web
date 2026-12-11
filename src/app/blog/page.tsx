@@ -76,8 +76,9 @@ export default function BlogPage() {
 
       <div className="text-center py-8">
         <p className="text-muted-foreground text-sm">
-          More articles coming soon. Follow us on Instagram and TikTok for
-          daily recommendations.
+          New guides are published as we watch, track, and write about what
+          we finish. Follow us on Instagram and TikTok for daily
+          recommendations.
         </p>
       </div>
     </section>

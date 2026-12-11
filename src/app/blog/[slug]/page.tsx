@@ -109,9 +109,23 @@ export default function BlogArticlePage({
       </header>
 
       <main className="space-y-6 text-muted-foreground leading-relaxed">
-        {post.content.map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
-        ))}
+        {post.content.map((paragraph, i) => {
+          if (paragraph.startsWith("## ")) {
+            return (
+              <h2 key={i} className="text-xl font-semibold text-foreground pt-4">
+                {paragraph.slice(3)}
+              </h2>
+            );
+          }
+          if (paragraph.startsWith("### ")) {
+            return (
+              <h3 key={i} className="text-lg font-semibold text-foreground pt-2">
+                {paragraph.slice(4)}
+              </h3>
+            );
+          }
+          return <p key={i}>{paragraph}</p>;
+        })}
       </main>
 
       <aside className="border-t border-border pt-8 space-y-3">
