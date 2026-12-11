@@ -87,11 +87,13 @@ export default function WatchlistsClient({
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
             Movie &amp; TV Watchlists
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Browse public watchlists for movies and TV shows, or create your
-            own. BingeWise watchlists work across streaming services, and you
-            can share or clone lists with friends.
-          </p>
+          {tab === "discover" && (
+            <p className="text-sm text-muted-foreground">
+              Browse public watchlists for movies and TV shows, or create your
+              own. BingeWise watchlists work across streaming services, and you
+              can share or clone lists with friends.
+            </p>
+          )}
           {tabHint && (
             <p className="text-sm text-muted-foreground">{tabHint}</p>
           )}
