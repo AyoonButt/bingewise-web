@@ -8,6 +8,7 @@ import { userAvatarUrl } from "@/lib/avatar";
 import { tmdbImage } from "@/lib/tmdb";
 import { useWatchlistPreviewPosters } from "@/hooks/use-watchlist-preview-posters";
 import type { Watchlist } from "@/types/watchlist";
+import { watchlistPath } from "@/lib/watchlist-slug";
 import Image from "next/image";
 
 // Fixed scatter region in px — matches the Android watchlist card. The card
@@ -114,7 +115,7 @@ export function WatchlistCard({
   const color = parseCoverColor(watchlist.coverColor);
   const posters = useWatchlistPreviewPosters(watchlist.id, initialPosters);
   const handleCardClick = () => {
-    router.push(`/watchlist/${watchlist.id}`);
+    router.push(watchlistPath(watchlist.id, watchlist.name));
   };
 
   const ownerName = watchlist.ownerName ?? watchlist.ownerUsername;
@@ -171,7 +172,7 @@ export function WatchlistCard({
 
           <div className="mt-auto space-y-1.5">
             <Link
-              href={`/watchlist/${watchlist.id}`}
+              href={watchlistPath(watchlist.id, watchlist.name)}
               onClick={(e) => e.stopPropagation()}
               className="line-clamp-2 text-[17px] font-semibold leading-snug text-zinc-900 transition-colors group-hover:text-primary dark:text-white"
             >

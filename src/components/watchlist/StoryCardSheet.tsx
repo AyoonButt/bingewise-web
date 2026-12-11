@@ -7,6 +7,7 @@ import {
   STORY_VARIANT_OPTIONS,
   type StoryVariantId,
 } from "@/lib/og/watchlist";
+import { watchlistPath } from "@/lib/watchlist-slug";
 import { cn } from "@/lib/utils";
 
 interface StoryCardSheetProps {
@@ -42,7 +43,7 @@ export function StoryCardSheet({
 
   const cardPath = `/api/og/watchlist/${watchlistId}/story?variant=${variant}`;
   const cardUrl = `${window.location.origin}${cardPath}`;
-  const watchlistUrl = `${window.location.origin}/watchlist/${watchlistId}`;
+  const watchlistUrl = `${window.location.origin}${watchlistPath(watchlistId, watchlistName)}`;
   const fileName = `${slugify(watchlistName)}-story-${variant}.png`;
 
   useEffect(() => {

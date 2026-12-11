@@ -44,5 +44,21 @@ export async function GET(
   }
 
   const data = await res.json();
+
+  // Interim privacy guard: the deployed backend currently returns private
+  // watchlists to anonymous callers (server-side fix pending in REST-API).
+  // Never pass a non-public list to a token-less, cookie-less request;
+  // share/invite token holders and signed-in viewers (whose credentials the
+  // backend checks) are unaffected.
+  const isPublic = (
+    data as { watchlist?: { isPublic?: boolean } }
+  )?.watchlist?.isPublic;
+  if (!accessToken && !shareToken && !inviteToken && isPublic === false) {
+    return NextResponse.json(
+      { message: "Failed to load watchlist" },
+      { status: 403 }
+    );
+  }
+
   return NextResponse.json(data);
 }

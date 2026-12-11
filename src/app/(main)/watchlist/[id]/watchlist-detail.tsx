@@ -39,6 +39,8 @@ import { ShareDialog } from "@/components/share/ShareDialog";
 import { StoryCardSheet } from "@/components/watchlist/StoryCardSheet";
 import { Send as SendIcon } from "lucide-react";
 import { cn, siteUrl } from "@/lib/utils";
+import { parseWatchlistSegment, watchlistPath } from "@/lib/watchlist-slug";
+import { matchWatchlistTopics } from "@/lib/watchlist-topics";
 import { MobileAppBanner } from "@/components/mobile-app-banner";
 import { CollaboratorsRow } from "@/components/watchlist/CollaboratorsRow";
 import { ManageMembersModal } from "@/components/watchlist/ManageMembersModal";
@@ -72,7 +74,9 @@ function WatchlistDetailInner({
   const router = useRouter();
   const searchParams = useSearchParams();
   const user = useAuthStore((s) => s.user);
-  const watchlistId = Number(params.id);
+  // Route segment is "{slug}-{id}" (canonical) or a bare numeric id (legacy).
+  const rawSegment = Array.isArray(params.id) ? params.id[0] : params.id;
+  const watchlistId = parseWatchlistSegment(rawSegment ?? "")?.id ?? NaN;
   // Secret share-link token — grants access to private shared lists.
   const shareToken = searchParams.get("st");
   // Invite token — auto-adds logged-in user as collaborator.
@@ -244,7 +248,7 @@ function WatchlistDetailInner({
     setIsCloning(true);
     try {
       const result = await cloneWatchlist(watchlistId, shareToken ?? undefined);
-      router.push(`/watchlist/${result.watchlist.id}`);
+      router.push(watchlistPath(result.watchlist.id, result.watchlist.name));
     } catch {
       showNotice("Failed to clone watchlist");
     } finally {
@@ -458,6 +462,27 @@ function WatchlistDetailInner({
           Share story card
         </button>
       )}
+
+      {/* Topic links — internal linking into the /watchlists/[topic] hubs */}
+      {watchlist &&
+        (() => {
+          const topics = matchWatchlistTopics(watchlist);
+          if (topics.length === 0) return null;
+          return (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">More lists like this:</span>
+              {topics.map((topic) => (
+                <Link
+                  key={topic.slug}
+                  href={`/watchlists/${topic.slug}`}
+                  className="inline-flex h-8 items-center rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+                >
+                  {topic.label}
+                </Link>
+              ))}
+            </div>
+          );
+        })()}
 
       {notice && <p className="text-sm text-center text-primary">{notice}</p>}
       {error && <p className="text-sm text-destructive text-center">{error}</p>}

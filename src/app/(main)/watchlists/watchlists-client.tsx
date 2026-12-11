@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Bookmark, Compass, ListChecks, Plus, Search } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
@@ -12,6 +13,7 @@ import { TrackingTab } from "@/components/tracking/TrackingTab";
 import { isTitleTrackingEnabled } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import type { Watchlist } from "@/types/watchlist";
+import { countWatchlistsByTopic } from "@/lib/watchlist-topics";
 
 type Tab = "discover" | "mine" | "tracking";
 
@@ -200,8 +202,31 @@ function DiscoverTab({
     [initialResults, initialFetchOk]
   );
   const feed = usePublicWatchlists(query, initial);
+  const topicsPresent = useMemo(
+    () =>
+      countWatchlistsByTopic(initialResults).sort(
+        (a, b) => b.listCount - a.listCount
+      ),
+    [initialResults]
+  );
   return (
     <div className="space-y-5">
+      {!query.trim() && topicsPresent.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            Browse by topic:
+          </span>
+          {topicsPresent.map(({ topic, listCount }) => (
+            <Link
+              key={topic.slug}
+              href={`/watchlists/${topic.slug}`}
+              className="inline-flex h-8 items-center rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
+            >
+              {topic.label} ({listCount})
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <input

@@ -26,6 +26,7 @@ import { useFollowList, useFollowStats } from "@/hooks/use-follow";
 import { getUserWatchlists, cloneWatchlist, invalidateUserWatchlists } from "@/lib/watchlist";
 import { onWatchlistsInvalidated } from "@/lib/watchlist-events";
 import type { Watchlist } from "@/types/watchlist";
+import { watchlistPath } from "@/lib/watchlist-slug";
 
 import {
   useProfileFollow,
@@ -310,7 +311,9 @@ export default function UserProfileClient({ initialUser }: UserProfileClientProp
                     setCloningId(list.id);
                     try {
                       const result = await cloneWatchlist(list.id);
-                      router.push(`/watchlist/${result.watchlist.id}`);
+                      router.push(
+                        watchlistPath(result.watchlist.id, result.watchlist.name)
+                      );
                     } catch {
                       // clone failed; keep button active
                     } finally {
@@ -394,7 +397,7 @@ function ProfileListCard({
 }) {
   return (
     <div className="card overflow-hidden">
-      <Link href={`/watchlist/${list.id}`} className="block group">
+      <Link href={watchlistPath(list.id, list.name)} className="block group">
         <div
           className="h-16"
           style={{

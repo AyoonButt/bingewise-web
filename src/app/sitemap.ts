@@ -6,6 +6,12 @@ import {
   fetchWatchlistDetailForRender,
 } from "@/lib/watchlist-server";
 import { fetchGuestTrailersForRender } from "@/lib/explore-server";
+import { watchlistPath } from "@/lib/watchlist-slug";
+import {
+  matchWatchlistTopic,
+  MIN_TOPIC_TOTAL_ITEMS,
+  WATCHLIST_TOPICS,
+} from "@/lib/watchlist-topics";
 
 const STATIC_LAST_MODIFIED = new Date("2026-12-10");
 
@@ -93,10 +99,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
       for (const watchlist of indexableWatchlists) {
         entries.push({
-          url: `https://www.bingewise.net/watchlist/${watchlist.id}`,
+          url: `https://www.bingewise.net${watchlistPath(watchlist.id, watchlist.name)}`,
           lastModified: new Date(watchlist.updatedAt),
           changeFrequency: "weekly",
           priority: 0.6,
+        });
+      }
+
+      // Topic hubs aggregate public lists by theme (anime, marvel, horror…).
+      // Only topics clearing the same title threshold used for indexability
+      // on the hub pages themselves are emitted.
+      for (const topic of WATCHLIST_TOPICS) {
+        const matched = watchlists.filter(
+          (w) => w.isPublic && matchWatchlistTopic(w, topic)
+        );
+        const totalItems = matched.reduce((sum, w) => sum + w.itemCount, 0);
+        if (totalItems < MIN_TOPIC_TOTAL_ITEMS) continue;
+        const lastModified = Math.max(...matched.map((w) => w.updatedAt || 0));
+        entries.push({
+          url: `https://www.bingewise.net/watchlists/${topic.slug}`,
+          lastModified: new Date(lastModified || Date.now()),
+          changeFrequency: "weekly",
+          priority: 0.7,
         });
       }
 
