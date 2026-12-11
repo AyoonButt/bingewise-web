@@ -12,6 +12,7 @@ import {
   requestPermission,
   unregisterDevice,
 } from "@/lib/push-notifications";
+import { fetchVibeSlate } from "@/lib/onboarding-preview";
 
 export default function StayConnectedPage() {
   const router = useRouter();
@@ -23,6 +24,9 @@ export default function StayConnectedPage() {
 
   useEffect(() => {
     setPermission(getNotificationPermission());
+    // Prefetch the vibe slate so VibeCheck opens instantly (mobile parity:
+    // ensureVibeSlate fires from StayConnected). Cached in onboarding-preview.
+    void fetchVibeSlate().catch(() => {});
   }, []);
 
   const handlePermission = async () => {

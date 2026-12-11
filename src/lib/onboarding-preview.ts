@@ -103,12 +103,14 @@ export function buildVibePreferences(userId: number): OnboardingPreferences {
     avoidGenreIds,
     softAvoidGenreIds,
     excludedTmdbIds: uniqueNumbers(state.vibeExcludedTmdbIds),
-    likedTmdbKeys: [],
-    dislikedTmdbKeys: [],
+    // Mirror mobile's buildPreviewPreferencesDto: exact liked/disliked title
+    // keys from vibe decisions feed backend preview ranking.
+    likedTmdbKeys: Array.from(new Set(state.vibeLikedTmdbKeys ?? [])),
+    dislikedTmdbKeys: Array.from(new Set(state.vibeDislikedTmdbKeys ?? [])),
     feedbackVersion: 0,
     feedbackUpdatedAt: "",
-    positiveCount: 0,
-    genreCount: 0,
+    positiveCount: (state.vibeLikedTmdbKeys ?? []).length,
+    genreCount: uniqueNumbers(state.vibeLikedGenres).length,
   };
 }
 
@@ -117,19 +119,66 @@ export function buildVibePreferences(userId: number): OnboardingPreferences {
  * body. Signed-in users use it too so their hard avoids, soft vibe signals and
  * exact exclusions are identical to a guest's.
  */
-export async function fetchVibeSlate(): Promise<PostDto[]> {
-  const preferences = buildVibePreferences(0);
-  const res = await fetch("/api/backend/api/posts/vibe-slate", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      preferences,
-      excludedTmdbIds: preferences.excludedTmdbIds,
-      limit: 48,
-    }),
+let vibeSlatePromise: Promise<PostDto[]> | null = null;
+
+/**
+ * One-shot slate fetch with a module-level cache so the stay-connected step
+ * can prefetch it (mobile parity: ensureVibeSlate) and VibeCheck reuses the
+ * in-flight/settled promise. Pass force=true to bypass (retry paths).
+ * Falls back to preview-endpoint picks when the slate is empty, mirroring
+ * mobile's loadVibeSlate fallback.
+ */
+export function fetchVibeSlate(force = false): Promise<PostDto[]> {
+  if (!force && vibeSlatePromise) return vibeSlatePromise;
+  vibeSlatePromise = (async () => {
+    const preferences = buildVibePreferences(0);
+    let posts: PostDto[] = [];
+    try {
+      const res = await fetch("/api/backend/api/posts/vibe-slate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          preferences,
+          excludedTmdbIds: preferences.excludedTmdbIds,
+          limit: 48,
+        }),
+      });
+      if (res.ok) posts = normalizePosts(await res.json());
+    } catch {
+      posts = [];
+    }
+    if (posts.length === 0) {
+      const state = useOnboardingStore.getState();
+      const input: FetchOnboardingPostsInput = {
+        language: state.language,
+        region: state.region,
+        genres: uniqueNumbers([...state.preferredGenres, ...state.vibeLikedGenres]),
+        providers:
+          state.orderedSelectedProviders.length > 0
+            ? state.orderedSelectedProviders
+            : state.selectedProviders,
+        avoidGenres: uniqueNumbers(state.avoidedGenres),
+        softAvoidGenreIds: state.vibeSoftAvoidedGenres,
+        excludedTmdbIds: state.vibeExcludedTmdbIds,
+        contentLanguagePreference: state.contentLanguagePreference,
+        limit: 20,
+      };
+      const [movies, tvShows] = await Promise.allSettled([
+        fetchOnboardingPosts({ ...input, mediaType: "movie" }),
+        fetchOnboardingPosts({ ...input, mediaType: "tv" }),
+      ]);
+      posts = [
+        ...(movies.status === "fulfilled" ? movies.value : []),
+        ...(tvShows.status === "fulfilled" ? tvShows.value : []),
+      ];
+    }
+    return posts;
+  })();
+  // Don't cache failures/empties forever — a later retry should refetch.
+  vibeSlatePromise.catch(() => {
+    vibeSlatePromise = null;
   });
-  if (!res.ok) throw new Error("Failed to load vibe slate");
-  return normalizePosts(await res.json());
+  return vibeSlatePromise;
 }
 
 // Kept as an alias for callers/tests that use the old name.

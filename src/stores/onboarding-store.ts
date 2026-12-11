@@ -105,6 +105,9 @@ interface OnboardingState {
   vibeLikedGenres: number[];
   vibeSoftAvoidedGenres: number[];
   vibeExcludedTmdbIds: number[];
+  /** "{tmdbId}:{type}" keys from vibe decisions — mirrors mobile preview DTO signals. */
+  vibeLikedTmdbKeys: string[];
+  vibeDislikedTmdbKeys: string[];
 
   // Priority ordering
   orderedSelectedProviders: number[];
@@ -142,7 +145,8 @@ interface OnboardingState {
   recordVibeDecision: (
     tmdbId: number,
     decision: "liked" | "soft-avoid",
-    genreIds: number[]
+    genreIds: number[],
+    mediaType?: string
   ) => void;
   markStepCompleted: (step: string) => void;
   clearTrackingOnly: () => void;
@@ -197,6 +201,8 @@ export const useOnboardingStore = create<OnboardingState>()(
       vibeLikedGenres: [],
       vibeSoftAvoidedGenres: [],
       vibeExcludedTmdbIds: [],
+      vibeLikedTmdbKeys: [],
+      vibeDislikedTmdbKeys: [],
 
       orderedSelectedProviders: [],
       orderedSelectedGenres: [],
@@ -284,13 +290,14 @@ export const useOnboardingStore = create<OnboardingState>()(
 
       setVibeDeckProgress: (progress) => set({ vibeDeckProgress: progress }),
 
-      recordVibeDecision: (tmdbId, decision, genreIds) =>
+      recordVibeDecision: (tmdbId, decision, genreIds, mediaType) =>
         set((state) => {
           const progress = state.vibeDeckProgress ?? {
             deck: [],
             cursor: 0,
             decisions: {},
           };
+          const tmdbKey = mediaType ? `${tmdbId}:${mediaType.toLowerCase()}` : null;
           return {
             vibeDeckProgress: {
               ...progress,
@@ -309,6 +316,14 @@ export const useOnboardingStore = create<OnboardingState>()(
               decision === "soft-avoid"
                 ? uniqueNumbers([...state.vibeExcludedTmdbIds, tmdbId])
                 : state.vibeExcludedTmdbIds,
+            vibeLikedTmdbKeys:
+              decision === "liked" && tmdbKey
+                ? Array.from(new Set([...state.vibeLikedTmdbKeys, tmdbKey]))
+                : state.vibeLikedTmdbKeys,
+            vibeDislikedTmdbKeys:
+              decision === "soft-avoid" && tmdbKey
+                ? Array.from(new Set([...state.vibeDislikedTmdbKeys, tmdbKey]))
+                : state.vibeDislikedTmdbKeys,
             lastStep: "vibe-check",
           };
         }),
@@ -324,7 +339,13 @@ export const useOnboardingStore = create<OnboardingState>()(
       },
 
       clearTrackingOnly: () =>
-        set({ completedSteps: [], lastStep: null, vibeDeckProgress: null }),
+        set({
+          completedSteps: [],
+          lastStep: null,
+          vibeDeckProgress: null,
+          vibeLikedTmdbKeys: [],
+          vibeDislikedTmdbKeys: [],
+        }),
 
       getProgress: () => onboardingProgressPercent(get().completedSteps),
 
@@ -407,6 +428,8 @@ export const useOnboardingStore = create<OnboardingState>()(
           vibeLikedGenres: [],
           vibeSoftAvoidedGenres: [],
           vibeExcludedTmdbIds: [],
+          vibeLikedTmdbKeys: [],
+          vibeDislikedTmdbKeys: [],
           orderedSelectedProviders: [],
           orderedSelectedGenres: [],
           orderedAvoidedGenres: [],
@@ -428,6 +451,8 @@ export const useOnboardingStore = create<OnboardingState>()(
           vibeLikedGenres: state.vibeLikedGenres ?? [],
           vibeSoftAvoidedGenres: state.vibeSoftAvoidedGenres ?? [],
           vibeExcludedTmdbIds: state.vibeExcludedTmdbIds ?? [],
+          vibeLikedTmdbKeys: state.vibeLikedTmdbKeys ?? [],
+          vibeDislikedTmdbKeys: state.vibeDislikedTmdbKeys ?? [],
           orderedSelectedProviders: state.orderedSelectedProviders ?? [],
           orderedSelectedGenres: state.orderedSelectedGenres ?? [],
           orderedAvoidedGenres: state.orderedAvoidedGenres ?? [],

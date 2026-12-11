@@ -1,5 +1,10 @@
 import type { ViewingStatus } from "@/types/title-tracking";
 
+export interface PostSubGenreSignal {
+  subGenreId: number;
+  affinity: number;
+}
+
 export interface PostDto {
   postId: number | null;
   tmdbId: number;
@@ -14,6 +19,7 @@ export interface PostDto {
   originalTitle: string | null;
   popularity: number;
   genreIds: string;
+  subGenres?: PostSubGenreSignal[];
   postLikeCount: number;
   trailerLikeCount: number;
   videoKey: string;

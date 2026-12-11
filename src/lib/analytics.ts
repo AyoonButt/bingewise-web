@@ -520,7 +520,7 @@ export const analytics = {
   logOnboardingResumeUsed(step: string) {
     logEvent(ANALYTICS_EVENTS.ONBOARDING_RESUME_USED, { step });
   },
-  logVibeCardDecision(decision: "liked" | "soft-avoid") {
+  logVibeCardDecision(decision: "liked" | "soft-avoid" | "skip") {
     logEvent(ANALYTICS_EVENTS.VIBE_CARD_DECISION, { decision });
   },
   logSetupCompleted() {
