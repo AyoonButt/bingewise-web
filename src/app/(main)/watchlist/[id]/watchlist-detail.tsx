@@ -17,6 +17,7 @@ import {
   Copy,
   Globe,
   GripVertical,
+  Image as ImageIcon,
   Loader2,
   Lock,
   LogIn,
@@ -35,6 +36,7 @@ import { EditWatchlistDialog } from "@/components/watchlist/EditWatchlistDialog"
 import { parseCoverColor } from "@/components/watchlist/palette";
 import { cloneWatchlist, getWatchlistShareInfo, acceptWatchlistInvite } from "@/lib/watchlist";
 import { ShareDialog } from "@/components/share/ShareDialog";
+import { StoryCardSheet } from "@/components/watchlist/StoryCardSheet";
 import { Send as SendIcon } from "lucide-react";
 import { cn, siteUrl } from "@/lib/utils";
 import { MobileAppBanner } from "@/components/mobile-app-banner";
@@ -119,6 +121,7 @@ function WatchlistDetailInner({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showSend, setShowSend] = useState(false);
   const [showManage, setShowManage] = useState(false);
+  const [showStoryCard, setShowStoryCard] = useState(false);
 
   const watchlist = detail?.watchlist;
   const collaborators = detail?.collaborators ?? [];
@@ -445,6 +448,17 @@ function WatchlistDetailInner({
         </button>
       )}
 
+      {/* Story card — server-rendered share image (mirrors the mobile feature) */}
+      {detail.items.length > 0 && (
+        <button
+          onClick={() => setShowStoryCard(true)}
+          className="btn-outline w-full h-10 flex items-center justify-center gap-2 text-sm"
+        >
+          <ImageIcon className="h-4 w-4" />
+          Share story card
+        </button>
+      )}
+
       {notice && <p className="text-sm text-center text-primary">{notice}</p>}
       {error && <p className="text-sm text-destructive text-center">{error}</p>}
       {reorderError && (
@@ -460,6 +474,14 @@ function WatchlistDetailInner({
           <SendIcon className="h-4 w-4" />
           Send to a friend
         </button>
+      )}
+
+      {showStoryCard && watchlist && (
+        <StoryCardSheet
+          watchlistId={watchlistId}
+          watchlistName={watchlist.name}
+          onClose={() => setShowStoryCard(false)}
+        />
       )}
 
       {showSend && watchlist && (

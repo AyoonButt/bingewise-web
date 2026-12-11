@@ -1,41 +1,21 @@
 import React from 'react'
+import { normalizeAccent, type OgWatchlistData, type OgWatchlistItem } from './watchlist'
 
 /* eslint-disable @next/next/no-img-element -- Satori renders this component to a PNG; next/image is unsupported */
 
-export interface OgWatchlistItem {
-  title: string
-  posterPath: string | null
-}
-
-export interface OgWatchlistData {
-  id: number
-  name: string
-  description?: string | null
-  itemCount: number
-  accentColor: string
-  items: OgWatchlistItem[]
-}
+export type { OgWatchlistData, OgWatchlistItem } from './watchlist'
 
 const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p'
 
-function posterUrl(path: string | null, size = 'w500'): string | null {
+export function posterUrl(path: string | null, size = 'w500'): string | null {
   return path ? `${TMDB_IMAGE_BASE}/${size}${path}` : null
-}
-
-const FALLBACK_ACCENT = '#1565C0'
-
-function normalizeAccent(color: string): string {
-  const c = color.trim().toLowerCase()
-  const eight = c.match(/^#([0-9a-f]{8})$/)
-  if (eight) return `#${eight[1].slice(2)}`
-  return /^#[0-9a-f]{6}$/.test(c) ? c : FALLBACK_ACCENT
 }
 
 /**
  * Deterministic per-watchlist scatter so a given watchlist always renders the
  * same card. Mirrors the polaroid scatter math from the Android story card.
  */
-function scatterPolaroid(watchlistId: number, index: number) {
+export function scatterPolaroid(watchlistId: number, index: number) {
   const mix = watchlistId * 31 + index
   const r1 = (((mix * 37 + 11) % 997) % 100 + 100) % 100
   const r2 = (((mix * 13 + 29) % 991) % 100 + 100) % 100
@@ -44,7 +24,7 @@ function scatterPolaroid(watchlistId: number, index: number) {
   return { r1, r2, r3, r4 }
 }
 
-function polaroidLayout(watchlistId: number, index: number, count: number, regionW: number, regionH: number) {
+export function polaroidLayout(watchlistId: number, index: number, count: number, regionW: number, regionH: number) {
   const { r1, r2, r3, r4 } = scatterPolaroid(watchlistId, index)
   const baseW = count <= 2 ? 250 : count <= 4 ? 210 : count <= 6 ? 190 : count <= 9 ? 165 : 150
   const w = baseW * (0.78 + r1 * 0.005)
@@ -66,14 +46,16 @@ function polaroidLayout(watchlistId: number, index: number, count: number, regio
   }
 }
 
-function Polaroid({
+export function Polaroid({
   item,
-  layout
+  layout,
+  posterSize = 'w500'
 }: {
   item: OgWatchlistItem
   layout: ReturnType<typeof polaroidLayout>
+  posterSize?: string
 }) {
-  const src = posterUrl(item.posterPath)
+  const src = posterUrl(item.posterPath, posterSize)
   return (
     <div
       style={{

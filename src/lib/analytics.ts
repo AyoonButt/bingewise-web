@@ -95,6 +95,10 @@ export const ANALYTICS_EVENTS = {
   WATCHLIST_CLONED: "bw_watchlist_cloned",
   WATCHLIST_LINK_SHARED: "bw_watchlist_link_shared",
   WATCHLIST_REORDERED: "bw_watchlist_reordered",
+  STORY_CARD_IMPRESSION: "bw_story_card_impression",
+  STORY_CARD_VARIANT_SELECTED: "bw_story_card_variant_selected",
+  STORY_CARD_DOWNLOADED: "bw_story_card_downloaded",
+  STORY_CARD_SHARED: "bw_story_card_shared",
 
   // Title tracking
   TRACK_SHEET_OPENED: "bw_track_sheet_opened",
@@ -468,6 +472,30 @@ export const analytics = {
   logWatchlistReordered(watchlistId: number) {
     logEvent(ANALYTICS_EVENTS.WATCHLIST_REORDERED, {
       watchlist_id: watchlistId,
+    });
+  },
+  logStoryCardImpression(watchlistId: number) {
+    logEvent(ANALYTICS_EVENTS.STORY_CARD_IMPRESSION, {
+      watchlist_id: watchlistId,
+    });
+  },
+  logStoryCardVariantSelected(watchlistId: number, variant: string) {
+    logEvent(ANALYTICS_EVENTS.STORY_CARD_VARIANT_SELECTED, {
+      watchlist_id: watchlistId,
+      variant,
+    });
+  },
+  logStoryCardDownloaded(watchlistId: number, variant: string) {
+    logEvent(ANALYTICS_EVENTS.STORY_CARD_DOWNLOADED, {
+      watchlist_id: watchlistId,
+      variant,
+    });
+  },
+  logStoryCardShared(watchlistId: number, variant: string, method: string) {
+    logEvent(ANALYTICS_EVENTS.STORY_CARD_SHARED, {
+      watchlist_id: watchlistId,
+      variant,
+      method,
     });
   },
 
