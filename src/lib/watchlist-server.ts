@@ -92,6 +92,32 @@ export async function fetchPublicWatchlistsForRender(
 }
 
 /**
+ * Public watchlists containing a title — powers the “Appears in public
+ * watchlists” section on /post pages. Anonymous read (the backend returns
+ * public lists only); shared-cached for 60s like the other SSR reads.
+ * Returns [] on any failure so the section simply doesn't render.
+ */
+export async function fetchWatchlistsContainingTitle(
+  tmdbId: number,
+  mediaType: "movie" | "tv",
+  limit = 6
+): Promise<Watchlist[]> {
+  try {
+    const res = await fetch(
+      `${BACKEND_URL}/api/watchlists/public/by-tmdb/${tmdbId}?type=${mediaType}&limit=${limit}`,
+      {
+        headers: { Accept: "application/json" },
+        next: { revalidate: 60 },
+      }
+    );
+    if (!res.ok) return [];
+    return normalizeWatchlists((await res.json()) as WatchlistDTO[]);
+  } catch {
+    return [];
+  }
+}
+
+/**
  * First N poster paths for the top list cards, fetched on the server so poster
  * images are present in the initial HTML instead of arriving after hydration.
  * Reads flow through the same cached detail fetch as the detail pages.

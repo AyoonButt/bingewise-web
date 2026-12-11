@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   fetchPostDetailForRender,
   TMDB_LANGUAGE_REGION,
@@ -8,6 +9,8 @@ import { tmdbImage } from "@/lib/tmdb";
 import { PosterDetailContent } from "@/components/post/PosterDetailContent";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { PostDetailChrome } from "@/components/post/PostDetailChrome";
+import { fetchWatchlistsContainingTitle } from "@/lib/watchlist-server";
+import { watchlistPath } from "@/lib/watchlist-slug";
 
 const BASE_URL = "https://www.bingewise.net";
 
@@ -112,6 +115,19 @@ export default async function PosterDetailPage({
       ? await fetchPostDetailForRender(postId, parseType(searchParams.type))
       : null;
 
+  const listsContainingTitle =
+    postId !== null
+      ? await fetchWatchlistsContainingTitle(
+          postId,
+          initial?.status === "ok"
+            ? initial.isMovie
+              ? "movie"
+              : "tv"
+            : (parseType(searchParams.type) ?? "movie"),
+          6
+        )
+      : [];
+
   return (
     <>
       {initial?.status === "ok" && postId !== null && (
@@ -143,6 +159,37 @@ export default async function PosterDetailPage({
           }
         />
         </Suspense>
+
+        {listsContainingTitle.length > 0 && (
+          <section
+            aria-label="Public watchlists containing this title"
+            className="space-y-3"
+          >
+            <h2 className="text-xl font-semibold">Appears in public watchlists</h2>
+            <ul className="divide-y divide-border rounded-2xl border border-border">
+              {listsContainingTitle.map((list) => (
+                <li key={list.id}>
+                  <Link
+                    href={watchlistPath(list.id, list.name)}
+                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-accent/50"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{list.name}</span>
+                      {list.ownerName && (
+                        <span className="block text-xs text-muted-foreground">
+                          by {list.ownerName}
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {list.itemCount} titles
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </>
   );

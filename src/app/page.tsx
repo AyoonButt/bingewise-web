@@ -3,6 +3,11 @@ import Link from "next/link";
 import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AuthenticatedRedirect } from "@/components/AuthenticatedRedirect";
+import { WatchlistCard } from "@/components/watchlist/WatchlistCard";
+import {
+  fetchPublicWatchlistsForRender,
+  fetchWatchlistPreviewPosters,
+} from "@/lib/watchlist-server";
 
 const HOME_TITLE = "BingeWise — Personalized Movie & TV Recommendations";
 const HOME_DESCRIPTION =
@@ -67,7 +72,18 @@ const faqs = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  // Fetch a wider pool first: the backend applies its limit before our
+  // itemCount-descending sort, so limit=6 would surface arbitrary lists
+  // rather than the genuinely largest public watchlists.
+  const { watchlists: popularPool } = await fetchPublicWatchlistsForRender(50);
+  const popularWatchlists = popularPool.slice(0, 6);
+  const popularPosters = popularWatchlists.length
+    ? await fetchWatchlistPreviewPosters(
+        popularWatchlists.map((w) => w.id)
+      )
+    : {};
+
   return (
     <AuthenticatedRedirect>
       <FAQPageJsonLd faqs={faqs} />
@@ -196,6 +212,37 @@ export default function Home() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="h-px bg-border" />
         </div>
+
+        {/* Popular watchlists */}
+        {popularWatchlists.length > 0 && (
+          <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  Popular watchlists
+                </h2>
+                <p className="mt-2 text-muted-foreground">
+                  Public lists people actually use — clone one to make it yours.
+                </p>
+              </div>
+              <Link
+                href="/watchlists"
+                className="btn-outline inline-flex h-10 shrink-0 items-center px-4 text-sm"
+              >
+                Browse all
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+              {popularWatchlists.map((watchlist) => (
+                <WatchlistCard
+                  key={watchlist.id}
+                  watchlist={watchlist}
+                  initialPosters={popularPosters[watchlist.id]}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* FAQ */}
         <section style={{ backgroundColor: "var(--section-faq)" }}>

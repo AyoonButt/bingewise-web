@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { BLOG_POSTS, getBlogPost, getBlogSlugs } from "@/lib/blog/posts";
+import { matchWatchlistTopics } from "@/lib/watchlist-topics";
 
 const SITE_URL = "https://www.bingewise.net";
 
@@ -68,6 +69,11 @@ export default function BlogArticlePage({
       </div>
     );
   }
+
+  const matchedTopics = matchWatchlistTopics({
+    name: post.title,
+    description: post.excerpt,
+  });
 
   const url = `${SITE_URL}/blog/${post.slug}`;
   const imageUrl = `${SITE_URL}/api/og/blog/${post.slug}`;
@@ -206,6 +212,20 @@ export default function BlogArticlePage({
           </Link>{" "}
           from BingeWise.
         </p>
+        {matchedTopics.length > 0 && (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Explore related watchlists:</span>
+            {matchedTopics.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={`/watchlists/${topic.slug}`}
+                className="btn-outline inline-flex h-8 items-center rounded-full px-3 text-xs"
+              >
+                {topic.label}
+              </Link>
+            ))}
+          </p>
+        )}
         <p className="text-sm text-muted-foreground leading-relaxed">
           Rebuilding your list after TV Time shut down? See our{" "}
           <Link
