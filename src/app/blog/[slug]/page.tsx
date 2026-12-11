@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { ArticleJsonLd } from "@/components/seo/JsonLd";
-import { getBlogPost, getBlogSlugs } from "@/lib/blog/posts";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/seo/JsonLd";
+import { BLOG_POSTS, getBlogPost, getBlogSlugs } from "@/lib/blog/posts";
 
 const SITE_URL = "https://www.bingewise.net";
 
@@ -88,6 +88,33 @@ export default function BlogArticlePage({
         authorName="BingeWise Team"
         authorUrl={`${SITE_URL}/legal/about`}
       />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: SITE_URL },
+          { name: "Blog", url: `${SITE_URL}/blog` },
+          { name: post.title, url },
+        ]}
+      />
+
+      <nav aria-label="Breadcrumb">
+        <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <li>
+            <Link href="/" className="hover:text-foreground">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/blog" className="hover:text-foreground">
+              Blog
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="line-clamp-1 font-medium text-foreground">
+            {post.title}
+          </li>
+        </ol>
+      </nav>
 
       <header className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -127,6 +154,36 @@ export default function BlogArticlePage({
           return <p key={i}>{paragraph}</p>;
         })}
       </main>
+
+      {(() => {
+        const related = [...BLOG_POSTS]
+          .filter((p) => p.slug !== post.slug)
+          .sort((a, b) => b.datePublished.localeCompare(a.datePublished))
+          .slice(0, 3);
+        if (related.length === 0) return null;
+        return (
+          <section aria-label="Related articles" className="border-t border-border pt-8 space-y-4">
+            <h2 className="text-lg font-semibold text-foreground">Keep reading</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {related.map((relatedPost) => (
+                <Link
+                  key={relatedPost.slug}
+                  href={`/blog/${relatedPost.slug}`}
+                  className="card block space-y-2 p-4 transition-colors hover:border-primary/40"
+                >
+                  <h3 className="font-semibold leading-snug">{relatedPost.title}</h3>
+                  <p className="line-clamp-2 text-sm text-muted-foreground">
+                    {relatedPost.excerpt}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {relatedPost.readTime} · {relatedPost.date}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       <aside className="border-t border-border pt-8 space-y-3">
         <h2 className="text-lg font-semibold text-foreground">

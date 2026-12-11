@@ -1,5 +1,21 @@
 import Link from "next/link";
 import { BingeWiseWordmark } from "@/components/ui/brand-logo";
+import { getWatchlistTopic } from "@/lib/watchlist-topics";
+
+// Evergreen topic hubs linked sitewide from the footer (internal linking
+// into /watchlists/[topic] from every page).
+const popularTopicLinks = [
+  "anime",
+  "marvel",
+  "star-wars",
+  "sci-fi",
+  "underrated",
+  "horror",
+  "comedy",
+  "fantasy",
+]
+  .map((slug) => getWatchlistTopic(slug))
+  .filter((topic) => topic !== null);
 
 const socialLinks = [
   {
@@ -171,7 +187,26 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-zinc-800">
+        <div className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
+          <span className="font-medium text-zinc-400">Popular topics:</span>
+          {popularTopicLinks.map((topic, i) => (
+            <span key={topic.slug} className="inline-flex items-center gap-2">
+              <Link
+                href={`/watchlists/${topic.slug}`}
+                className="text-zinc-500 underline-offset-2 hover:text-zinc-200 hover:underline"
+              >
+                {topic.label}
+              </Link>
+              {i < popularTopicLinks.length - 1 && (
+                <span className="text-zinc-700" aria-hidden="true">
+                  ·
+                </span>
+              )}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-zinc-800">
           <p className="text-xs text-zinc-500 text-center">
             &copy; 2026 BingeWise. All rights reserved.
           </p>

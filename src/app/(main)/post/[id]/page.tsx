@@ -6,6 +6,7 @@ import {
 } from "@/lib/post-server";
 import { tmdbImage } from "@/lib/tmdb";
 import { PosterDetailContent } from "@/components/post/PosterDetailContent";
+import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { PostDetailChrome } from "@/components/post/PostDetailChrome";
 
 const BASE_URL = "https://www.bingewise.net";
@@ -112,8 +113,23 @@ export default async function PosterDetailPage({
       : null;
 
   return (
-    <div className="space-y-6">
-      <PostDetailChrome />
+    <>
+      {initial?.status === "ok" && postId !== null && (
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Home", url: BASE_URL },
+            {
+              name:
+                initial.detail.title ||
+                initial.detail.name ||
+                (initial.isMovie ? "Movie" : "TV Show"),
+              url: canonicalFor(postId, initial.isMovie ? "movie" : "tv"),
+            },
+          ]}
+        />
+      )}
+      <div className="space-y-6">
+        <PostDetailChrome />
       <Suspense
         fallback={
           <div className="p-6 text-center text-muted-foreground">Loading…</div>
@@ -126,7 +142,8 @@ export default async function PosterDetailPage({
             initial?.status === "ok" ? TMDB_LANGUAGE_REGION : undefined
           }
         />
-      </Suspense>
-    </div>
+        </Suspense>
+      </div>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FAQPageJsonLd } from "@/components/seo/JsonLd";
+import { BreadcrumbJsonLd, FAQPageJsonLd } from "@/components/seo/JsonLd";
 
 const SITE_URL = "https://www.bingewise.net";
 
@@ -73,6 +73,15 @@ export default function TvTimeAlternativePage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 space-y-10 bg-background text-foreground text-base leading-relaxed">
       <FAQPageJsonLd faqs={faqs} />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", url: SITE_URL },
+          {
+            name: "TV Time Alternatives",
+            url: `${SITE_URL}/alternatives/tv-time`,
+          },
+        ]}
+      />
 
       <header className="space-y-4">
         <p className="text-sm text-muted-foreground">
