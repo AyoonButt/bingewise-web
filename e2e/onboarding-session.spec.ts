@@ -539,6 +539,12 @@ test("recommendation preview shows poster skeletons while loading", async ({ pag
   ).toBeVisible();
   release();
   await expect(page.getByText("Preview One")).toBeVisible();
+  // The displayed shelf is persisted for the finalize payload (movie/TV
+  // interleave dedupes the identical mocked post down to one item).
+  const previewKeys = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bingewise-onboarding-preview-keys") ?? "[]")
+  );
+  expect(previewKeys).toEqual(["movie:101"]);
 });
 
 test("preview route forwards every backend preference field with correct casing", () => {
@@ -900,6 +906,15 @@ test("guest onboarding with swipes finalizes profile and swipes, then settings s
     ],
   });
 
+  // The preview shelf survives the guest→register redirect in localStorage;
+  // finalize must forward it in displayed order for backend pinning.
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "bingewise-onboarding-preview-keys",
+      JSON.stringify(["movie:101", "tv:202"])
+    )
+  );
+
   await page.goto("/auth/register?from=/onboarding/recommended-for-you");
   await page.getByLabel("Full Name").fill("Tester");
   await page.getByLabel("Username").fill("tester");
@@ -936,6 +951,7 @@ test("guest onboarding with swipes finalizes profile and swipes, then settings s
       { tmdbId: 101, direction: "right" },
       { tmdbId: 102, direction: "left" },
     ],
+    previewKeys: ["movie:101", "tv:202"],
   });
   expect(profilePutCalls).toBe(0);
   expect(removedEndpointCalls).toEqual([]);

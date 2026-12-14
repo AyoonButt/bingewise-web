@@ -1,11 +1,13 @@
 import React from 'react'
 import {
+  accentStoryGradient,
   normalizeAccent,
   type OgWatchlistData,
   type OgWatchlistItem,
   type StoryVariantId,
 } from './watchlist'
-import { scatterPolaroid, posterUrl } from './OgPolaroidCard'
+import { posterUrl } from './OgPolaroidCard'
+import { storyPolaroidClusterLayouts } from './polaroid-layout'
 
 /* eslint-disable @next/next/no-img-element -- Satori renders this component to a PNG; next/image is unsupported */
 
@@ -245,7 +247,8 @@ function FramedRoot({
         justifyContent: 'space-between',
         padding: PAD,
         overflow: 'hidden',
-        backgroundImage: `linear-gradient(to bottom, ${accent}59, #0E0E13, #0E0E13, ${accent}73)`,
+        // The list's own color, darkened for contrast — not generic near-black.
+        backgroundImage: accentStoryGradient(accent),
         fontFamily: 'Inter, sans-serif',
       }}
     >
@@ -270,50 +273,21 @@ function FramedRoot({
 
 /* ---------------- 1. POLAROID_SCATTER (all items) ---------------- */
 
-function storyPolaroidLayout(
-  watchlistId: number,
-  index: number,
-  count: number,
-  regionW: number,
-  regionH: number
-) {
-  const { r1, r2, r3, r4 } = scatterPolaroid(watchlistId, index)
-  // Extended count tiers vs. the landscape OG card so large lists still fit:
-  const baseW =
-    count <= 2 ? 250 : count <= 4 ? 210 : count <= 6 ? 190 : count <= 9 ? 165 : count <= 12 ? 150 : count <= 25 ? 118 : count <= 40 ? 92 : 80
-  const w = baseW * (0.78 + r1 * 0.005)
-  const cardH = (w - 10) / 0.66 + 10
-  const halfW = regionW / 2
-  const halfH = regionH / 2
-  const dxMax = Math.max(0, halfW - (w / 2 + 24))
-  const dyMax = Math.max(0, halfH - (cardH / 2 + 12))
-  // Story variant shows ALL items: spread across the full region (the
-  // landscape OG clamps offsets to card-relative ranges for its ≤12 items,
-  // which would pile a 58-item list into a tiny central blob here).
-  const dx = ((r3 - 50) / 50) * dxMax * 0.92
-  const dy = ((r4 - 50) / 50) * dyMax * 0.92
-  return {
-    left: halfW + dx - w / 2,
-    top: halfH + dy - cardH / 2,
-    width: w,
-    cardH,
-    rotation: -25 + r2 * 0.5,
-    imageW: w - 10,
-    imageH: (w - 10) / 0.66,
-  }
-}
+// Polaroid spread layout lives in ./polaroid-layout: one connected chain
+// cluster (never separate groups), widths floored at MIN_POLAROID_WIDTH.
 
 function PolaroidScatterVariant({ watchlist }: { watchlist: OgWatchlistData }) {
   const accent = normalizeAccent(watchlist.accentColor)
   const count = watchlist.items.length
-  const posterSize = count > 25 ? 'w185' : 'w342'
+  const posterSize = 'w342'
+  const layouts = storyPolaroidClusterLayouts(watchlist.id, count, CONTENT_W, REGION_H)
   return (
     <FramedRoot watchlist={watchlist} accent={accent}>
       {count === 0 ? (
         <EmptyPosterArea watchlist={watchlist} accent={accent} />
       ) : (
         watchlist.items.map((item, i) => {
-          const layout = storyPolaroidLayout(watchlist.id, i, count, CONTENT_W, REGION_H)
+          const layout = layouts[i]
           const src = posterUrl(item.posterPath, posterSize)
           return (
             <div
@@ -555,7 +529,7 @@ function FilmStripVariant({ watchlist }: { watchlist: OgWatchlistData }) {
         justifyContent: 'space-between',
         padding: PAD,
         overflow: 'hidden',
-        backgroundColor: '#0F0F0F',
+        backgroundImage: accentStoryGradient(accent),
         fontFamily: 'Inter, sans-serif',
       }}
     >
@@ -653,7 +627,7 @@ function StreamingVariant({ watchlist }: { watchlist: OgWatchlistData }) {
         height: CANVAS_H,
         display: 'flex',
         overflow: 'hidden',
-        backgroundColor: '#0A0A0F',
+        backgroundImage: accentStoryGradient(accent),
         fontFamily: 'Inter, sans-serif',
       }}
     >

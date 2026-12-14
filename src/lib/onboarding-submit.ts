@@ -6,6 +6,46 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 
 const FINALIZED_KEY = "bingewise-onboarding-finalized";
+const PREVIEW_KEYS_KEY = "bingewise-onboarding-preview-keys";
+
+/**
+ * Persists the exact preview shelf (displayed order) so the finalize call can
+ * send it after the guest→account redirect. The backend pins these titles
+ * interleaved into the first live feed page, then the live ranking takes over.
+ */
+export function storePreviewKeys(
+  posts: Array<{ tmdbId?: number | null; type?: string | null }>
+): void {
+  if (typeof window === "undefined") return;
+  const keys = Array.from(
+    new Set(
+      posts
+        .filter(
+          (post): post is { tmdbId: number; type?: string | null } =>
+            typeof post.tmdbId === "number" && Number.isFinite(post.tmdbId)
+        )
+        .map((post) => `${(post.type ?? "movie").toLowerCase()}:${post.tmdbId}`)
+    )
+  ).slice(0, 6);
+  if (keys.length === 0) {
+    localStorage.removeItem(PREVIEW_KEYS_KEY);
+    return;
+  }
+  localStorage.setItem(PREVIEW_KEYS_KEY, JSON.stringify(keys));
+}
+
+function readPreviewKeys(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(PREVIEW_KEYS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((key): key is string => typeof key === "string").slice(0, 6);
+  } catch {
+    return [];
+  }
+}
 
 interface FinalizeRecord {
   userId: number;
@@ -167,12 +207,17 @@ export async function submitOnboarding(): Promise<void> {
   const state = useOnboardingStore.getState();
   const profile = buildOnboardingPayload();
   const swipes = buildOnboardingSwipes();
+  const previewKeys = readPreviewKeys();
 
   const response = await apiClient<FinalizeOnboardingResponse>(
     `/api/users/${userId}/onboarding/finalize`,
     {
       method: "POST",
-      body: JSON.stringify({ profile, swipes }),
+      body: JSON.stringify({
+        profile,
+        swipes,
+        ...(previewKeys.length > 0 ? { previewKeys } : {}),
+      }),
     }
   );
   if (response?.success !== true) {
@@ -186,6 +231,7 @@ export async function submitOnboarding(): Promise<void> {
   }
 
   markOnboardingFinalized(userId);
+  if (typeof window !== "undefined") localStorage.removeItem(PREVIEW_KEYS_KEY);
 
   writeLocalNotificationPreferences(userId, {
     masterEnabled: state.notificationsEnabled,

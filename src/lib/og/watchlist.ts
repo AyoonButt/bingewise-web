@@ -67,6 +67,29 @@ export function normalizeAccent(color: string): string {
 }
 
 /**
+ * Darken a #RRGGBB color toward black by [factor] (1 = unchanged, 0 = black).
+ * Non-6-digit input falls back to the default accent first.
+ */
+export function darkenHex(color: string, factor: number): string {
+  const hex = normalizeAccent(color).slice(1);
+  const channel = (i: number) =>
+    Math.round(parseInt(hex.slice(i, i + 2), 16) * Math.min(1, Math.max(0, factor)))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(0)}${channel(2)}${channel(4)}`;
+}
+
+/**
+ * Story-card background in the *list's own color*: a vertical gradient from
+ * the watchlist accent darkened toward black, so the card reads as that
+ * list's color (not generic near-black with a faint edge tint) while white
+ * title/footer text keeps full contrast at every stop.
+ */
+export function accentStoryGradient(accent: string): string {
+  return `linear-gradient(to bottom, ${darkenHex(accent, 0.72)}, ${darkenHex(accent, 0.45)})`;
+}
+
+/**
  * Fetches a watchlist for image rendering. Unauthenticated by design (same
  * as the pre-existing OG polaroid route). The backend currently returns
  * private watchlists to unauthenticated callers too, so privacy is enforced

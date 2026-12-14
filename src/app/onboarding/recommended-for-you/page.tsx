@@ -21,6 +21,7 @@ import {
 import {
   needsOnboardingResume,
   onboardingResumeHref,
+  storePreviewKeys,
   submitOnboarding,
 } from "@/lib/onboarding-submit";
 import { tmdbImage } from "@/lib/tmdb";
@@ -104,12 +105,14 @@ export default function RecommendedForYouPage() {
       if (movieResult.status === "rejected" && tvResult.status === "rejected") {
         throw movieResult.reason;
       }
-      setItems(
-        interleavePosts(
-          movieResult.status === "fulfilled" ? movieResult.value : [],
-          tvResult.status === "fulfilled" ? tvResult.value : []
-        ).slice(0, 6)
-      );
+      const next = interleavePosts(
+        movieResult.status === "fulfilled" ? movieResult.value : [],
+        tvResult.status === "fulfilled" ? tvResult.value : []
+      ).slice(0, 6);
+      // Persist the exact displayed shelf (order included) for the finalize
+      // call, which can happen after a guest→account redirect.
+      storePreviewKeys(next);
+      setItems(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load preview");
     } finally {

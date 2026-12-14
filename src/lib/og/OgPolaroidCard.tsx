@@ -1,5 +1,8 @@
 import React from 'react'
-import { normalizeAccent, type OgWatchlistData, type OgWatchlistItem } from './watchlist'
+import { accentStoryGradient, normalizeAccent, type OgWatchlistData, type OgWatchlistItem } from './watchlist'
+import { polaroidLayout, scatterPolaroid } from './polaroid-layout'
+
+export { MIN_POLAROID_WIDTH, polaroidLayout, scatterPolaroid } from './polaroid-layout'
 
 /* eslint-disable @next/next/no-img-element -- Satori renders this component to a PNG; next/image is unsupported */
 
@@ -11,40 +14,9 @@ export function posterUrl(path: string | null, size = 'w500'): string | null {
   return path ? `${TMDB_IMAGE_BASE}/${size}${path}` : null
 }
 
-/**
- * Deterministic per-watchlist scatter so a given watchlist always renders the
- * same card. Mirrors the polaroid scatter math from the Android story card.
- */
-export function scatterPolaroid(watchlistId: number, index: number) {
-  const mix = watchlistId * 31 + index
-  const r1 = (((mix * 37 + 11) % 997) % 100 + 100) % 100
-  const r2 = (((mix * 13 + 29) % 991) % 100 + 100) % 100
-  const r3 = (((mix * 23 + 47) % 983) % 100 + 100) % 100
-  const r4 = (((mix * 31 + 7) % 977) % 100 + 100) % 100
-  return { r1, r2, r3, r4 }
-}
-
-export function polaroidLayout(watchlistId: number, index: number, count: number, regionW: number, regionH: number) {
-  const { r1, r2, r3, r4 } = scatterPolaroid(watchlistId, index)
-  const baseW = count <= 2 ? 250 : count <= 4 ? 210 : count <= 6 ? 190 : count <= 9 ? 165 : 150
-  const w = baseW * (0.78 + r1 * 0.005)
-  const cardH = (w - 10) / 0.66 + 10
-  const halfW = regionW / 2
-  const halfH = regionH / 2
-  const dxMax = Math.max(0, halfW - (w / 2 + 24))
-  const dyMax = Math.max(0, halfH - (cardH / 2 + 12))
-  const dx = ((r3 - 50) / 50) * Math.min(w * 1.2, dxMax)
-  const dy = ((r4 - 50) / 50) * Math.min(w * 1.5, dyMax)
-  return {
-    left: halfW + dx - w / 2,
-    top: halfH + dy - cardH / 2,
-    width: w,
-    cardH,
-    rotation: -25 + r2 * 0.5,
-    imageW: w - 10,
-    imageH: (w - 10) / 0.66
-  }
-}
+// scatterPolaroid / polaroidLayout / MIN_POLAROID_WIDTH live in
+// ./polaroid-layout (pure math, unit-verified) and are re-exported above for
+// existing importers.
 
 export function Polaroid({
   item,
@@ -182,7 +154,7 @@ export function OgPolaroidCard({ watchlist }: { watchlist: OgWatchlistData }) {
         height: 630,
         display: 'flex',
         overflow: 'hidden',
-        backgroundImage: `linear-gradient(to bottom, ${accent}59, #0E0E13, #0E0E13, ${accent}73)`,
+        backgroundImage: accentStoryGradient(accent),
         fontFamily: 'Inter, sans-serif'
       }}
     >
