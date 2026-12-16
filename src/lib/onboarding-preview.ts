@@ -131,7 +131,9 @@ let vibeSlatePromise: Promise<PostDto[]> | null = null;
 export function fetchVibeSlate(force = false): Promise<PostDto[]> {
   if (!force && vibeSlatePromise) return vibeSlatePromise;
   vibeSlatePromise = (async () => {
-    const preferences = buildVibePreferences(0);
+    // Use the real user id when the session has one: ranking the slate as
+    // user 0 discards the account's own signals on resumed onboarding.
+    const preferences = buildVibePreferences(useOnboardingStore.getState().userId || 0);
     let posts: PostDto[] = [];
     try {
       const res = await fetch("/api/backend/api/posts/vibe-slate", {

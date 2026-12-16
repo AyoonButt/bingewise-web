@@ -166,7 +166,7 @@ export default function OnboardingGenresPage() {
             : "Tap genres you want to hide:"}
         </p>
         <div className="flex flex-wrap gap-2">
-          {GENRES.map((genre) => {
+          {GENRES.filter((genre) => mode === "prefer" || genre.id < 9000).map((genre) => {
             const isPreferred = preferred.includes(genre.id);
             const isAvoided = avoided.includes(genre.id);
             const isActive = mode === "prefer" ? isPreferred : isAvoided;

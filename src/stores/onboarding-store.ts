@@ -33,6 +33,20 @@ export const GENRES = [
   { id: 53, name: "Thriller" },
   { id: 10752, name: "War" },
   { id: 37, name: "Western" },
+  // Virtual genres (backend ids 9001+): predicate-defined categories TMDB does
+  // not mark (Anime = CJK animation, K-Drama = Korean drama series, ...).
+  { id: 9001, name: "Anime" },
+  { id: 9002, name: "K-Drama" },
+  { id: 9003, name: "C-Drama" },
+  { id: 9004, name: "J-Drama" },
+  { id: 9005, name: "Bollywood" },
+  { id: 9006, name: "Tollywood" },
+  { id: 9007, name: "Kollywood" },
+  { id: 9008, name: "Telenovela" },
+  { id: 9009, name: "Limited Series" },
+  { id: 9010, name: "Short Films" },
+  { id: 9011, name: "Classics" },
+  { id: 9013, name: "Crime Documentaries" },
 ];
 
 export type ContentRating = 0 | 7 | 13 | 17 | 99;
