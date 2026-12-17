@@ -28,12 +28,39 @@ const VibeCluster = {
   DOCUMENTARY: "documentary",
   ROMANCE: "romance",
   CRIME: "crime",
+  // Virtual genres computed by the backend from structured metadata only.
+  ANIME: "anime",
+  K_DRAMA: "k_drama",
+  C_DRAMA: "c_drama",
+  J_DRAMA: "j_drama",
+  BOLLYWOOD: "bollywood",
+  TOLLYWOOD: "tollywood",
+  KOLLYWOOD: "kollywood",
+  TELENOVELA: "telenovela",
+  LIMITED_SERIES: "limited_series",
+  SHORT_FILMS: "short_films",
+  CLASSICS: "classics",
+  CRIME_DOCUMENTARIES: "crime_documentaries",
   OTHER: "other",
 } as const;
 
 type VibeCluster = (typeof VibeCluster)[keyof typeof VibeCluster];
 
+// Virtual genres are explicit taste selections, so they are probed before the
+// coarse TMDB clusters. With no virtual cards the original order is unchanged.
 const PROBE_ORDER: VibeCluster[] = [
+  VibeCluster.ANIME,
+  VibeCluster.K_DRAMA,
+  VibeCluster.C_DRAMA,
+  VibeCluster.J_DRAMA,
+  VibeCluster.BOLLYWOOD,
+  VibeCluster.TOLLYWOOD,
+  VibeCluster.KOLLYWOOD,
+  VibeCluster.TELENOVELA,
+  VibeCluster.LIMITED_SERIES,
+  VibeCluster.SHORT_FILMS,
+  VibeCluster.CLASSICS,
+  VibeCluster.CRIME_DOCUMENTARIES,
   VibeCluster.ACTION,
   VibeCluster.COMEDY,
   VibeCluster.HORROR,
@@ -81,6 +108,31 @@ function clusterFromGenreIds(genreIds: string): VibeCluster {
   );
 }
 
+// Backend virtual ids (9001+) map to dedicated clusters. 9012 (Superhero) and
+// 9014 (Holiday Movies) are deliberately absent — scrapped, never learned.
+const VIRTUAL_TO_CLUSTER = new Map<number, VibeCluster>([
+  [9001, VibeCluster.ANIME],
+  [9002, VibeCluster.K_DRAMA],
+  [9003, VibeCluster.C_DRAMA],
+  [9004, VibeCluster.J_DRAMA],
+  [9005, VibeCluster.BOLLYWOOD],
+  [9006, VibeCluster.TOLLYWOOD],
+  [9007, VibeCluster.KOLLYWOOD],
+  [9008, VibeCluster.TELENOVELA],
+  [9009, VibeCluster.LIMITED_SERIES],
+  [9010, VibeCluster.SHORT_FILMS],
+  [9011, VibeCluster.CLASSICS],
+  [9013, VibeCluster.CRIME_DOCUMENTARIES],
+]);
+
+function clusterFromPost(post: PostDto): VibeCluster {
+  for (const id of post.virtualGenreIds ?? []) {
+    const cluster = VIRTUAL_TO_CLUSTER.get(id);
+    if (cluster) return cluster;
+  }
+  return clusterFromGenreIds(post.genreIds);
+}
+
 type Familiarity = "WIDELY_LIKED" | "MID" | "DEEP";
 
 const MIN_FAMILIAR_VOTE_COUNT = 500;
@@ -98,6 +150,13 @@ function genreIdSet(post: PostDto): Set<number> {
   return new Set(
     post.genreIds.split(",").map((s) => parseInt(s.trim(), 10)).filter((n) => Number.isFinite(n))
   );
+}
+
+/** TMDB genres plus backend-computed virtual genres — the full taste signal. */
+function tasteGenreIds(post: PostDto): Set<number> {
+  const ids = genreIdSet(post);
+  for (const id of post.virtualGenreIds ?? []) ids.add(id);
+  return ids;
 }
 
 function vibeSubGenreSignals(post: PostDto) {
@@ -186,7 +245,7 @@ export class VibeDeckEngine {
 
     restored?.cards.forEach((card) => {
       this.shown.add(card.tmdbId);
-      this.exposedClusters.add(clusterFromGenreIds(card.genreIds));
+      this.exposedClusters.add(clusterFromPost(card));
       const signal = restored.signalsById.get(card.tmdbId);
       if (signal) this.record(card, signal);
     });
@@ -222,7 +281,7 @@ export class VibeDeckEngine {
     if (candidates.length === 1) {
       const only = candidates[0];
       this.shown.add(only.tmdbId);
-      this.exposedClusters.add(clusterFromGenreIds(only.genreIds));
+      this.exposedClusters.add(clusterFromPost(only));
       return only;
     }
 
@@ -245,7 +304,7 @@ export class VibeDeckEngine {
     }
 
     this.shown.add(chosen.tmdbId);
-    this.exposedClusters.add(clusterFromGenreIds(chosen.genreIds));
+    this.exposedClusters.add(clusterFromPost(chosen));
     return chosen;
   }
 
@@ -257,7 +316,7 @@ export class VibeDeckEngine {
     const shown = new Set(state.shown);
     shown.add(post.tmdbId);
     const exposedClusters = new Set(state.exposedClusters);
-    exposedClusters.add(clusterFromGenreIds(post.genreIds));
+    exposedClusters.add(clusterFromPost(post));
     return { shown, exposedClusters };
   }
 
@@ -297,11 +356,11 @@ export class VibeDeckEngine {
   }
 
   record(post: PostDto, signal: VibeSignal): void {
-    const cluster = clusterFromGenreIds(post.genreIds);
+    const cluster = clusterFromPost(post);
     if (signal === "LIKE") {
       this.positiveCount += 1;
       this.clusterWeights.set(cluster, (this.clusterWeights.get(cluster) ?? 0) + LIKE_WEIGHT);
-      for (const id of genreIdSet(post)) {
+      for (const id of tasteGenreIds(post)) {
         this.likedGenreIds.add(id);
         this.softAvoidedGenreIds.delete(id);
       }
@@ -317,7 +376,7 @@ export class VibeDeckEngine {
         cluster,
         Math.max((this.clusterWeights.get(cluster) ?? 0) - DISLIKE_WEIGHT, CLUSTER_WEIGHT_FLOOR)
       );
-      for (const id of genreIdSet(post)) {
+      for (const id of tasteGenreIds(post)) {
         this.softAvoidedGenreIds.add(id);
         this.likedGenreIds.delete(id);
       }
@@ -360,7 +419,7 @@ export class VibeDeckEngine {
   }
 
   private score(post: PostDto, state: SelectionState): number {
-    const cluster = clusterFromGenreIds(post.genreIds);
+    const cluster = clusterFromPost(post);
     let result = this.clusterWeights.get(cluster) ?? 0;
 
     const exploitCluster = state.shown.size >= EXPLOIT_START_SLOT ? this.currentExploitCluster() : null;
@@ -381,7 +440,7 @@ export class VibeDeckEngine {
       if (cluster === exploitCluster) result += EXPLOIT_REVISIT_BONUS;
     }
 
-    const genres = genreIdSet(post);
+    const genres = tasteGenreIds(post);
     if (genres.size > 0) {
       let avoided = 0;
       let liked = 0;

@@ -121,14 +121,14 @@ export default function VibeCheckPage() {
       store.recordVibeDecision(
         current.tmdbId,
         "liked",
-        parseGenreIds(current.genreIds),
+        [...parseGenreIds(current.genreIds), ...(current.virtualGenreIds ?? [])],
         current.type
       );
     } else if (signal === "NOT_INTERESTED") {
       store.recordVibeDecision(
         current.tmdbId,
         "soft-avoid",
-        parseGenreIds(current.genreIds),
+        [...parseGenreIds(current.genreIds), ...(current.virtualGenreIds ?? [])],
         current.type
       );
     }

@@ -8,21 +8,38 @@ import { useUiStore } from "@/stores/ui-store";
 import { analytics } from "@/lib/analytics";
 import type { InteractionStates, UserPostInteractionDto } from "@/types/interactions";
 
+/**
+ * A post is addressable by postId (local row) and/or tmdbId (fallback card).
+ * Like/save state must be visible through either identity: the server stores
+ * interactions by post id, while optimistic writes may only know the tmdb id.
+ */
+function interactionKeys(postId: number | null, tmdbId: number): number[] {
+  const keys = [postId, tmdbId].filter(
+    (k): k is number => typeof k === "number" && Number.isFinite(k) && k > 0
+  );
+  return Array.from(new Set(keys));
+}
+
 export function useInteractions(userId: number | undefined) {
   const queryClient = useQueryClient();
+  // The mutation always authenticates via the store, so cache keys must use
+  // the same id. A parent passing a stale/undefined userId must not desync
+  // the optimistic update from the list the heart reads.
+  const authUserId = useAuthStore((s) => s.user?.userId);
+  const effectiveUserId = authUserId ?? userId;
 
   const likedQuery = useQuery({
-    queryKey: ["likedPosts", userId],
+    queryKey: ["likedPosts", effectiveUserId],
     queryFn: () =>
-      apiClient<number[]>(`/api/interactions/liked/user/${userId}`),
-    enabled: !!userId,
+      apiClient<number[]>(`/api/interactions/liked/user/${effectiveUserId}`),
+    enabled: !!effectiveUserId,
   });
 
   const savedQuery = useQuery({
-    queryKey: ["savedPosts", userId],
+    queryKey: ["savedPosts", effectiveUserId],
     queryFn: () =>
-      apiClient<number[]>(`/api/interactions/saved/user/${userId}`),
-    enabled: !!userId,
+      apiClient<number[]>(`/api/interactions/saved/user/${effectiveUserId}`),
+    enabled: !!effectiveUserId,
   });
 
   const saveInteraction = useMutation({
@@ -52,47 +69,52 @@ export function useInteractions(userId: number | undefined) {
       });
     },
     onMutate: async (vars) => {
-      if (!userId) return;
-      await queryClient.cancelQueries({ queryKey: ["likedPosts", userId] });
-      await queryClient.cancelQueries({ queryKey: ["savedPosts", userId] });
+      const uid = useAuthStore.getState().user?.userId ?? effectiveUserId;
+      if (!uid) return;
+      await queryClient.cancelQueries({ queryKey: ["likedPosts", uid] });
+      await queryClient.cancelQueries({ queryKey: ["savedPosts", uid] });
 
-      const previousLiked = queryClient.getQueryData<number[]>(["likedPosts", userId]);
-      const previousSaved = queryClient.getQueryData<number[]>(["savedPosts", userId]);
+      const previousLiked = queryClient.getQueryData<number[]>(["likedPosts", uid]);
+      const previousSaved = queryClient.getQueryData<number[]>(["savedPosts", uid]);
 
-      // Identity is postId ?? tmdbId so TMDB fallback cards track like/save state too.
-      const key = vars.postId ?? vars.tmdbId;
+      // Write BOTH identities (postId and tmdbId) so every surface that knows
+      // only one of them still reads the right state.
+      const keys = interactionKeys(vars.postId, vars.tmdbId);
+      const update = (old: number[] | undefined, on: boolean) => {
+        const set = new Set(old ?? []);
+        keys.forEach((k) => (on ? set.add(k) : set.delete(k)));
+        return Array.from(set);
+      };
 
-      queryClient.setQueryData<number[]>(["likedPosts", userId], (old = []) =>
-        vars.likeState
-          ? old.includes(key) ? old : [...old, key]
-          : old.filter((id) => id !== key)
+      queryClient.setQueryData<number[]>(["likedPosts", uid], (old) =>
+        update(old, vars.likeState)
       );
-
-      queryClient.setQueryData<number[]>(["savedPosts", userId], (old = []) =>
-        vars.saveState
-          ? old.includes(key) ? old : [...old, key]
-          : old.filter((id) => id !== key)
+      queryClient.setQueryData<number[]>(["savedPosts", uid], (old) =>
+        update(old, vars.saveState)
       );
 
       return { previousLiked, previousSaved };
     },
     onError: (_err, _vars, context) => {
-      if (!userId) return;
+      const uid = useAuthStore.getState().user?.userId ?? effectiveUserId;
+      if (!uid) return;
       if (context?.previousLiked) {
-        queryClient.setQueryData(["likedPosts", userId], context.previousLiked);
+        queryClient.setQueryData(["likedPosts", uid], context.previousLiked);
       }
       if (context?.previousSaved) {
-        queryClient.setQueryData(["savedPosts", userId], context.previousSaved);
+        queryClient.setQueryData(["savedPosts", uid], context.previousSaved);
       }
     },
   });
 
   const stateMutations = useCallback(
     (postId: number | null, tmdbId: number) => {
-      const key = postId ?? tmdbId;
-      const isCurrentlyLiked = likedQuery.data?.includes(key) ?? false;
-      const isCurrentlySaved = savedQuery.data?.includes(key) ?? false;
-      return { isCurrentlyLiked, isCurrentlySaved };
+      const keys = interactionKeys(postId, tmdbId);
+      const has = (data?: number[]) => keys.some((k) => data?.includes(k) ?? false);
+      return {
+        isCurrentlyLiked: has(likedQuery.data),
+        isCurrentlySaved: has(savedQuery.data),
+      };
     },
     [likedQuery.data, savedQuery.data]
   );
@@ -138,14 +160,18 @@ export function useInteractions(userId: number | undefined) {
   );
 
   const isLiked = useCallback(
-    (postId: number | null, tmdbId: number) =>
-      likedQuery.data?.includes(postId ?? tmdbId) ?? false,
+    (postId: number | null, tmdbId: number) => {
+      const keys = interactionKeys(postId, tmdbId);
+      return keys.some((k) => likedQuery.data?.includes(k) ?? false);
+    },
     [likedQuery.data]
   );
 
   const isSaved = useCallback(
-    (postId: number | null, tmdbId: number) =>
-      savedQuery.data?.includes(postId ?? tmdbId) ?? false,
+    (postId: number | null, tmdbId: number) => {
+      const keys = interactionKeys(postId, tmdbId);
+      return keys.some((k) => savedQuery.data?.includes(k) ?? false);
+    },
     [savedQuery.data]
   );
 

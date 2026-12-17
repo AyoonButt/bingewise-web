@@ -30,7 +30,9 @@ export default function PosterDetailModal() {
           onClick={() => router.back()}
         />
         <div className="absolute inset-x-0 bottom-0 top-16 md:inset-0 flex justify-center">
-          <div className="relative w-full max-w-5xl h-full overflow-y-auto bg-background md:rounded-2xl md:my-6 md:max-h-[92vh] animate-in slide-in-from-bottom duration-300">
+          {/* pb-24 clears the fixed bottom nav (z-50) on mobile so the post's
+              action row (like/save/comment) is never covered. */}
+          <div className="relative w-full max-w-5xl h-full overflow-y-auto bg-background pb-24 lg:pb-0 md:rounded-2xl md:my-6 md:max-h-[92vh] animate-in slide-in-from-bottom duration-300">
             <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-3 bg-background/90 backdrop-blur border-b border-border">
               <button
                 onClick={() => router.back()}

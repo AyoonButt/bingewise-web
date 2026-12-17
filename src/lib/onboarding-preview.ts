@@ -52,15 +52,28 @@ function excludePosts(posts: PostDto[], tmdbIds: number[]): PostDto[] {
   return posts.filter((post) => !blocked.has(post.tmdbId));
 }
 
+function idArray(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((n) => (typeof n === "number" ? n : Number(n)))
+    .filter((n) => Number.isFinite(n));
+}
+
 function normalizePosts(data: unknown): PostDto[] {
-  if (Array.isArray(data)) return data as PostDto[];
-  if (Array.isArray((data as { posts?: unknown })?.posts)) {
-    return (data as { posts: PostDto[] }).posts;
-  }
-  if (Array.isArray((data as { results?: unknown })?.results)) {
-    return (data as { results: PostDto[] }).results;
-  }
-  return [];
+  const raw: unknown[] = Array.isArray(data)
+    ? data
+    : Array.isArray((data as { posts?: unknown })?.posts)
+      ? (data as { posts: unknown[] }).posts
+      : Array.isArray((data as { results?: unknown })?.results)
+        ? (data as { results: unknown[] }).results
+        : [];
+  return raw.map((item) => {
+    const post = item as PostDto & { virtual_genre_ids?: unknown };
+    return {
+      ...post,
+      virtualGenreIds: idArray(post.virtualGenreIds ?? post.virtual_genre_ids),
+    };
+  });
 }
 
 function normalizedDate(value: string, fallback: string): string {

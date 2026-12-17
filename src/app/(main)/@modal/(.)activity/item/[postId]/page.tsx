@@ -23,7 +23,9 @@ export default function SingleItemModal() {
           onClick={() => router.back()}
         />
         <div className="absolute inset-x-0 bottom-0 top-16 md:inset-0 flex justify-center">
-          <div className="relative w-full max-w-3xl h-full overflow-y-auto bg-background md:rounded-2xl md:my-8 animate-in slide-in-from-bottom duration-300">
+          {/* pb-24 clears the fixed bottom nav (z-50) on mobile so the post's
+              action row (like/save/comment) is never covered. */}
+          <div className="relative w-full max-w-3xl h-full overflow-y-auto bg-background pb-24 lg:pb-0 md:rounded-2xl md:my-8 animate-in slide-in-from-bottom duration-300">
             <div className="sticky top-0 z-10 flex items-center justify-between p-3 bg-background/90 backdrop-blur">
               <button
                 onClick={() => router.back()}

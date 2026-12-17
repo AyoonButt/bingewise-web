@@ -20,6 +20,8 @@ export interface PostDto {
   popularity: number;
   genreIds: string;
   subGenres?: PostSubGenreSignal[];
+  /** Backend-computed virtual genres (structured metadata only, ids 9001+). */
+  virtualGenreIds?: number[];
   postLikeCount: number;
   trailerLikeCount: number;
   videoKey: string;
