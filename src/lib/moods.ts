@@ -34,8 +34,6 @@ export interface MoodDefinition {
   genreIds: number[];
   /** Solid Tailwind fill, written out so Tailwind can see it. */
   surface: string;
-  /** Subtle backdrop tint applied while the mood is selected. */
-  tint: string;
 }
 
 export const MOODS: MoodDefinition[] = [
@@ -45,7 +43,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Laugh,
     genreIds: [35],
     surface: "bg-amber-100 dark:bg-amber-950",
-    tint: "rgba(251, 191, 36, 0.16)",
   },
   {
     id: "thrill",
@@ -53,7 +50,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Zap,
     genreIds: [53, 9648],
     surface: "bg-indigo-100 dark:bg-indigo-950",
-    tint: "rgba(99, 102, 241, 0.16)",
   },
   {
     id: "cozy",
@@ -61,7 +57,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Flame,
     genreIds: [10749, 18],
     surface: "bg-rose-100 dark:bg-rose-950",
-    tint: "rgba(251, 113, 133, 0.16)",
   },
   {
     id: "mind",
@@ -69,7 +64,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Brain,
     genreIds: [878, 9648],
     surface: "bg-cyan-100 dark:bg-cyan-950",
-    tint: "rgba(34, 211, 238, 0.16)",
   },
   {
     id: "family",
@@ -77,7 +71,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Popcorn,
     genreIds: [10751, 16],
     surface: "bg-emerald-100 dark:bg-emerald-950",
-    tint: "rgba(52, 211, 153, 0.16)",
   },
   {
     id: "asia",
@@ -85,7 +78,6 @@ export const MOODS: MoodDefinition[] = [
     icon: Flower2,
     genreIds: [9001, 9002, 9003, 9004],
     surface: "bg-fuchsia-100 dark:bg-fuchsia-950",
-    tint: "rgba(244, 114, 182, 0.16)",
   },
 ];
 

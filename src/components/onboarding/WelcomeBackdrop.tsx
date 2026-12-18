@@ -3,46 +3,53 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { MOOD_BY_ID, MOOD_IDS, type MoodId } from "@/lib/moods";
-
-// Curated TMDB posters shared with the mobile welcome backdrop. Keep both lists in sync.
-const POSTER_URLS = [
-  "https://image.tmdb.org/t/p/w342/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
-  "https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-  "https://image.tmdb.org/t/p/w342/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-  "https://image.tmdb.org/t/p/w342/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
-  "https://image.tmdb.org/t/p/w342/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
-  "https://image.tmdb.org/t/p/w342/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
-  "https://image.tmdb.org/t/p/w342/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg",
-  "https://image.tmdb.org/t/p/w342/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
-  "https://image.tmdb.org/t/p/w342/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
-  "https://image.tmdb.org/t/p/w342/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
-  "https://image.tmdb.org/t/p/w342/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-  "https://image.tmdb.org/t/p/w342/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
-  "https://image.tmdb.org/t/p/w342/q719jXXEzOoYaps6babgKnONONX.jpg",
-  "https://image.tmdb.org/t/p/w342/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
-  "https://image.tmdb.org/t/p/w342/9cqNxx0GxF0bflZmeSMuL5tnGzr.jpg",
-  "https://image.tmdb.org/t/p/w342/7fn624j5lj3xTme2SgiLCeuedmO.jpg",
-  "https://image.tmdb.org/t/p/w342/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg",
-  "https://image.tmdb.org/t/p/w342/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",
-  "https://image.tmdb.org/t/p/w342/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",
-  "https://image.tmdb.org/t/p/w342/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",
-  "https://image.tmdb.org/t/p/w342/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",
-  "https://image.tmdb.org/t/p/w342/n0ybibhJtQ5icDqTp8eRytcIHJx.jpg",
-  "https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-  "https://image.tmdb.org/t/p/w342/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
-];
-
-const POSTERS_PER_MOOD = 4;
+import { MOOD_IDS, type MoodId } from "@/lib/moods";
 
 /**
- * Mood tags are curated content, not logic: update a poster's tag when its
- * image changes. Four consecutive posters belong to each mood, so every mood
- * card lights exactly four polaroids on the wall.
+ * Four curated TMDB posters per mood, matched to the mood's genres. Shared
+ * with the mobile welcome backdrop: keep both lists in sync.
  */
-const POSTER_MOODS: MoodId[] = POSTER_URLS.map(
-  (_, index) =>
-    MOOD_IDS[Math.floor(index / POSTERS_PER_MOOD) % MOOD_IDS.length]
+const POSTERS_BY_MOOD: Record<MoodId, string[]> = {
+  laugh: [
+    "https://image.tmdb.org/t/p/w342/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg", // Pulp Fiction
+    "https://image.tmdb.org/t/p/w342/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg", // The Office
+    "https://image.tmdb.org/t/p/w342/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg", // The Grand Budapest Hotel
+    "https://image.tmdb.org/t/p/w342/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg", // Barbie
+  ],
+  thrill: [
+    "https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg", // The Dark Knight
+    "https://image.tmdb.org/t/p/w342/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg", // Get Out
+    "https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg", // Oppenheimer
+    "https://image.tmdb.org/t/p/w342/7fn624j5lj3xTme2SgiLCeuedmO.jpg", // Whiplash
+  ],
+  cozy: [
+    "https://image.tmdb.org/t/p/w342/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg", // Forrest Gump
+    "https://image.tmdb.org/t/p/w342/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg", // The Shawshank Redemption
+    "https://image.tmdb.org/t/p/w342/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg", // La La Land
+    "https://image.tmdb.org/t/p/w342/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg", // Amélie
+  ],
+  mind: [
+    "https://image.tmdb.org/t/p/w342/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg", // Inception
+    "https://image.tmdb.org/t/p/w342/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", // Interstellar
+    "https://image.tmdb.org/t/p/w342/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg", // The Matrix
+    "https://image.tmdb.org/t/p/w342/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg", // Arrival
+  ],
+  family: [
+    "https://image.tmdb.org/t/p/w342/uXDfjJbdP4ijW5hWSBrPrlKpxab.jpg", // Toy Story
+    "https://image.tmdb.org/t/p/w342/6Ryitt95xrO8KXuqRGm1fUuNwqF.jpg", // Coco
+    "https://image.tmdb.org/t/p/w342/1OJ9vkD5xPt3skC6KguyXAgagRZ.jpg", // Paddington 2
+    "https://image.tmdb.org/t/p/w342/mFvoEwSfLqbcWwFsDjQebn9bzFe.jpg", // Up
+  ],
+  asia: [
+    "https://image.tmdb.org/t/p/w342/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg", // Spirited Away
+    "https://image.tmdb.org/t/p/w342/q719jXXEzOoYaps6babgKnONONX.jpg", // Your Name
+    "https://image.tmdb.org/t/p/w342/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg", // Parasite
+    "https://image.tmdb.org/t/p/w342/vNVFt6dtcqnI7hqa6LFBUibuFiw.jpg", // Train to Busan
+  ],
+};
+
+const POSTERS = MOOD_IDS.flatMap((mood) =>
+  POSTERS_BY_MOOD[mood].map((url) => ({ url, mood }))
 );
 
 interface Placement {
@@ -100,10 +107,7 @@ export function WelcomeBackdrop({ activeMoods = [] }: WelcomeBackdropProps) {
     const columns = Math.floor(size.width / stepX) + 2;
     const rows = Math.floor(size.height / stepY) + 2;
     const random = seededRandom(0x51de);
-    const order = shuffled(
-      POSTER_URLS.map((_, index) => index),
-      seededRandom(0xc011a6e)
-    );
+    const order = shuffled(POSTERS, seededRandom(0xc011a6e));
 
     return Array.from({ length: columns * rows }, (_, index) => {
       const column = index % columns;
@@ -111,11 +115,11 @@ export function WelcomeBackdrop({ activeMoods = [] }: WelcomeBackdropProps) {
       const x = -cardWidth * 0.5 + stepX * column + (random() - 0.5) * cardWidth * 0.2;
       const y = -cardHeight * 0.5 + stepY * row + (random() - 0.5) * cardHeight * 0.16;
       const rotation = (random() - 0.5) * 16;
-      const posterIndex = order[index % order.length];
+      const poster = order[index % order.length];
 
       return {
-        url: POSTER_URLS[posterIndex],
-        mood: POSTER_MOODS[posterIndex],
+        url: poster.url,
+        mood: poster.mood,
         x,
         y,
         width: cardWidth,
@@ -164,13 +168,6 @@ export function WelcomeBackdrop({ activeMoods = [] }: WelcomeBackdropProps) {
         );
       })}
       <div className="welcome-gradient-overlay absolute inset-0" />
-      {activeMoods.map((mood) => (
-        <div
-          key={mood}
-          className="welcome-mood-tint absolute inset-0"
-          style={{ backgroundColor: MOOD_BY_ID[mood].tint }}
-        />
-      ))}
     </div>
   );
 }
