@@ -31,27 +31,18 @@ const POSTER_URLS = [
   "https://image.tmdb.org/t/p/w342/n0ybibhJtQ5icDqTp8eRytcIHJx.jpg",
   "https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
   "https://image.tmdb.org/t/p/w342/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg",
-  "https://image.tmdb.org/t/p/w342/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
-  "https://image.tmdb.org/t/p/w342/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
-  "https://image.tmdb.org/t/p/w342/8b8R8l88Qje9dn9OE8PY05Nxl1X.jpg",
-  "https://image.tmdb.org/t/p/w342/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",
-  "https://image.tmdb.org/t/p/w342/74xTEgt7R36Fpooo50r9T25onhq.jpg",
-  "https://image.tmdb.org/t/p/w342/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
-  "https://image.tmdb.org/t/p/w342/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
-  "https://image.tmdb.org/t/p/w342/lqoMzCcZYEFK729d6qzt349fB4o.jpg",
-  "https://image.tmdb.org/t/p/w342/kCGlIMHnOm8JPXq3rXM6c5wMxcT.jpg",
-  "https://image.tmdb.org/t/p/w342/pThyQovXQrw2m0s9x82twj48Jq4.jpg",
-  "https://image.tmdb.org/t/p/w342/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
-  "https://image.tmdb.org/t/p/w342/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",
 ];
+
+const POSTERS_PER_MOOD = 4;
 
 /**
  * Mood tags are curated content, not logic: update a poster's tag when its
- * image changes. Provisional round-robin assignment until the wall is
- * reviewed by eye, so every mood lights an even share of polaroids.
+ * image changes. Four consecutive posters belong to each mood, so every mood
+ * card lights exactly four polaroids on the wall.
  */
 const POSTER_MOODS: MoodId[] = POSTER_URLS.map(
-  (_, index) => MOOD_IDS[index % MOOD_IDS.length]
+  (_, index) =>
+    MOOD_IDS[Math.floor(index / POSTERS_PER_MOOD) % MOOD_IDS.length]
 );
 
 interface Placement {

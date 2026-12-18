@@ -1,3 +1,13 @@
+import {
+  Brain,
+  Flame,
+  Flower2,
+  Laugh,
+  Popcorn,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+
 /**
  * Mood picker definitions shared by the welcome screen and its backdrop.
  * Keep genre ids in sync with the canonical GENRES list in
@@ -20,10 +30,10 @@ export type MoodId = (typeof MOOD_IDS)[number];
 export interface MoodDefinition {
   id: MoodId;
   label: string;
-  emoji: string;
+  icon: LucideIcon;
   genreIds: number[];
-  /** Tailwind gradient utilities, written out so Tailwind can see them. */
-  gradient: string;
+  /** Solid Tailwind fill, written out so Tailwind can see it. */
+  surface: string;
   /** Subtle backdrop tint applied while the mood is selected. */
   tint: string;
 }
@@ -32,49 +42,49 @@ export const MOODS: MoodDefinition[] = [
   {
     id: "laugh",
     label: "Make me laugh",
-    emoji: "😄",
+    icon: Laugh,
     genreIds: [35],
-    gradient: "from-amber-400/30 via-orange-400/15 to-rose-400/10",
+    surface: "bg-amber-100 dark:bg-amber-950",
     tint: "rgba(251, 191, 36, 0.16)",
   },
   {
     id: "thrill",
     label: "Edge of my seat",
-    emoji: "😱",
+    icon: Zap,
     genreIds: [53, 9648],
-    gradient: "from-slate-500/30 via-indigo-500/15 to-violet-500/10",
+    surface: "bg-indigo-100 dark:bg-indigo-950",
     tint: "rgba(99, 102, 241, 0.16)",
   },
   {
     id: "cozy",
     label: "Something cozy",
-    emoji: "🕯️",
+    icon: Flame,
     genreIds: [10749, 18],
-    gradient: "from-rose-400/25 via-amber-300/15 to-orange-300/10",
+    surface: "bg-rose-100 dark:bg-rose-950",
     tint: "rgba(251, 113, 133, 0.16)",
   },
   {
     id: "mind",
     label: "Mind-bending",
-    emoji: "🤯",
+    icon: Brain,
     genreIds: [878, 9648],
-    gradient: "from-cyan-400/25 via-sky-500/15 to-indigo-500/10",
+    surface: "bg-cyan-100 dark:bg-cyan-950",
     tint: "rgba(34, 211, 238, 0.16)",
   },
   {
     id: "family",
     label: "Family night",
-    emoji: "🍿",
+    icon: Popcorn,
     genreIds: [10751, 16],
-    gradient: "from-lime-400/25 via-emerald-400/15 to-teal-400/10",
+    surface: "bg-emerald-100 dark:bg-emerald-950",
     tint: "rgba(52, 211, 153, 0.16)",
   },
   {
     id: "asia",
     label: "Anime & Asian drama",
-    emoji: "🌸",
+    icon: Flower2,
     genreIds: [9001, 9002, 9003, 9004],
-    gradient: "from-pink-400/25 via-fuchsia-400/15 to-purple-400/10",
+    surface: "bg-fuchsia-100 dark:bg-fuchsia-950",
     tint: "rgba(244, 114, 182, 0.16)",
   },
 ];

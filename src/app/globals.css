@@ -327,6 +327,7 @@
 }
 
 .welcome-mood-tint {
+  z-index: 3;
   animation: welcome-tint-in 250ms ease;
 }
 
@@ -352,6 +353,7 @@
 }
 
 .welcome-gradient-overlay {
+  z-index: 2;
   background: linear-gradient(
     to bottom,
     rgba(248, 250, 252, 0.92),

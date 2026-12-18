@@ -10,7 +10,7 @@ interface MoodTilesProps {
 }
 
 /**
- * Universal mood picker: text + emoji tiles, no poster imagery. Selection is
+ * Universal mood picker: text + icon tiles, no poster imagery. Selection is
  * capped at MAX_MOODS; extra tiles are disabled once the cap is reached.
  */
 export function MoodTiles({ selected, onToggle }: MoodTilesProps) {
@@ -34,17 +34,19 @@ export function MoodTiles({ selected, onToggle }: MoodTilesProps) {
             disabled={isDisabled}
             onClick={() => onToggle(mood.id)}
             className={cn(
-              "relative flex min-h-[92px] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-3 text-left transition-all duration-200",
-              mood.gradient,
+              "relative flex min-h-[92px] flex-col justify-between overflow-hidden rounded-2xl border p-3 text-left transition-all duration-200",
+              mood.surface,
               isSelected
                 ? "border-primary shadow-lg ring-2 ring-primary/60 scale-[1.02]"
                 : "border-border/70 hover:border-primary/40",
               isDisabled && "opacity-40"
             )}
           >
-            <span aria-hidden="true" className="text-2xl leading-none">
-              {mood.emoji}
-            </span>
+            <mood.icon
+              aria-hidden="true"
+              className="h-6 w-6 text-foreground/80"
+              strokeWidth={1.75}
+            />
             <span className="text-xs font-semibold leading-tight">
               {mood.label}
             </span>
