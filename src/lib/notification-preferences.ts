@@ -17,6 +17,14 @@ export interface NotificationPreferences {
   generalEnabled: boolean;
   subscriptionsEnabled: boolean;
   streamingEnabled: boolean;
+  /** Days before a release for the "coming soon" alert (0..30). */
+  alertLeadDays: number;
+  /** Empty = every provider the user subscribes to. */
+  streamingAlertProviderIds: number[];
+  /** Release/streaming alerts: instant (default) or one daily summary. */
+  digestMode: "instant" | "daily";
+  digestHour: number;
+  digestTimezone: string | null;
 }
 
 export function defaultNotificationPreferences(userId: number): NotificationPreferences {
@@ -31,6 +39,11 @@ export function defaultNotificationPreferences(userId: number): NotificationPref
     generalEnabled: true,
     subscriptionsEnabled: true,
     streamingEnabled: true,
+    alertLeadDays: 7,
+    streamingAlertProviderIds: [],
+    digestMode: "instant",
+    digestHour: 18,
+    digestTimezone: null,
   };
 }
 

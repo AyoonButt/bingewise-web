@@ -8,6 +8,8 @@ export interface UserDto {
   isPrivate: boolean;
   needsSetup?: boolean;
   createdAt: string;
+  /** Custom uploaded avatar; null/undefined falls back to the generated one. */
+  avatarUrl?: string | null;
 }
 
 export interface FollowingUser {

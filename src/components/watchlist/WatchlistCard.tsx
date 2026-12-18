@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Globe, Lock, Users } from "lucide-react";
+import { FolderOpen, Globe, Lock, Pin, Users } from "lucide-react";
 import { parseCoverColor } from "./palette";
 import { userAvatarUrl } from "@/lib/avatar";
 import { tmdbImage } from "@/lib/tmdb";
@@ -132,8 +132,8 @@ export function WatchlistCard({
     >
       <div className="flex h-44">
         <div className="flex min-w-0 flex-1 flex-col p-4">
-          {(showOwnerChip || showGroupChip) && (
-            <div className="flex items-center gap-1.5">
+          {(showOwnerChip || showGroupChip || watchlist.pinned || watchlist.folder) && (
+            <div className="flex flex-wrap items-center gap-1.5">
               {showOwnerChip && (
                 <Link
                   href={`/user/${watchlist.ownerUsername ?? ""}`}
@@ -165,6 +165,18 @@ export function WatchlistCard({
                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-zinc-900 dark:bg-black/45 dark:text-white">
                   <Users className="h-3 w-3" />
                   Group
+                </span>
+              )}
+              {watchlist.pinned && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
+                  <Pin className="h-3 w-3" />
+                  Pinned
+                </span>
+              )}
+              {watchlist.folder && (
+                <span className="inline-flex max-w-[120px] shrink-0 items-center gap-1 rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-zinc-900 dark:bg-black/45 dark:text-white">
+                  <FolderOpen className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{watchlist.folder}</span>
                 </span>
               )}
             </div>

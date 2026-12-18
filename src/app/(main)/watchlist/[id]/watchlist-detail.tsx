@@ -18,6 +18,7 @@ import {
   Globe,
   GripVertical,
   Image as ImageIcon,
+  ListChecks,
   Loader2,
   Lock,
   LogIn,
@@ -34,7 +35,7 @@ import { useTouchReorder } from "@/hooks/use-touch-reorder";
 import { WatchlistItemCard } from "@/components/watchlist/WatchlistItemCard";
 import { EditWatchlistDialog } from "@/components/watchlist/EditWatchlistDialog";
 import { parseCoverColor } from "@/components/watchlist/palette";
-import { cloneWatchlist, getWatchlistShareInfo, acceptWatchlistInvite } from "@/lib/watchlist";
+import { cloneWatchlist, getWatchlists, getWatchlistShareInfo, acceptWatchlistInvite } from "@/lib/watchlist";
 import { ShareDialog } from "@/components/share/ShareDialog";
 import { StoryCardSheet } from "@/components/watchlist/StoryCardSheet";
 import { Send as SendIcon } from "lucide-react";
@@ -45,7 +46,7 @@ import { MobileAppBanner } from "@/components/mobile-app-banner";
 import { CollaboratorsRow } from "@/components/watchlist/CollaboratorsRow";
 import { ManageMembersModal } from "@/components/watchlist/ManageMembersModal";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
-import type { WatchlistDetailResponse } from "@/types/watchlist";
+import type { Watchlist, WatchlistDetailResponse } from "@/types/watchlist";
 
 export default function WatchlistDetailPage({
   initialData,
@@ -91,6 +92,8 @@ function WatchlistDetailInner({
     metaSaving,
     removeItem,
     reorderItems,
+    bulkRemoveItems,
+    bulkMoveItems,
     togglePublic,
     updateMeta,
     deleteList,
@@ -160,6 +163,64 @@ function WatchlistDetailInner({
   const [reorderMode, setReorderMode] = useState(false);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const [dragOverId, setDragOverId] = useState<number | null>(null);
+
+  // ── Bulk edit mode (Pro list tool) ─────────────────────────────────────
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedItemIds, setSelectedItemIds] = useState<Set<number>>(new Set());
+  const [moveTargetId, setMoveTargetId] = useState("");
+  const [myLists, setMyLists] = useState<Watchlist[]>([]);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectMode || !user) return;
+    getWatchlists(user.userId)
+      .then(setMyLists)
+      .catch(() => setMyLists([]));
+  }, [selectMode, user]);
+
+  const toggleSelected = (itemId: number) => {
+    setSelectedItemIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(itemId)) next.delete(itemId);
+      else next.add(itemId);
+      return next;
+    });
+  };
+
+  const handleBulkRemove = async () => {
+    if (selectedItemIds.size === 0) return;
+    const label = selectedItemIds.size === 1 ? "item" : "items";
+    if (!window.confirm(`Remove ${selectedItemIds.size} ${label} from this list?`)) {
+      return;
+    }
+    setBulkError(null);
+    try {
+      await bulkRemoveItems([...selectedItemIds]);
+      setSelectedItemIds(new Set());
+      setSelectMode(false);
+    } catch (e) {
+      setBulkError(e instanceof Error ? e.message : "Bulk remove failed");
+    }
+  };
+
+  const handleBulkMove = async () => {
+    const target = Number(moveTargetId);
+    if (!target || selectedItemIds.size === 0) return;
+    setBulkError(null);
+    try {
+      const result = await bulkMoveItems([...selectedItemIds], target);
+      if (result.skipped > 0) {
+        setBulkError(
+          `${result.moved} moved · ${result.skipped} already in the target list`
+        );
+      }
+      setSelectedItemIds(new Set());
+      setSelectMode(false);
+      setMoveTargetId("");
+    } catch (e) {
+      setBulkError(e instanceof Error ? e.message : "Bulk move failed");
+    }
+  };
 
   const handleDragStart = useCallback((id: number, e: DragEvent) => {
     setDraggingId(id);
@@ -313,7 +374,11 @@ function WatchlistDetailInner({
         {isMember && items.length > 1 && (
           <div className="flex gap-1 p-1 rounded-xl bg-muted">
             <button
-              onClick={() => setReorderMode((v) => !v)}
+              onClick={() => {
+                setReorderMode((v) => !v);
+                setSelectMode(false);
+                setSelectedItemIds(new Set());
+              }}
               aria-label={reorderMode ? "Done reordering" : "Reorder items"}
               aria-pressed={reorderMode}
               className={cn(
@@ -327,6 +392,27 @@ function WatchlistDetailInner({
                 <Check className="h-4 w-4" />
               ) : (
                 <GripVertical className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              onClick={() => {
+                setSelectMode((v) => !v);
+                setReorderMode(false);
+                setSelectedItemIds(new Set());
+              }}
+              aria-label={selectMode ? "Done selecting" : "Select items"}
+              aria-pressed={selectMode}
+              className={cn(
+                "p-1.5 rounded-lg transition-colors",
+                selectMode
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {selectMode ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                <ListChecks className="h-4 w-4" />
               )}
             </button>
           </div>
@@ -581,6 +667,54 @@ function WatchlistDetailInner({
               Drag cards to reorder &mdash; order saves automatically.
             </p>
           )}
+          {selectMode && (
+            <div className="card flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
+              <p className="flex-1 text-sm font-medium">
+                {selectedItemIds.size} selected
+              </p>
+              <select
+                value={moveTargetId}
+                onChange={(e) => setMoveTargetId(e.target.value)}
+                className="input-base h-9 text-sm sm:w-44"
+                aria-label="Move selected items to list"
+              >
+                <option value="">Move to…</option>
+                {myLists
+                  .filter((list) => list.id !== watchlistId && list.isOwner)
+                  .map((list) => (
+                    <option key={list.id} value={list.id}>
+                      {list.name}
+                    </option>
+                  ))}
+              </select>
+              <button
+                onClick={() => void handleBulkMove()}
+                disabled={!moveTargetId || selectedItemIds.size === 0}
+                className="h-9 rounded-xl border border-border px-3 text-sm font-medium hover:bg-muted/50 disabled:opacity-50"
+              >
+                Move
+              </button>
+              <button
+                onClick={() => void handleBulkRemove()}
+                disabled={selectedItemIds.size === 0}
+                className="h-9 rounded-xl border border-destructive/30 px-3 text-sm font-medium text-destructive hover:bg-destructive/5 disabled:opacity-50"
+              >
+                Remove
+              </button>
+              <button
+                onClick={() => {
+                  setSelectMode(false);
+                  setSelectedItemIds(new Set());
+                }}
+                className="h-9 rounded-xl px-3 text-sm text-muted-foreground hover:text-foreground"
+              >
+                Done
+              </button>
+            </div>
+          )}
+          {bulkError && (
+            <p className="text-sm text-destructive text-center">{bulkError}</p>
+          )}
 <div ref={itemsContainerRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {detail.items.map((item, index) => {
               const canRemove =
@@ -597,6 +731,14 @@ function WatchlistDetailInner({
                   canRemove={canRemove}
                   onRemove={removeItem}
                   trackingEntry={trackingEntry}
+                  selection={
+                    selectMode
+                      ? {
+                          selected: selectedItemIds.has(item.id),
+                          onToggle: () => toggleSelected(item.id),
+                        }
+                      : undefined
+                  }
 reorder={
                       reorderMode
                         ? {
@@ -665,6 +807,8 @@ reorder={
         name={detail?.watchlist.name ?? ""}
         description={detail?.watchlist.description ?? null}
         coverColor={detail?.watchlist.coverColor ?? null}
+        pinned={detail?.watchlist.pinned ?? false}
+        folder={detail?.watchlist.folder ?? null}
         isSaving={metaSaving}
         error={updateError}
         onClose={() => setShowEdit(false)}

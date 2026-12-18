@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Eye, Play, Loader2, Heart, Share2 } from "lucide-react";
+import { Bookmark, Eye, Play, Loader2, Heart, Share2, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface PosterActionsProps {
@@ -9,10 +9,13 @@ interface PosterActionsProps {
   isLiked: boolean;
   isSaved: boolean;
   isLikeLoading: boolean;
+  isFavorite: boolean;
+  isFavoriteLoading?: boolean;
   onViewAsPost: () => void;
   onWatchTrailer: () => void;
   onLike: () => void;
   onAddToWatchlist: () => void;
+  onFavorite: () => void;
   onShare: () => void;
 }
 
@@ -22,10 +25,13 @@ export function PosterActions({
   isLiked,
   isSaved,
   isLikeLoading,
+  isFavorite,
+  isFavoriteLoading = false,
   onViewAsPost,
   onWatchTrailer,
   onLike,
   onAddToWatchlist,
+  onFavorite,
   onShare,
 }: PosterActionsProps) {
   const isPostLoading = creatingAction === "post";
@@ -34,7 +40,7 @@ export function PosterActions({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         <button
           onClick={onLike}
           disabled={isAnyLoading}
@@ -74,6 +80,27 @@ export function PosterActions({
                 "fill-[var(--saved-bookmark)] text-[var(--saved-bookmark)]"
             )}
           />
+        </button>
+        <button
+          onClick={onFavorite}
+          disabled={isAnyLoading || isFavoriteLoading}
+          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+          className={cn(
+            "btn-outline h-11 w-full p-0 flex items-center justify-center transition-colors",
+            isFavorite && "text-[var(--star-yellow)]"
+          )}
+        >
+          {isFavoriteLoading ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            <Star
+              className={cn(
+                "h-5 w-5 transition-colors",
+                isFavorite && "fill-[var(--star-yellow)] text-[var(--star-yellow)]"
+              )}
+            />
+          )}
         </button>
         <button
           onClick={onShare}

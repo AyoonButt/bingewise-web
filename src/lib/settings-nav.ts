@@ -1,4 +1,5 @@
 import {
+  Crown,
   Heart,
   User,
   Lock,
@@ -21,6 +22,12 @@ export interface SettingsLink {
 }
 
 export const settingsLinks: SettingsLink[] = [
+  {
+    href: "/settings/pro",
+    label: "BingeWise Pro",
+    description: "Manage your plan and benefits",
+    icon: Crown,
+  },
   {
     href: "/activity",
     label: "Your Activity",

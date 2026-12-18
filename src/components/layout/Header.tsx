@@ -8,6 +8,8 @@ import { useTheme } from "@/components/providers";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { useUnreadCount } from "@/hooks/use-notifications";
+import { useEntitlement } from "@/hooks/use-entitlement";
+import { ProBadge } from "@/components/premium/pro-badge";
 import { BingeWiseWordmark } from "@/components/ui/brand-logo";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -19,6 +21,7 @@ export function Header() {
   const authStatus = useAuthStore((s) => s.authStatus);
   const { toggleSidebar } = useUiStore();
   const unreadCount = useUnreadCount(user?.userId);
+  const { isPro } = useEntitlement();
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
 
@@ -98,13 +101,14 @@ export function Header() {
           )}
         >
           <Image
-            src={userAvatarUrl(user.userId, 32)}
+            src={userAvatarUrl(user.userId, 32, user.avatarUrl)}
             alt={user.name}
             width={32}
             height={32}
             className="avatar avatar-sm"
           />
           <span className="text-sm font-medium">{user.name}</span>
+          {isPro && <ProBadge />}
         </Link>
       ) : (
         <Link

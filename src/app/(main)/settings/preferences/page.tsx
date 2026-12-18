@@ -11,7 +11,10 @@ import {
   SettingsLoadError,
   SettingsSignInRequired,
 } from "@/components/settings/settings-states";
-import { ChevronLeft, Loader2, Check } from "lucide-react";
+import { ChevronLeft, Loader2, Check, X } from "lucide-react";
+import { useEntitlement } from "@/hooks/use-entitlement";
+import { useContentLanguages } from "@/hooks/use-content-languages";
+import { ProLock } from "@/components/premium/pro-lock";
 
 export default function PreferencesPage() {
   const user = useAuthStore((s) => s.user);
@@ -29,6 +32,11 @@ export default function PreferencesPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const { isPro } = useEntitlement();
+  const { data: contentLanguages, update: updateContentLanguages } =
+    useContentLanguages();
+  const [pendingLanguages, setPendingLanguages] = useState<string[] | null>(null);
+  const [languageToAdd, setLanguageToAdd] = useState("");
 
   useEffect(() => {
     if (authStatus === "restoring") return;
@@ -66,6 +74,16 @@ export default function PreferencesPage() {
     };
   }, [user?.userId, authStatus, reloadKey]);
 
+  // Seed the feed-language picker: stored set, else the effective (app) language.
+  useEffect(() => {
+    if (!contentLanguages) return;
+    setPendingLanguages(
+      contentLanguages.languages.length > 0
+        ? contentLanguages.languages
+        : contentLanguages.effective
+    );
+  }, [contentLanguages]);
+
   // Partial one-key save (mirrors mobile's setContentLanguagePreference) so a
   // language-preference change never touches language, region or other fields.
   const handleContentLanguagePreference = async (
@@ -87,6 +105,33 @@ export default function PreferencesPage() {
       setClpSaving(false);
     }
   };
+
+  const maxLanguages = contentLanguages?.maxLanguages ?? 3;
+  const chosenLanguages = pendingLanguages ?? [];
+
+  const addLanguageToFeed = () => {
+    if (!languageToAdd) return;
+    setPendingLanguages(
+      Array.from(new Set([...chosenLanguages, languageToAdd])).slice(
+        0,
+        maxLanguages
+      )
+    );
+    setLanguageToAdd("");
+  };
+
+  const removeLanguageFromFeed = (code: string) => {
+    setPendingLanguages(chosenLanguages.filter((language) => language !== code));
+  };
+
+  const saveFeedLanguages = async () => {
+    if (chosenLanguages.length === 0) return;
+    await updateContentLanguages.mutateAsync(chosenLanguages).catch(() => {});
+  };
+
+  const languageLabel = (code: string) =>
+    FULL_LANGUAGES.find((entry) => entry.code === code)?.name ??
+    code.toUpperCase();
 
   const handleSave = async () => {
     if (!user) return;
@@ -256,6 +301,89 @@ export default function PreferencesPage() {
         {clpSaved && (
           <p className="text-xs text-green-600 flex items-center gap-1">
             <Check className="h-3.5 w-3.5" /> Language preference saved
+          </p>
+        )}
+      </div>
+
+      <div className="card p-6 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">Feed languages</p>
+            <p className="text-xs text-muted-foreground">
+              Recommend titles in more than one language. The app itself stays in
+              your Language setting.
+            </p>
+          </div>
+          {!isPro && <ProLock label="Pro" />}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {chosenLanguages.length === 0 ? (
+            <span className="text-xs text-muted-foreground">
+              Using your app language by default.
+            </span>
+          ) : (
+            chosenLanguages.map((code) => (
+              <span
+                key={code}
+                className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs"
+              >
+                {languageLabel(code)}
+                <button
+                  type="button"
+                  onClick={() => removeLanguageFromFeed(code)}
+                  aria-label={`Remove ${languageLabel(code)}`}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))
+          )}
+        </div>
+
+        <div className="flex gap-2">
+          <select
+            value={languageToAdd}
+            onChange={(e) => setLanguageToAdd(e.target.value)}
+            className="input-base h-9 flex-1 text-sm"
+            aria-label="Add a feed language"
+          >
+            <option value="">Add a language…</option>
+            {FULL_LANGUAGES.filter(
+              (entry) => !chosenLanguages.includes(entry.code)
+            ).map((entry) => (
+              <option key={entry.code} value={entry.code}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={addLanguageToFeed}
+            disabled={
+              !languageToAdd ||
+              (!isPro && chosenLanguages.length >= 1) ||
+              chosenLanguages.length >= maxLanguages
+            }
+            className="h-9 rounded-xl border border-border px-3 text-sm disabled:opacity-50"
+          >
+            Add
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void saveFeedLanguages()}
+          disabled={updateContentLanguages.isPending || chosenLanguages.length === 0}
+          className="h-9 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        >
+          {updateContentLanguages.isPending ? "Saving..." : "Save feed languages"}
+        </button>
+        {updateContentLanguages.error && (
+          <p className="text-xs text-destructive">
+            {updateContentLanguages.error instanceof Error
+              ? updateContentLanguages.error.message
+              : "Could not save feed languages"}
           </p>
         )}
       </div>

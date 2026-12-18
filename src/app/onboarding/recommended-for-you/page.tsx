@@ -139,7 +139,9 @@ export default function RecommendedForYouPage() {
   const finish = async () => {
     store.markStepCompleted("recommended-for-you");
     const query = preservedQuery();
-    const feedHref = query ? `/feed?${query}` : "/feed";
+    const nextHref = query
+      ? `/onboarding/stay-connected?${query}`
+      : "/onboarding/stay-connected";
 
     // With the required gate on, guests must create an account (or sign in)
     // before finishing; account creation promotes the saved progress.
@@ -152,7 +154,7 @@ export default function RecommendedForYouPage() {
       }
       const exitHref = needsOnboardingResume(user?.userId)
         ? onboardingResumeHref()
-        : feedHref;
+        : nextHref;
       analytics.logOnboardingExited("recommended-for-you", exitHref);
       router.push(exitHref);
       return;
@@ -164,9 +166,8 @@ export default function RecommendedForYouPage() {
     try {
       await submitOnboarding();
       analytics.logSetupCompleted();
-      store.clear();
       setSaved(true);
-      router.push(feedHref);
+      router.push(nextHref);
     } catch (err) {
       // Keep this separate from the preview `error`: a failed save must not
       // replace the recommendations card with a "reload preview" retry.
@@ -188,7 +189,12 @@ export default function RecommendedForYouPage() {
           </p>
         </div>
         <button
-          onClick={() => router.push("/feed")}
+          onClick={() => {
+            const query = preservedQuery();
+            router.push(
+              query ? `/onboarding/stay-connected?${query}` : "/onboarding/stay-connected"
+            );
+          }}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
         >
           Start Exploring

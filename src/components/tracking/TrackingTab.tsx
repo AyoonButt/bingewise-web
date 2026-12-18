@@ -1,16 +1,29 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Clapperboard, Loader2 } from "lucide-react";
-import { useAuthStore } from "@/stores/auth-store";
+import { useEffect, useState } from "react";
+import {
+  BookmarkPlus,
+  Clapperboard,
+  Loader2,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { openTrackSheet, useTrackingSheetStore } from "@/stores/tracking-sheet-store";
 import { useTrackingQuery } from "@/hooks/use-title-tracking";
+import { useSavedFilters } from "@/hooks/use-saved-filters";
 import { analytics } from "@/lib/analytics";
+import { DEFAULT_TRACKING_FILTERS } from "@/lib/title-tracking";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProLock } from "@/components/premium/pro-lock";
 import { TrackingTitleCard } from "@/components/tracking/TrackingTitleCard";
 import { cn } from "@/lib/utils";
-import type { TitleTrackingDto, TrackCandidate, ViewingStatus } from "@/types/title-tracking";
+import type {
+  TitleTrackingDto,
+  TrackCandidate,
+  TrackingFilters,
+  ViewingStatus,
+} from "@/types/title-tracking";
 
 const STATUSES: ViewingStatus[] = ["want", "watching", "watched"];
 
@@ -35,24 +48,44 @@ function candidateFromEntry(entry: TitleTrackingDto): TrackCandidate {
 export function TrackingTab({ userId }: { userId: number | undefined }) {
   const [status, setStatus] = useState<ViewingStatus>("watching");
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<TrackingFilters>(DEFAULT_TRACKING_FILTERS);
   const openSubdialog = useTrackingSheetStore((s) => s.openSubdialog);
-  const query = useTrackingQuery(userId, status, page, 20);
+  const saved = useSavedFilters();
+  const query = useTrackingQuery(userId, status, page, 20, filters);
 
   useEffect(() => {
     analytics.logTrackingTabViewed(status);
   }, [status]);
 
-  const entries = useMemo(() => {
-    const items = [...(query.data?.items ?? [])];
-    items.sort((a, b) => {
-      const byUpdated = (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
-      if (status === "watched" && (b.rating ?? 0) !== (a.rating ?? 0)) {
-        return (b.rating ?? 0) - (a.rating ?? 0);
-      }
-      return byUpdated;
+  const entries = query.data?.items ?? [];
+
+  const updateFilters = (patch: Partial<TrackingFilters>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+    setPage(1);
+  };
+
+  const saveCurrentFilter = () => {
+    if (!saved.isPro) return;
+    const name = window.prompt("Name this filter");
+    if (!name?.trim()) return;
+    saved.create.mutate({ name: name.trim(), criteria: { ...filters } });
+  };
+
+  const applySaved = (criteria: Record<string, unknown>) => {
+    setFilters({
+      mediaType:
+        criteria.mediaType === "movie" || criteria.mediaType === "tv"
+          ? criteria.mediaType
+          : "all",
+      minRating:
+        typeof criteria.minRating === "number" ? criteria.minRating : 0,
+      sort:
+        criteria.sort === "rating" || criteria.sort === "oldest"
+          ? criteria.sort
+          : "recent",
     });
-    return items;
-  }, [query.data?.items, status]);
+    setPage(1);
+  };
 
   const handleStatusChange = (next: ViewingStatus) => {
     if (next === status) return;
@@ -86,11 +119,99 @@ export function TrackingTab({ userId }: { userId: number | undefined }) {
             key={value}
             userId={userId}
             status={value}
+            filters={filters}
             active={status === value}
             onClick={() => handleStatusChange(value)}
           />
         ))}
       </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+        <select
+          value={filters.mediaType}
+          onChange={(e) =>
+            updateFilters({
+              mediaType: e.target.value as TrackingFilters["mediaType"],
+            })
+          }
+          className="h-8 rounded-full border border-border bg-transparent px-3 text-xs"
+          aria-label="Filter by media type"
+        >
+          <option value="all">All types</option>
+          <option value="movie">Movies</option>
+          <option value="tv">TV</option>
+        </select>
+        <select
+          value={filters.minRating}
+          onChange={(e) => updateFilters({ minRating: Number(e.target.value) })}
+          className="h-8 rounded-full border border-border bg-transparent px-3 text-xs"
+          aria-label="Minimum rating"
+        >
+          <option value={0}>Any rating</option>
+          {[1, 2, 3, 4, 5].map((rating) => (
+            <option key={rating} value={rating}>
+              ★ {rating}+
+            </option>
+          ))}
+        </select>
+        <select
+          value={filters.sort}
+          onChange={(e) =>
+            updateFilters({ sort: e.target.value as TrackingFilters["sort"] })
+          }
+          className="h-8 rounded-full border border-border bg-transparent px-3 text-xs"
+          aria-label="Sort order"
+        >
+          <option value="recent">Recent</option>
+          <option value="rating">Rating</option>
+          <option value="oldest">Oldest</option>
+        </select>
+        <button
+          type="button"
+          onClick={saveCurrentFilter}
+          disabled={!saved.isPro || saved.create.isPending}
+          className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-xs hover:bg-muted/50 disabled:opacity-50"
+        >
+          <BookmarkPlus className="h-3.5 w-3.5" />
+          Save
+        </button>
+        {!saved.isPro && <ProLock label="Pro filters" />}
+      </div>
+
+      {saved.isPro && saved.filters.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {saved.filters.map((filter) => (
+            <span
+              key={filter.id}
+              className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => applySaved(filter.criteria)}
+                className="hover:text-primary"
+              >
+                {filter.name}
+              </button>
+              <button
+                type="button"
+                onClick={() => saved.remove.mutate(filter.id)}
+                aria-label={`Delete ${filter.name}`}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {saved.create.error && (
+        <p className="text-xs text-destructive">
+          {saved.create.error instanceof Error
+            ? saved.create.error.message
+            : "Could not save filter"}
+        </p>
+      )}
 
       {query.error ? (
         <p className="text-sm text-destructive text-center py-10">
@@ -134,15 +255,17 @@ export function TrackingTab({ userId }: { userId: number | undefined }) {
 function StatusChip({
   userId,
   status,
+  filters,
   active,
   onClick,
 }: {
   userId: number | undefined;
   status: ViewingStatus;
+  filters: TrackingFilters;
   active: boolean;
   onClick: () => void;
 }) {
-  const countQuery = useTrackingQuery(userId, status, 1, 1);
+  const countQuery = useTrackingQuery(userId, status, 1, 1, filters);
   return (
     <button
       type="button"

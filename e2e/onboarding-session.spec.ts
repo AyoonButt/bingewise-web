@@ -262,6 +262,27 @@ test("welcome screen offers sign-in for existing accounts", async ({ page }) => 
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
+test("welcome mood picks join preferred genres without touching vibe signals", async ({ page }) => {
+  await mockApi(page, 401);
+  await page.goto("/onboarding");
+
+  await page.getByRole("button", { name: "Make me laugh" }).click();
+  await page.getByRole("button", { name: "Mind-bending" }).click();
+  await expect(page.getByRole("button", { name: "Continue (2 selected)" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Continue (2 selected)" }).click();
+  await expect(page).toHaveURL(/\/onboarding\/region-language$/);
+
+  const stored = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("bingewise-onboarding") ?? "{}")
+  );
+  // Comedy (35) + Sci-Fi (878) + Mystery (9648, shared by both moods, deduped).
+  expect(new Set(stored.state?.preferredGenres ?? [])).toEqual(new Set([35, 878, 9648]));
+  expect(stored.state?.vibeLikedGenres ?? []).toEqual([]);
+  expect(stored.state?.vibeSoftAvoidedGenres ?? []).toEqual([]);
+  expect(stored.state?.vibeExcludedTmdbIds ?? []).toEqual([]);
+});
+
 test("signing in from the required create-account prompt goes straight to the feed", async ({ page }) => {
   let signedIn = false;
   let guestEndpointCallsAfterLogin = 0;
@@ -1187,11 +1208,8 @@ test("streaming step loads region providers and reorders selected services", asy
 
   await page.getByRole("button", { name: "Hulu" }).dragTo(page.getByRole("button", { name: "Netflix" }));
   await page.getByRole("button", { name: /Next/ }).click();
-  await expect(page).toHaveURL(/\/onboarding\/stay-connected$/);
-  await expect(page.getByRole("heading", { name: "Stay Connected" })).toBeVisible();
-  await expect(page.getByText("This setting applies to this browser only.")).toBeVisible();
-  // Web cannot honor per-category suppression without backend support.
-  await expect(page.getByRole("button", { name: "Replies" })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/onboarding\/vibe-check$/);
+  await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
 
   const stored = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("bingewise-onboarding") ?? "{}")

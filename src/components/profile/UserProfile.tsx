@@ -24,7 +24,7 @@ export function UserProfile({ user, currentUserId }: UserProfileProps) {
   return (
     <div className="flex items-start gap-4 p-4">
       <Image
-        src={userAvatarUrl(user.userId, 160)}
+        src={userAvatarUrl(user.userId, 160, user.avatarUrl)}
         alt={user.username}
         width={80}
         height={80}

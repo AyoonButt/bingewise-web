@@ -3,20 +3,15 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Sparkles, Tv, Shield, Bell, List, CheckCircle2, ChevronRight, RotateCcw } from "lucide-react";
+import { ChevronRight, RotateCcw } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
-import { cn } from "@/lib/utils";
+import { MoodTiles } from "@/components/onboarding/MoodTiles";
+import { MAX_MOODS, moodGenreIds, type MoodId } from "@/lib/moods";
 import { ONBOARDING_STEP_LIST } from "@/lib/onboarding-progress";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { useAuthStore } from "@/stores/auth-store";
-import { useUiStore } from "@/stores/ui-store";
 import { onboardingProgressPercent } from "@/lib/onboarding-progress";
 import { analytics } from "@/lib/analytics";
-import { isOnboardingAccountGateEnabled } from "@/lib/session";
-import {
-  needsOnboardingResume,
-  onboardingResumeHref,
-} from "@/lib/onboarding-submit";
 import { WelcomeBackdrop } from "@/components/onboarding/WelcomeBackdrop";
 
 function acquisitionSource(): string | undefined {
@@ -42,9 +37,7 @@ export default function OnboardingWelcomePage() {
     useOnboardingStore();
   const userId = useAuthStore((s) => s.user?.userId ?? 0);
   const authStatus = useAuthStore((s) => s.authStatus);
-  const openSignupPrompt = useUiStore((s) => s.openSignupPrompt);
-  const gateEnabled = isOnboardingAccountGateEnabled();
-  const [showDetails, setShowDetails] = useState(false);
+  const [moods, setMoods] = useState<MoodId[]>([]);
 
   const handleSkip = (event?: MouseEvent<HTMLElement>) => {
     event?.preventDefault();
@@ -69,184 +62,148 @@ export default function OnboardingWelcomePage() {
   const completedCount = completedSteps.filter((step) => step !== "welcome").length;
   const remaining = Math.max(0, STEPS.length - Math.min(completedCount, STEPS.length));
 
-  const benefits = [
-    {
-      icon: Sparkles,
-      title: "A feed built for your taste",
-      description: "Recommendations matched to the genres, eras, and lengths you actually enjoy.",
-    },
-    {
-      icon: List,
-      title: "Lists that plan ahead",
-      description: "Save to your own lists, clone curated public ones, and never wonder what's next.",
-    },
-    {
-      icon: Tv,
-      title: "Streaming made simple",
-      description: "See what's available on the platforms you already pay for, no more hunting.",
-    },
-    {
-      icon: Shield,
-      title: "You're in control",
-      description: "Set maturity filters and tune your preferences so your feed feels right for you.",
-    },
-  ];
+  const toggleMood = (id: MoodId) => {
+    const selected = moods.includes(id);
+    if (!selected && moods.length >= MAX_MOODS) return;
+    const next = selected
+      ? moods.filter((mood) => mood !== id)
+      : [...moods, id];
+    setMoods(next);
+    analytics.logOnboardingMoodToggled(id, !selected, next.length);
+  };
+
+  const startSetup = () => {
+    const state = useOnboardingStore.getState();
+    // Moods are explicit genre intent; they join the existing preferred-genre
+    // channel. Adaptive per-title signals stay owned by the vibe check.
+    state.setPreferredGenres(
+      Array.from(new Set([...state.preferredGenres, ...moodGenreIds(moods)]))
+    );
+    analytics.logOnboardingMoodContinued(moods, moods.length);
+    analytics.logOnboardingStarted(acquisitionSource());
+    markStepCompleted("welcome");
+    router.push("/onboarding/region-language");
+  };
+
+  const startFresh = () => {
+    clear();
+    loadForUser(userId);
+    setMoods([]);
+    analytics.logOnboardingStarted(acquisitionSource());
+    markStepCompleted("welcome");
+    router.push("/onboarding/region-language");
+  };
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <WelcomeBackdrop />
+      <WelcomeBackdrop activeMoods={moods} />
       <div className="relative z-10 flex flex-1 flex-col">
         {/* Top bar */}
-      <div className="flex items-center justify-end gap-4 px-6 h-14 border-b border-border">
-        {authStatus === "authenticated" ? (
-          <Link
-            href="/feed"
-            onClick={handleSkip}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Skip setup
-          </Link>
-        ) : (
-          <Link
-            href="/auth/login?from=/onboarding"
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Sign in
-          </Link>
-        )}
-      </div>
-
-      {/* Progress bar (show if resuming) */}
-      {hasProgress && (
-        <div className="px-6 pt-4">
-          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
-            <span>You have progress saved</span>
-            <span>{progressPercent}% complete</span>
-          </div>
-          <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
-            <div
-              className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg space-y-10">
-          {/* Hero */}
-          <div className="text-center space-y-4">
-            <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-              <BrandLogo size="md" className="text-primary" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight">
-              Discover. Curate. Connect.
-            </h1>
-            <p className="text-muted-foreground leading-relaxed">
-              Recommendations matched to your taste, watchlists you&apos;ll actually use, and picks
-              worth sharing.
-            </p>
-          </div>
-
-          {/* Problem → Solution */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-4">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Why you&apos;ll love it
-              </p>
-              {benefits.map((b) => (
-                <div key={b.title} className="flex items-start gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 mt-0.5">
-                    <b.icon className="h-3.5 w-3.5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">{b.title}</p>
-                    <p className="text-xs text-muted-foreground">{b.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <button
-              onClick={() => setShowDetails(!showDetails)}
-              className="text-xs text-primary hover:text-primary/80 font-medium"
+        <div className="flex items-center justify-end gap-4 px-6 h-14 border-b border-border">
+          {authStatus === "authenticated" ? (
+            <Link
+              href="/feed"
+              onClick={handleSkip}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {showDetails ? "Hide setup details" : "See what you'll set up"}
-            </button>
+              Skip setup
+            </Link>
+          ) : (
+            <Link
+              href="/auth/login?from=/onboarding"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
 
-            {showDetails && (
-              <div className="pt-2 space-y-1 border-t border-border">
-                <p className="text-xs text-muted-foreground">
-                  Takes about 2-3 minutes. Your preferences are saved automatically.
-                </p>
-                <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
-                  <span>• Region &amp; language</span>
-                  <span>• Content rating</span>
-                  <span>• Streaming services</span>
-                  <span>• Notification settings</span>
-                  <span>• Vibe check</span>
-                  <span>• Taste calibration</span>
-                  <span>• Personalized preview</span>
-                  <span>• Save your progress</span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  After setup, create watchlists, discover and clone public ones, and follow
-                  friends so your feed always has something ready to watch.
-                </p>
-              </div>
-            )}
+        {/* Progress bar (show if resuming) */}
+        {hasProgress && (
+          <div className="px-6 pt-4">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+              <span>You have progress saved</span>
+              <span>{progressPercent}% complete</span>
+            </div>
+            <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
           </div>
+        )}
 
-          {/* CTA */}
-          <div className="space-y-3">
-            {hasProgress ? (
-              <>
-                <button
-                  onClick={() => {
-                    analytics.logOnboardingResumeUsed(getResumeRoute());
-                    router.push(getResumeRoute());
-                  }}
-                  className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                >
-                  Resume Setup ({remaining} step{remaining !== 1 ? "s" : ""} left)
-                </button>
-                <button
-                  onClick={() => {
-                    analytics.logOnboardingStarted(acquisitionSource());
-                    clear();
-                    loadForUser(userId);
-                    markStepCompleted("welcome");
-                    router.push("/onboarding/region-language");
-                  }}
-                  className="w-full py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground border border-border transition-colors"
-                >
-                  <span className="flex items-center justify-center gap-1.5">
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Start Fresh
-                  </span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  onClick={() => {
-                    analytics.logOnboardingStarted(acquisitionSource());
-                    markStepCompleted("welcome");
-                    router.push("/onboarding/region-language");
-                  }}
-                  className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
-                >
-                  Get Started
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Takes about 2 minutes · 6 quick steps
-                </p>
-              </>
-            )}
+        <div className="flex-1 flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-lg space-y-8">
+            {/* Hero */}
+            <div className="text-center space-y-4">
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
+                <BrandLogo size="md" className="text-primary" />
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight">
+                Find something great to watch, tuned to your taste.
+              </h1>
+            </div>
+
+            {/* Mood picker */}
+            <div className="space-y-3">
+              <p className="text-center text-sm font-medium text-muted-foreground">
+                What sounds good tonight?
+              </p>
+              <MoodTiles selected={moods} onToggle={toggleMood} />
+              <p className="text-center text-xs text-muted-foreground">
+                {moods.length >= MAX_MOODS
+                  ? `${MAX_MOODS} is the max - deselect one to swap.`
+                  : `Pick up to ${MAX_MOODS}.`}
+              </p>
+            </div>
+
+            {/* CTA */}
+            <div className="space-y-3">
+              {hasProgress ? (
+                <>
+                  <button
+                    onClick={() => {
+                      analytics.logOnboardingResumeUsed(getResumeRoute());
+                      router.push(getResumeRoute());
+                    }}
+                    className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  >
+                    Resume Setup ({remaining} step{remaining !== 1 ? "s" : ""} left)
+                  </button>
+                  <button
+                    onClick={startFresh}
+                    className="w-full py-2.5 rounded-xl text-sm text-muted-foreground hover:text-foreground border border-border transition-colors"
+                  >
+                    <span className="flex items-center justify-center gap-1.5">
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Start Fresh
+                    </span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={startSetup}
+                    className="w-full py-3 rounded-xl font-semibold text-sm bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-2"
+                  >
+                    {moods.length > 0
+                      ? `Continue (${moods.length} selected)`
+                      : "Continue"}
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <p className="text-center text-xs text-muted-foreground">
+                    About 2 minutes · skip anytime
+                  </p>
+                  <p className="text-center text-xs text-muted-foreground">
+                    No account needed
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
   );

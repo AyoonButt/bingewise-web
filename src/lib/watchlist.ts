@@ -207,6 +207,44 @@ export function removeWatchlistItem(
   });
 }
 
+export interface BulkItemsResult {
+  removed: number;
+  moved: number;
+  skipped: number;
+}
+
+/** Pro list tool: remove many items at once. */
+export function bulkRemoveWatchlistItems(
+  watchlistId: number,
+  itemIds: number[]
+): Promise<BulkItemsResult> {
+  return apiClient<BulkItemsResult>(
+    `/api/watchlists/${watchlistId}/items/bulk-remove`,
+    { method: "POST", body: JSON.stringify({ itemIds }) }
+  ).then((res) => {
+    analytics.logWatchlistItemRemoved({ watchlistId });
+    notifyWatchlistChanged(watchlistId);
+    return res;
+  });
+}
+
+/** Pro list tool: move many items into another owned list. */
+export function bulkMoveWatchlistItems(
+  watchlistId: number,
+  itemIds: number[],
+  targetWatchlistId: number
+): Promise<BulkItemsResult> {
+  return apiClient<BulkItemsResult>(
+    `/api/watchlists/${watchlistId}/items/bulk-move`,
+    { method: "POST", body: JSON.stringify({ itemIds, targetWatchlistId }) }
+  ).then((res) => {
+    notifyWatchlistChanged(watchlistId);
+    notifyWatchlistChanged(targetWatchlistId);
+    invalidateCurrentUserWatchlists();
+    return res;
+  });
+}
+
 // ── Reordering ────────────────────────────────────────────────────────
 // Returns the full, position-ordered item list so callers can adopt the
 // server's order as truth. Deliberately skips notifyWatchlistChanged: the

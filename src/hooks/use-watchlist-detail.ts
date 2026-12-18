@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  bulkMoveWatchlistItems,
+  bulkRemoveWatchlistItems,
   deleteWatchlist,
   getWatchlistDetail,
   removeWatchlistItem,
@@ -271,6 +273,30 @@ getWatchlistDetail(watchlistId, shareToken, inviteToken)
     }
   }, [watchlistId, shareToken, inviteToken]);
 
+  /** Pro list tool: remove many items, then adopt the server's list. */
+  const bulkRemoveItems = useCallback(
+    async (itemIds: number[]) => {
+      const result = await bulkRemoveWatchlistItems(watchlistId, itemIds);
+      await refresh();
+      return result;
+    },
+    [watchlistId, refresh]
+  );
+
+  /** Pro list tool: move many items to another list, then adopt the server's list. */
+  const bulkMoveItems = useCallback(
+    async (itemIds: number[], targetWatchlistId: number) => {
+      const result = await bulkMoveWatchlistItems(
+        watchlistId,
+        itemIds,
+        targetWatchlistId
+      );
+      await refresh();
+      return result;
+    },
+    [watchlistId, refresh]
+  );
+
   return {
     detail,
     isLoading,
@@ -281,6 +307,8 @@ getWatchlistDetail(watchlistId, shareToken, inviteToken)
     metaSaving,
     removeItem,
     reorderItems,
+    bulkRemoveItems,
+    bulkMoveItems,
     togglePublic,
     updateMeta,
     deleteList,

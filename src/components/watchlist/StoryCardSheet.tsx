@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Link2, Loader2, Share2, X } from "lucide-react";
+import Link from "next/link";
+import { Download, Link2, Loader2, Lock, Share2, X } from "lucide-react";
 import { analytics } from "@/lib/analytics";
+import { useEntitlement } from "@/hooks/use-entitlement";
 import {
   STORY_VARIANT_OPTIONS,
+  isPremiumStoryVariant,
   type StoryVariantId,
 } from "@/lib/og/watchlist";
 import { watchlistPath } from "@/lib/watchlist-slug";
 import { cn } from "@/lib/utils";
+
+const PRO_THEME_NOTICE = "This theme is part of Pro";
 
 interface StoryCardSheetProps {
   watchlistId: number;
@@ -40,8 +45,14 @@ export function StoryCardSheet({
   const [loaded, setLoaded] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [canShareFiles, setCanShareFiles] = useState(false);
+  const { isPro } = useEntitlement();
 
-  const cardPath = `/api/og/watchlist/${watchlistId}/story?variant=${variant}`;
+  const premium = isPremiumStoryVariant(variant);
+  // The v=2 suffix only exists to avoid old cached free renders of the same
+  // premium URL; the route itself enforces entitlement from the cookie.
+  const cardPath = `/api/og/watchlist/${watchlistId}/story?variant=${variant}${
+    premium ? "&premium=1&v=2" : ""
+  }`;
   const cardUrl = `${window.location.origin}${cardPath}`;
   const watchlistUrl = `${window.location.origin}${watchlistPath(watchlistId, watchlistName)}`;
   const fileName = `${slugify(watchlistName)}-story-${variant}.png`;
@@ -62,6 +73,10 @@ export function StoryCardSheet({
 
   const selectVariant = (next: StoryVariantId) => {
     if (next === variant) return;
+    if (isPremiumStoryVariant(next) && !isPro) {
+      setNotice(PRO_THEME_NOTICE);
+      return;
+    }
     setVariant(next);
     setLoaded(false);
     setNotice(null);
@@ -164,18 +179,26 @@ export function StoryCardSheet({
               type="button"
               onClick={() => selectVariant(option.value)}
               className={cn(
-                "h-8 rounded-full px-3 text-xs font-semibold transition-colors",
+                "inline-flex h-8 items-center gap-1 rounded-full px-3 text-xs font-semibold transition-colors",
                 variant === option.value
                   ? "bg-primary text-primary-foreground"
                   : "bg-accent text-muted-foreground hover:text-foreground"
               )}
             >
+              {option.premium && !isPro && <Lock className="h-3 w-3" />}
               {option.label}
             </button>
           ))}
         </div>
 
-        <p className="mt-2 h-5 text-center text-sm text-primary">{notice ?? ""}</p>
+        <p className="mt-2 h-5 text-center text-sm text-primary">
+          {notice ?? ""}
+          {notice === PRO_THEME_NOTICE && (
+            <Link href="/pricing" className="ml-1 underline">
+              See Pro
+            </Link>
+          )}
+        </p>
 
         <div className="space-y-2">
           <button

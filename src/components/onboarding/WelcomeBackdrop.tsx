@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+import { MOOD_BY_ID, MOOD_IDS, type MoodId } from "@/lib/moods";
 
 // Curated TMDB posters shared with the mobile welcome backdrop. Keep both lists in sync.
 const POSTER_URLS = [
@@ -43,13 +45,28 @@ const POSTER_URLS = [
   "https://image.tmdb.org/t/p/w342/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",
 ];
 
+/**
+ * Mood tags are curated content, not logic: update a poster's tag when its
+ * image changes. Provisional round-robin assignment until the wall is
+ * reviewed by eye, so every mood lights an even share of polaroids.
+ */
+const POSTER_MOODS: MoodId[] = POSTER_URLS.map(
+  (_, index) => MOOD_IDS[index % MOOD_IDS.length]
+);
+
 interface Placement {
   url: string;
+  mood: MoodId;
   x: number;
   y: number;
   width: number;
   height: number;
   rotation: number;
+}
+
+interface WelcomeBackdropProps {
+  /** Moods currently selected on the welcome screen; empty means no highlight. */
+  activeMoods?: MoodId[];
 }
 
 function seededRandom(seed: number): () => number {
@@ -60,7 +77,7 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function shuffled(items: string[], random: () => number): string[] {
+function shuffled<T>(items: T[], random: () => number): T[] {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(random() * (index + 1));
@@ -69,7 +86,7 @@ function shuffled(items: string[], random: () => number): string[] {
   return result;
 }
 
-export function WelcomeBackdrop() {
+export function WelcomeBackdrop({ activeMoods = [] }: WelcomeBackdropProps) {
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
@@ -78,6 +95,8 @@ export function WelcomeBackdrop() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
+
+  const active = useMemo(() => new Set(activeMoods), [activeMoods]);
 
   const placements = useMemo<Placement[]>(() => {
     if (!size.width || !size.height) return [];
@@ -90,7 +109,10 @@ export function WelcomeBackdrop() {
     const columns = Math.floor(size.width / stepX) + 2;
     const rows = Math.floor(size.height / stepY) + 2;
     const random = seededRandom(0x51de);
-    const posters = shuffled(POSTER_URLS, seededRandom(0xc011a6e));
+    const order = shuffled(
+      POSTER_URLS.map((_, index) => index),
+      seededRandom(0xc011a6e)
+    );
 
     return Array.from({ length: columns * rows }, (_, index) => {
       const column = index % columns;
@@ -98,9 +120,11 @@ export function WelcomeBackdrop() {
       const x = -cardWidth * 0.5 + stepX * column + (random() - 0.5) * cardWidth * 0.2;
       const y = -cardHeight * 0.5 + stepY * row + (random() - 0.5) * cardHeight * 0.16;
       const rotation = (random() - 0.5) * 16;
+      const posterIndex = order[index % order.length];
 
       return {
-        url: posters[index % posters.length],
+        url: POSTER_URLS[posterIndex],
+        mood: POSTER_MOODS[posterIndex],
         x,
         y,
         width: cardWidth,
@@ -112,34 +136,50 @@ export function WelcomeBackdrop() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {placements.map((placement, index) => (
-        <div
-          key={index}
-          className="welcome-polaroid"
-          style={
-            {
-              left: `${placement.x}px`,
-              top: `${placement.y}px`,
-              width: `${placement.width}px`,
-              height: `${placement.height}px`,
-              "--welcome-rotation": `${placement.rotation}deg`,
-            } as CSSProperties
-          }
-        >
-          <div className="h-full w-full rounded-[3px] bg-white p-[5px] pb-[18px] shadow-[0_10px_24px_rgba(15,23,42,0.28)]">
-            <div className="relative h-full w-full overflow-hidden rounded-[1px] bg-muted">
-              <Image
-                src={placement.url}
-                alt=""
-                fill
-                sizes={`${Math.round(placement.width)}px`}
-                className="object-cover"
-              />
+      {placements.map((placement, index) => {
+        const isHighlighting = active.size > 0;
+        const isLit = isHighlighting && active.has(placement.mood);
+
+        return (
+          <div
+            key={index}
+            className={cn(
+              "welcome-polaroid",
+              isLit && "welcome-polaroid-lit",
+              isHighlighting && !isLit && "welcome-polaroid-dim"
+            )}
+            style={
+              {
+                left: `${placement.x}px`,
+                top: `${placement.y}px`,
+                width: `${placement.width}px`,
+                height: `${placement.height}px`,
+                "--welcome-rotation": `${placement.rotation}deg`,
+              } as CSSProperties
+            }
+          >
+            <div className="h-full w-full rounded-[3px] bg-white p-[5px] pb-[18px] shadow-[0_10px_24px_rgba(15,23,42,0.28)]">
+              <div className="relative h-full w-full overflow-hidden rounded-[1px] bg-muted">
+                <Image
+                  src={placement.url}
+                  alt=""
+                  fill
+                  sizes={`${Math.round(placement.width)}px`}
+                  className="object-cover"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
       <div className="welcome-gradient-overlay absolute inset-0" />
+      {activeMoods.map((mood) => (
+        <div
+          key={mood}
+          className="welcome-mood-tint absolute inset-0"
+          style={{ backgroundColor: MOOD_BY_ID[mood].tint }}
+        />
+      ))}
     </div>
   );
 }

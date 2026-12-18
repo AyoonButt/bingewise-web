@@ -12,6 +12,9 @@ export interface Watchlist {
   ownerAvatarUrl: string | null;
   itemCount: number;
   collaboratorCount: number;
+  /** Pro list tools. */
+  pinned: boolean;
+  folder: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -52,6 +55,8 @@ export interface CreateWatchlistRequest {
   description?: string | null;
   coverColor?: string | null;
   isPublic?: boolean;
+  pinned?: boolean;
+  folder?: string | null;
 }
 
 export interface UpdateWatchlistRequest {
@@ -59,6 +64,8 @@ export interface UpdateWatchlistRequest {
   description?: string | null;
   coverColor?: string | null;
   isPublic?: boolean;
+  pinned?: boolean;
+  folder?: string | null;
 }
 
 export interface AddWatchlistItemRequest {

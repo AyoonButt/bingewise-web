@@ -13,6 +13,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 import { useComments } from "@/hooks/use-comments";
 import { useInteractions } from "@/hooks/use-interactions";
+import { useFavorites } from "@/hooks/use-favorites";
 import { useViewDurationTracker } from "@/hooks/use-view-duration-tracker";
 import { RatingDisplay } from "@/components/post/RatingDisplay";
 import { PosterActions } from "@/components/post/PosterActions";
@@ -145,6 +146,12 @@ export function PosterDetailContent({
   const { isLiked, isSaved, toggleLike, toggleSave } = useInteractions(
     user?.userId
   );
+
+  const {
+    favorites,
+    add: addFavoriteMutation,
+    remove: removeFavoriteMutation,
+  } = useFavorites(user?.userId);
 
   const commentPostId = resolvedPostId ?? id;
 
@@ -493,6 +500,28 @@ export function PosterDetailContent({
 
   const regionProviders = getRegionProviders(media, region);
 
+  const favoriteMediaType = isMovie ? "movie" : "tv";
+  const isFavorite = favorites.some(
+    (favorite) =>
+      favorite.tmdbId === id && favorite.mediaType === favoriteMediaType
+  );
+  const handleFavorite = () => {
+    if (!user) {
+      useUiStore.getState().openSignupPrompt();
+      return;
+    }
+    if (isFavorite) {
+      removeFavoriteMutation.mutate({ tmdbId: id, mediaType: favoriteMediaType });
+    } else {
+      addFavoriteMutation.mutate({
+        tmdbId: id,
+        mediaType: favoriteMediaType,
+        title,
+        posterPath: media.poster_path ?? null,
+      });
+    }
+  };
+
   return (
     <div className="space-y-10">
       {/* Product layout: photo left, info right */}
@@ -530,10 +559,15 @@ export function PosterDetailContent({
             isLiked={isLiked(resolvedPostId, id)}
             isSaved={isSaved(resolvedPostId, id)}
             isLikeLoading={isInteractionLoading}
+            isFavorite={isFavorite}
+            isFavoriteLoading={
+              addFavoriteMutation.isPending || removeFavoriteMutation.isPending
+            }
             onViewAsPost={handleViewAsPost}
             onWatchTrailer={handleWatchTrailer}
             onLike={handleLike}
             onAddToWatchlist={handleTrackClick}
+            onFavorite={handleFavorite}
             onShare={handleShare}
           />
 

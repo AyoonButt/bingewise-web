@@ -12,7 +12,6 @@ import {
   requestPermission,
   unregisterDevice,
 } from "@/lib/push-notifications";
-import { fetchVibeSlate } from "@/lib/onboarding-preview";
 
 export default function StayConnectedPage() {
   const router = useRouter();
@@ -24,9 +23,6 @@ export default function StayConnectedPage() {
 
   useEffect(() => {
     setPermission(getNotificationPermission());
-    // Prefetch the vibe slate so VibeCheck opens instantly (mobile parity:
-    // ensureVibeSlate fires from StayConnected). Cached in onboarding-preview.
-    void fetchVibeSlate().catch(() => {});
   }, []);
 
   const handlePermission = async () => {
@@ -42,21 +38,21 @@ export default function StayConnectedPage() {
     store.setNotificationsEnabled(masterEnabled);
     store.markStepCompleted("stay-connected");
 
-    if (!userId) {
-      router.push("/onboarding/vibe-check");
-      return;
+    if (userId) {
+      if (!masterEnabled) {
+        await unregisterDevice();
+      } else if (permission === "granted") {
+        await registerDevice(userId);
+      } else {
+        // Never leave a token registered if alerts will not be shown.
+        await unregisterDevice();
+      }
+      // Last step for signed-in users: setup is saved server-side already.
+      store.clear();
     }
 
-    if (!masterEnabled) {
-      await unregisterDevice();
-    } else if (permission === "granted") {
-      await registerDevice(userId);
-    } else {
-      // Never leave a token registered if alerts will not be shown.
-      await unregisterDevice();
-    }
-
-    router.push("/onboarding/vibe-check");
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    router.push(`/feed${search}`);
   };
 
   return (
@@ -140,7 +136,7 @@ export default function StayConnectedPage() {
 
       <div className="flex gap-3">
         <button
-          onClick={() => router.push("/onboarding/streaming")}
+          onClick={() => router.push("/onboarding/recommended-for-you")}
           className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm border border-border text-muted-foreground hover:text-foreground hover:border-border/80 transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />

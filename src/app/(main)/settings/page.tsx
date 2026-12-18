@@ -46,7 +46,7 @@ export default function SettingsPage() {
           className="card p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors group"
         >
           <Image
-            src={userAvatarUrl(user.userId, 96)}
+            src={userAvatarUrl(user.userId, 96, user.avatarUrl)}
             alt={user.name}
             width={64}
             height={64}

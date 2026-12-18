@@ -22,6 +22,13 @@ export interface TitleTrackingKey {
   mediaType: TrackingMediaType;
 }
 
+/** Client-side tracking filters; mirrored by saved-filter criteria JSON. */
+export interface TrackingFilters {
+  mediaType: "all" | TrackingMediaType;
+  minRating: number;
+  sort: "recent" | "rating" | "oldest";
+}
+
 export interface TitleTrackingStatusPage {
   items: TitleTrackingDto[];
   hasMore: boolean;

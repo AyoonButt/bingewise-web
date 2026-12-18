@@ -7,6 +7,7 @@ import { isTitleTrackingEnabled } from "@/lib/session";
 import {
   batchGetTracking,
   clearTracking,
+  DEFAULT_TRACKING_FILTERS,
   getTracking,
   toTrackingKey,
   upsertTracking,
@@ -17,6 +18,7 @@ import type {
   TitleTrackingKey,
   TitleTrackingMutationInput,
   TitleTrackingStatusPage,
+  TrackingFilters,
   ViewingStatus,
 } from "@/types/title-tracking";
 
@@ -127,12 +129,13 @@ export function useTrackingQuery(
   userId: number | undefined,
   status: ViewingStatus,
   page = 1,
-  pageSize = 20
+  pageSize = 20,
+  filters: TrackingFilters = DEFAULT_TRACKING_FILTERS
 ) {
   const enabled = useTrackingEnabled(userId);
   return useQuery({
-    queryKey: ["titleTracking", userId, status, page, pageSize],
-    queryFn: () => getTracking(userId, status, page, pageSize),
+    queryKey: ["titleTracking", userId, status, page, pageSize, filters],
+    queryFn: () => getTracking(userId, status, page, pageSize, filters),
     enabled,
   });
 }

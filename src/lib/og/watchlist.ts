@@ -19,20 +19,58 @@ export interface OgWatchlistData {
   items: OgWatchlistItem[];
 }
 
-export type StoryVariantId = "polaroid" | "collage" | "fan" | "filmstrip" | "streaming";
+export type StoryVariantId =
+  | "polaroid"
+  | "collage"
+  | "fan"
+  | "filmstrip"
+  | "streaming"
+  | "spotlight";
 
-export const STORY_VARIANT_OPTIONS: Array<{ value: StoryVariantId; label: string }> = [
+export interface StoryVariantOption {
+  value: StoryVariantId;
+  label: string;
+  /** Pro-only depth. Every free variant stays available. */
+  premium?: boolean;
+}
+
+export const STORY_VARIANT_OPTIONS: StoryVariantOption[] = [
   { value: "polaroid", label: "Polaroid" },
   { value: "collage", label: "Collage" },
   { value: "fan", label: "Fan" },
   { value: "filmstrip", label: "Film Strip" },
   { value: "streaming", label: "Streaming UI" },
+  { value: "spotlight", label: "Spotlight", premium: true },
 ];
 
 export function parseStoryVariant(value: string | null | undefined): StoryVariantId {
   return STORY_VARIANT_OPTIONS.some((o) => o.value === value)
     ? (value as StoryVariantId)
     : "collage";
+}
+
+export function isPremiumStoryVariant(value: StoryVariantId): boolean {
+  return STORY_VARIANT_OPTIONS.some((o) => o.value === value && o.premium);
+}
+
+/**
+ * Server-side entitlement check for the OG route. Social crawlers have no
+ * cookie and correctly get the free variant; a signed-in Pro user's browser
+ * carries the same httpOnly access token the proxy uses.
+ */
+export async function fetchIsPro(accessToken: string | undefined): Promise<boolean> {
+  if (!accessToken) return false;
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/entitlements/me`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { pro?: boolean };
+    return data.pro === true;
+  } catch {
+    return false;
+  }
 }
 
 const BACKEND_URL = process.env.BACKEND_URL || "https://api-bingewise.com";

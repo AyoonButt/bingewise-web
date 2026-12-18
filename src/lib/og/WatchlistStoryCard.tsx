@@ -797,6 +797,64 @@ function StreamingVariant({ watchlist }: { watchlist: OgWatchlistData }) {
   )
 }
 
+/* ---------------- 6. SPOTLIGHT (Pro) ---------------- */
+
+/**
+ * Pro variant: one hero poster with an editorial mini-row underneath.
+ * Deliberately poster-led like the mobile cards, not a data panel.
+ */
+function SpotlightVariant({ watchlist }: { watchlist: OgWatchlistData }) {
+  const accent = normalizeAccent(watchlist.accentColor)
+  const hero = watchlist.items[0]
+  const rest = watchlist.items.slice(1, 4)
+  return (
+    <FramedRoot watchlist={watchlist} accent={accent}>
+      {!hero ? (
+        <EmptyPosterArea watchlist={watchlist} accent={accent} />
+      ) : (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 34,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              padding: 12,
+              backgroundColor: '#FFFFFF',
+              borderRadius: 12,
+              transform: 'rotate(-2deg)',
+            }}
+          >
+            <PosterCell item={hero} width={430} radius={6} />
+          </div>
+          {rest.length > 0 && (
+            <div style={{ display: 'flex', gap: 18 }}>
+              {rest.map((item, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    padding: 6,
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: 8,
+                    transform: `rotate(${(i - 1) * 3}deg)`,
+                  }}
+                >
+                  <PosterCell item={item} width={170} radius={4} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </FramedRoot>
+  )
+}
+
 /* ---------------- Root ---------------- */
 
 export function WatchlistStoryCard({
@@ -815,6 +873,8 @@ export function WatchlistStoryCard({
       return <FilmStripVariant watchlist={watchlist} />
     case 'streaming':
       return <StreamingVariant watchlist={watchlist} />
+    case 'spotlight':
+      return <SpotlightVariant watchlist={watchlist} />
     case 'collage':
     default:
       return <CollageVariant watchlist={watchlist} />

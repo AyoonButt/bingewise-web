@@ -59,6 +59,8 @@ const PUBLIC_POST_PATHS = [
  */
 function isPublicGetPath(path: string): boolean {
   if (PUBLIC_GET_PATHS.some((p) => path.startsWith(p))) return true;
+  // Profile favorites, appearance and pinned review are public.
+  if (/^api\/profile\/\d+\/(favorites|settings|pinned-review)$/.test(path)) return true;
   return /^api\/posts\/\d+\/[^/]+$/.test(path);
 }
 
@@ -121,10 +123,18 @@ async function proxyRequest(
     headers["Content-Type"] = contentType;
   }
 
-  let body: string | undefined;
+  let body: ArrayBuffer | string | undefined;
   if (method !== "GET") {
-    body = await request.text();
-    if (!body) body = undefined;
+    if (contentType?.toLowerCase().startsWith("multipart/form-data")) {
+      // Multipart carries binary image bytes: request.text() would UTF-8
+      // decode them and corrupt the file. Forward the raw buffer and keep the
+      // original Content-Type (which includes the boundary).
+      const buffer = await request.arrayBuffer();
+      if (buffer.byteLength > 0) body = buffer;
+    } else {
+      const text = await request.text();
+      if (text) body = text;
+    }
   }
 
   const res = await fetch(url, { method, headers, body });

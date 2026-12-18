@@ -7,6 +7,7 @@ import type {
   TitleTrackingRawDto,
   TitleTrackingStatusPage,
   TrackCandidate,
+  TrackingFilters,
   TrackingMediaType,
   ViewingStatus,
 } from "@/types/title-tracking";
@@ -107,11 +108,18 @@ export function candidateFromPost(post: PostDto): TrackCandidate {
   };
 }
 
+export const DEFAULT_TRACKING_FILTERS: TrackingFilters = {
+  mediaType: "all",
+  minRating: 0,
+  sort: "recent",
+};
+
 export async function getTracking(
   userId: number | undefined,
   status: ViewingStatus,
   page = 1,
-  pageSize = 20
+  pageSize = 20,
+  filters: TrackingFilters = DEFAULT_TRACKING_FILTERS
 ): Promise<TitleTrackingStatusPage> {
   void userId;
   const params = new URLSearchParams({
@@ -119,6 +127,9 @@ export async function getTracking(
     page: String(page),
     pageSize: String(pageSize),
   });
+  if (filters.mediaType !== "all") params.set("mediaType", filters.mediaType);
+  if (filters.minRating > 0) params.set("minRating", String(filters.minRating));
+  if (filters.sort !== "recent") params.set("sort", filters.sort);
   const raw = await apiClient<TitleTrackingPageResponse>(
     `${TRACKING_PATH}?${params}`
   );

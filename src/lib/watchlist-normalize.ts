@@ -41,6 +41,8 @@ export function normalizeWatchlist(dto: WatchlistDTO): Watchlist {
     ownerAvatarUrl: dto.ownerAvatarUrl ?? null,
     itemCount: dto.itemCount,
     collaboratorCount: dto.collaboratorCount ?? 0,
+    pinned: dto.pinned ?? false,
+    folder: dto.folder ?? null,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };

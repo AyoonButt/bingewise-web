@@ -42,7 +42,7 @@ const faqs = [
   {
     question: "Is BingeWise free?",
     answer:
-      "Yes, BingeWise is completely free to use. Create an account, build watchlists, and get personalized recommendations at no cost. There are no premium tiers or hidden fees.",
+      "Yes, the core of BingeWise is free: create an account, build watchlists, track what you watch, and get personalized recommendations and release alerts at no cost. An optional BingeWise Pro plan removes ads and adds power tools such as stats, alert controls and HD story cards. There are no hidden fees, and the free experience never expires.",
   },
   {
     question: "How does BingeWise find shows for me?",

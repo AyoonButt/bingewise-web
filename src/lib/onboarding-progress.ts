@@ -9,10 +9,10 @@ export const ONBOARDING_STEP_LIST: ReadonlyArray<{
   { id: "region-language", href: "/onboarding/region-language", shortLabel: "Region", label: "Region & Language" },
   { id: "content-rating", href: "/onboarding/ratings", shortLabel: "Rating", label: "Content Rating" },
   { id: "streaming-services", href: "/onboarding/streaming", shortLabel: "Streaming", label: "Streaming" },
-  { id: "stay-connected", href: "/onboarding/stay-connected", shortLabel: "Alerts", label: "Stay Connected" },
   { id: "vibe-check", href: "/onboarding/vibe-check", shortLabel: "Vibe", label: "Vibe Check" },
   { id: "taste-calibration", href: "/onboarding/taste-calibration", shortLabel: "Taste", label: "Taste Calibration" },
   { id: "recommended-for-you", href: "/onboarding/recommended-for-you", shortLabel: "For You", label: "Recommended For You" },
+  { id: "stay-connected", href: "/onboarding/stay-connected", shortLabel: "Alerts", label: "Stay Connected" },
 ];
 
 export const ONBOARDING_SCHEMA_VERSION = 2;
@@ -22,10 +22,10 @@ export const ONBOARDING_STEP_IDS = [
   "region-language",
   "content-rating",
   "streaming-services",
-  "stay-connected",
   "vibe-check",
   "taste-calibration",
   "recommended-for-you",
+  "stay-connected",
 ] as const;
 
 export type OnboardingStepId = (typeof ONBOARDING_STEP_IDS)[number];

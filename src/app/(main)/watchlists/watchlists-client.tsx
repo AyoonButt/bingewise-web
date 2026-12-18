@@ -347,9 +347,13 @@ function MyListsTab({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {watchlists.map((w) => (
-        <WatchlistCard key={w.id} watchlist={w} />
-      ))}
+      {[...watchlists]
+        .sort(
+          (a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt
+        )
+        .map((w) => (
+          <WatchlistCard key={w.id} watchlist={w} />
+        ))}
     </div>
   );
 }

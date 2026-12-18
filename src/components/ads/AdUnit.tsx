@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useConsentStore } from "@/stores/consent-store";
+import { useEntitlement } from "@/hooks/use-entitlement";
 import { AD_SLOTS, getAdClient, type AdPlacement } from "@/lib/ads";
 import { analytics } from "@/lib/analytics";
 
@@ -24,13 +25,15 @@ export function AdUnit({
   minHeight?: number;
 }) {
   const adConsent = useConsentStore((s) => s.adConsent);
+  // Pro is ad-free everywhere: never load or push a unit for Pro users.
+  const { isPro } = useEntitlement();
   const ref = useRef<HTMLDivElement>(null);
   const impressedRef = useRef(false);
   const reportedLoadRef = useRef(false);
 
   const client = getAdClient();
   const slot = AD_SLOTS[placement];
-  const active = !!client && !!slot && adConsent === true;
+  const active = !!client && !!slot && adConsent === true && !isPro;
 
   useEffect(() => {
     if (!active || typeof window === "undefined") return;

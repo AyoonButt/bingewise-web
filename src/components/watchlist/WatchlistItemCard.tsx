@@ -3,7 +3,7 @@
 import { useState, DragEvent, PointerEvent, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Move, Loader2, Trash2, X } from "lucide-react";
+import { Check, Move, Loader2, Trash2, X } from "lucide-react";
 import { tmdbImage } from "@/lib/tmdb";
 import { cn } from "@/lib/utils";
 import type { WatchlistItem } from "@/types/watchlist";
@@ -33,6 +33,8 @@ interface WatchlistItemCardProps {
   trackingEntry?: TitleTrackingDto | null;
   /** When present the card renders in reorder mode: draggable + move controls. */
   reorder?: WatchlistCardReorder;
+  /** When present the card renders in selection mode (bulk edit). */
+  selection?: { selected: boolean; onToggle: () => void };
 }
 
 export function WatchlistItemCard({
@@ -42,10 +44,12 @@ export function WatchlistItemCard({
   onRemove,
   trackingEntry,
   reorder,
+  selection,
 }: WatchlistItemCardProps) {
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const allowRemove = (canRemove ?? isOwner ?? false) && !reorder;
+  const allowRemove =
+    (canRemove ?? isOwner ?? false) && !reorder && !selection;
 
   const handleRemove = async () => {
     setRemoving(true);
@@ -64,7 +68,8 @@ export function WatchlistItemCard({
           "relative group",
           reorder?.dragging && "opacity-40",
           reorder?.dragOver && "ring-2 ring-primary ring-inset rounded-xl",
-          reorder?.isTouchDragging && "opacity-40 z-10"
+          reorder?.isTouchDragging && "opacity-40 z-10",
+          selection?.selected && "ring-2 ring-primary ring-inset rounded-xl"
         )}
         onDragOver={reorder?.onDragOver}
         onDrop={reorder?.onDrop}
@@ -81,6 +86,14 @@ export function WatchlistItemCard({
           draggable={!!reorder}
           onDragStart={reorder?.onDragStart}
           onDragEnd={reorder?.onDragEnd}
+          onClick={
+            selection
+              ? (event) => {
+                  event.preventDefault();
+                  selection.onToggle();
+                }
+              : undefined
+          }
         >
           <div className="relative aspect-[2/3] rounded-xl overflow-hidden shadow-md bg-muted">
             {item.posterPath ? (
@@ -96,6 +109,19 @@ export function WatchlistItemCard({
               <div className="w-full h-full flex items-center justify-center text-muted-foreground text-sm p-2 text-center">
                 {item.title}
               </div>
+            )}
+            {selection && (
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors",
+                  selection.selected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-white/80 bg-black/50 text-transparent"
+                )}
+              >
+                <Check className="h-4 w-4" />
+              </span>
             )}
             {reorder && (
               <span

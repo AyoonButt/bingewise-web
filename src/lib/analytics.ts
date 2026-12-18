@@ -40,6 +40,8 @@ export const ANALYTICS_EVENTS = {
   ONBOARDING_STEP_COMPLETED: "bw_onboarding_step_completed",
   ONBOARDING_EXITED: "bw_onboarding_exited",
   ONBOARDING_RESUME_USED: "bw_onboarding_resume_used",
+  ONBOARDING_MOOD_TOGGLED: "bw_onboarding_mood_toggled",
+  ONBOARDING_MOOD_CONTINUED: "bw_onboarding_mood_continued",
   SIGNUP_PROMPT_SHOWN: "bw_signup_prompt_shown",
   SIGNUP_PROVIDER_CLICKED: "bw_signup_provider_clicked",
   VIBE_CARD_DECISION: "bw_vibe_card_decision",
@@ -519,6 +521,19 @@ export const analytics = {
   },
   logOnboardingResumeUsed(step: string) {
     logEvent(ANALYTICS_EVENTS.ONBOARDING_RESUME_USED, { step });
+  },
+  logOnboardingMoodToggled(moodId: string, selected: boolean, count: number) {
+    logEvent(ANALYTICS_EVENTS.ONBOARDING_MOOD_TOGGLED, {
+      mood_id: moodId,
+      selected,
+      count,
+    });
+  },
+  logOnboardingMoodContinued(moodIds: string[], count: number) {
+    logEvent(ANALYTICS_EVENTS.ONBOARDING_MOOD_CONTINUED, {
+      mood_ids: moodIds.join(","),
+      count,
+    });
   },
   logVibeCardDecision(decision: "liked" | "soft-avoid" | "skip") {
     logEvent(ANALYTICS_EVENTS.VIBE_CARD_DECISION, { decision });

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { FolderOpen, Loader2, Pin, X } from "lucide-react";
+import { useEntitlement } from "@/hooks/use-entitlement";
+import { ProLock } from "@/components/premium/pro-lock";
 import { WATCHLIST_PALETTE, parseCoverColor } from "./palette";
 
 interface EditWatchlistDialogProps {
@@ -9,6 +11,8 @@ interface EditWatchlistDialogProps {
   name: string;
   description: string | null;
   coverColor: string | null;
+  pinned: boolean;
+  folder: string | null;
   isSaving: boolean;
   error?: string | null;
   onClose: () => void;
@@ -16,29 +20,38 @@ interface EditWatchlistDialogProps {
     name?: string;
     description?: string | null;
     coverColor?: string | null;
+    pinned?: boolean;
+    folder?: string | null;
   }) => void;
 }
 
-/** Edit a watchlist's title, description, and accent color. */
+/** Edit a watchlist's title, description, accent color and Pro list tools. */
 export function EditWatchlistDialog({
   open,
   name: initialName,
   description: initialDescription,
   coverColor,
+  pinned: initialPinned,
+  folder: initialFolder,
   isSaving,
   error,
   onClose,
   onSave,
 }: EditWatchlistDialogProps) {
+  const { isPro } = useEntitlement();
   const [name, setName] = useState(initialName);
   const [description, setDescription] = useState(initialDescription ?? "");
   const [color, setColor] = useState(parseCoverColor(coverColor));
+  const [pinned, setPinned] = useState(initialPinned);
+  const [folder, setFolder] = useState(initialFolder ?? "");
 
   useEffect(() => {
     if (open) {
       setName(initialName);
       setDescription(initialDescription ?? "");
       setColor(parseCoverColor(coverColor));
+      setPinned(initialPinned);
+      setFolder(initialFolder ?? "");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -57,7 +70,9 @@ export function EditWatchlistDialog({
   const dirty =
     name.trim() !== initialName ||
     description.trim() !== (initialDescription ?? "") ||
-    color !== parseCoverColor(coverColor);
+    color !== parseCoverColor(coverColor) ||
+    pinned !== initialPinned ||
+    folder.trim() !== (initialFolder ?? "");
   const canSave = name.trim().length > 0 && dirty && !isSaving;
 
   const handleSave = () => {
@@ -66,12 +81,18 @@ export function EditWatchlistDialog({
       name?: string;
       description?: string | null;
       coverColor?: string | null;
+      pinned?: boolean;
+      folder?: string | null;
     } = {};
     if (name.trim() !== initialName) patch.name = name.trim();
     if (description.trim() !== (initialDescription ?? "")) {
       patch.description = description.trim() || null;
     }
     if (color !== parseCoverColor(coverColor)) patch.coverColor = color;
+    if (pinned !== initialPinned) patch.pinned = pinned;
+    if (folder.trim() !== (initialFolder ?? "")) {
+      patch.folder = folder.trim() || null;
+    }
     onSave(patch);
   };
 
@@ -139,6 +160,57 @@ export function EditWatchlistDialog({
                 }}
               />
             ))}
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-xl border border-border p-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <Pin className="h-4 w-4" />
+              Pin to top
+            </span>
+            {!isPro && <ProLock label="Pro" />}
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-muted-foreground">
+              Pinned lists appear first in My Lists.
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={pinned}
+              disabled={!isPro}
+              onClick={() => setPinned((value) => !value)}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                pinned ? "bg-primary" : "bg-muted"
+              } disabled:opacity-50`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  pinned ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="space-y-1 border-t border-border pt-3">
+            <label
+              className="flex items-center gap-2 text-sm font-medium"
+              htmlFor="edit-watchlist-folder"
+            >
+              <FolderOpen className="h-4 w-4" />
+              Folder
+              {!isPro && <ProLock label="Pro" />}
+            </label>
+            <input
+              id="edit-watchlist-folder"
+              value={folder}
+              onChange={(e) => setFolder(e.target.value)}
+              disabled={!isPro}
+              placeholder="e.g. Sci-fi marathon"
+              className="input-base disabled:opacity-50"
+              maxLength={100}
+            />
           </div>
         </div>
 

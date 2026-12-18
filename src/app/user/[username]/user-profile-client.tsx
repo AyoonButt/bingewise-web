@@ -12,6 +12,7 @@ import {
   Info,
   Loader2,
   Lock,
+  Pin,
   Settings,
   UserPlus,
 } from "lucide-react";
@@ -32,6 +33,10 @@ import {
   useProfileFollow,
   useUserProfileData,
 } from "@/hooks/use-user-profile";
+import { useFavorites } from "@/hooks/use-favorites";
+import { usePinnedReview } from "@/hooks/use-pinned-review";
+import { useProfileSettings } from "@/hooks/use-profile-settings";
+import { themeGradient } from "@/lib/profile-themes";
 import type { FollowingUser, UserDto } from "@/types/user";
 import type { PostDto } from "@/types/post";
 
@@ -111,6 +116,9 @@ export default function UserProfileClient({ initialUser }: UserProfileClientProp
   }, [userId]);
 
   const { data: stats } = useFollowStats(userId);
+  const { favorites } = useFavorites(userId);
+  const { pinned } = usePinnedReview(userId);
+  const { settings: profileSettings } = useProfileSettings(userId);
   const {
     isFollowing,
     isPending,
@@ -163,7 +171,12 @@ export default function UserProfileClient({ initialUser }: UserProfileClientProp
   return (
     <div className="space-y-6">
       <div className="card overflow-hidden">
-        <div className="relative h-32 bg-gradient-to-br from-[#0D47A1] via-[#1565C0] to-[#42A5F5]">
+        <div
+          className={cn(
+            "relative h-32 bg-gradient-to-br",
+            themeGradient(profileSettings?.theme)
+          )}
+        >
           <button
             onClick={() => router.back()}
             className="absolute top-3 left-3 h-9 w-9 rounded-full bg-black/25 text-white flex items-center justify-center hover:bg-black/40 transition-colors"
@@ -210,7 +223,7 @@ export default function UserProfileClient({ initialUser }: UserProfileClientProp
         <div className="px-4 pb-4">
           <div className="relative -mt-10 flex items-end">
             <Image
-              src={userAvatarUrl(user.userId, 160)}
+              src={userAvatarUrl(user.userId, 160, user.avatarUrl)}
               alt={user.name}
               width={80}
               height={80}
@@ -250,8 +263,64 @@ export default function UserProfileClient({ initialUser }: UserProfileClientProp
               onClick={() => setViewMode("lists")}
             />
           </div>
+
+          {favorites.length > 0 && (
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+              {favorites.map((favorite) => (
+                <Link
+                  key={`${favorite.tmdbId}:${favorite.mediaType}`}
+                  href={`/post/${favorite.tmdbId}?type=${favorite.mediaType}`}
+                  title={favorite.title}
+                  className="w-16 shrink-0"
+                >
+                  <div className="relative aspect-[2/3] overflow-hidden rounded-md border border-border bg-muted">
+                    {favorite.posterPath ? (
+                      <Image
+                        src={tmdbImage(favorite.posterPath, "w185")}
+                        alt={favorite.title}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full items-center justify-center p-1 text-center text-[9px] text-muted-foreground">
+                        {favorite.title}
+                      </span>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {pinned && (
+        <div className="card space-y-2 p-4">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Pin className="h-3.5 w-3.5" />
+            Pinned review
+          </p>
+          <p className="text-sm">{pinned.content}</p>
+          <Link
+            href={`/post/${pinned.tmdbId}?type=${pinned.mediaType}`}
+            className="flex items-center gap-3 rounded-lg border border-border p-2 transition-colors hover:bg-accent/50"
+          >
+            {pinned.posterPath && (
+              <Image
+                src={tmdbImage(pinned.posterPath, "w185")}
+                alt=""
+                width={32}
+                height={48}
+                className="rounded object-cover"
+              />
+            )}
+            <span className="truncate text-sm font-medium">
+              {pinned.postTitle}
+            </span>
+          </Link>
+        </div>
+      )}
 
       {isOwnProfile && (
         <Link

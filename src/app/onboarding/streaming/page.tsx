@@ -260,7 +260,7 @@ export default function OnboardingStreamingPage() {
     store.setSelectedProviders(selected.map((provider) => provider.providerId).filter((id): id is number => id !== null));
     store.setSelectedProvidersDetails(selected);
     store.markStepCompleted("streaming-services");
-    router.push("/onboarding/stay-connected");
+    router.push("/onboarding/vibe-check");
   };
 
   return (

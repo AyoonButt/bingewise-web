@@ -310,6 +310,45 @@
 .welcome-polaroid {
   position: absolute;
   transform: rotate(var(--welcome-rotation));
+  transition:
+    opacity 250ms ease,
+    filter 250ms ease,
+    transform 250ms ease;
+}
+
+.welcome-polaroid-lit {
+  z-index: 1;
+  transform: rotate(var(--welcome-rotation)) scale(1.06);
+}
+
+.welcome-polaroid-dim {
+  opacity: 0.35;
+  filter: saturate(0.35) brightness(0.85);
+}
+
+.welcome-mood-tint {
+  animation: welcome-tint-in 250ms ease;
+}
+
+@keyframes welcome-tint-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-polaroid {
+    transition: none;
+  }
+  .welcome-polaroid-lit {
+    transform: rotate(var(--welcome-rotation));
+  }
+  .welcome-mood-tint {
+    animation: none;
+  }
 }
 
 .welcome-gradient-overlay {
