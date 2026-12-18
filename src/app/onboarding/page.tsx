@@ -141,18 +141,18 @@ export default function OnboardingWelcomePage() {
               <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
                 <BrandLogo size="md" className="text-primary" />
               </div>
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="welcome-text-scrim mx-auto max-w-md rounded-2xl px-4 py-2 text-2xl font-bold tracking-tight">
                 Find something great to watch, tuned to your taste.
               </h1>
             </div>
 
             {/* Mood picker */}
             <div className="space-y-3">
-              <p className="text-center text-sm font-medium text-muted-foreground">
+              <p className="welcome-text-scrim mx-auto w-fit rounded-full px-3 py-1 text-center text-sm font-medium text-muted-foreground">
                 What sounds good tonight?
               </p>
               <MoodTiles selected={moods} onToggle={toggleMood} />
-              <p className="text-center text-xs text-muted-foreground">
+              <p className="welcome-text-scrim mx-auto w-fit rounded-full px-3 py-1 text-center text-xs text-muted-foreground">
                 {moods.length >= MAX_MOODS
                   ? `${MAX_MOODS} is the max - deselect one to swap.`
                   : `Pick up to ${MAX_MOODS}.`}
@@ -193,10 +193,10 @@ export default function OnboardingWelcomePage() {
                       : "Continue"}
                     <ChevronRight className="h-4 w-4" />
                   </button>
-                  <p className="text-center text-xs text-muted-foreground">
+                  <p className="welcome-text-scrim mx-auto w-fit rounded-full px-3 py-1 text-center text-xs text-muted-foreground">
                     About 2 minutes · skip anytime
                   </p>
-                  <p className="text-center text-xs text-muted-foreground">
+                  <p className="welcome-text-scrim mx-auto w-fit rounded-full px-3 py-1 text-center text-xs text-muted-foreground">
                     No account needed
                   </p>
                 </>
