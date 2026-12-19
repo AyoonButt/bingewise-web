@@ -11,7 +11,7 @@ import { MOOD_IDS, type MoodId } from "@/lib/moods";
  */
 const POSTERS_BY_MOOD: Record<MoodId, string[]> = {
   laugh: [
-    "https://image.tmdb.org/t/p/w342/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg", // Pulp Fiction
+    "https://image.tmdb.org/t/p/w342/7Q3efxd3AF1vQjlSxnlerSA7RzN.jpg", // Airplane!
     "https://image.tmdb.org/t/p/w342/7DJKHzAi83BmQrWLrYYOqcoKfhR.jpg", // The Office
     "https://image.tmdb.org/t/p/w342/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg", // The Grand Budapest Hotel
     "https://image.tmdb.org/t/p/w342/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg", // Barbie
@@ -19,12 +19,12 @@ const POSTERS_BY_MOOD: Record<MoodId, string[]> = {
   thrill: [
     "https://image.tmdb.org/t/p/w342/qJ2tW6WMUDux911r6m7haRef0WH.jpg", // The Dark Knight
     "https://image.tmdb.org/t/p/w342/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg", // Get Out
-    "https://image.tmdb.org/t/p/w342/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg", // Oppenheimer
+    "https://image.tmdb.org/t/p/w342/191nKfP0ehp3uIvWqgPbFmI4lv9.jpg", // Se7en
     "https://image.tmdb.org/t/p/w342/7fn624j5lj3xTme2SgiLCeuedmO.jpg", // Whiplash
   ],
   cozy: [
-    "https://image.tmdb.org/t/p/w342/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg", // Forrest Gump
-    "https://image.tmdb.org/t/p/w342/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg", // The Shawshank Redemption
+    "https://image.tmdb.org/t/p/w342/1QZNWOOwfRi86ZApGvr2TtJZPBK.jpg", // Julie & Julia
+    "https://image.tmdb.org/t/p/w342/rFOiFUhTMtDetqCGClC9PIgnC1P.jpg", // When Harry Met Sally...
     "https://image.tmdb.org/t/p/w342/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg", // La La Land
     "https://image.tmdb.org/t/p/w342/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg", // Amélie
   ],
@@ -42,9 +42,9 @@ const POSTERS_BY_MOOD: Record<MoodId, string[]> = {
   ],
   asia: [
     "https://image.tmdb.org/t/p/w342/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg", // Spirited Away
-    "https://image.tmdb.org/t/p/w342/q719jXXEzOoYaps6babgKnONONX.jpg", // Your Name
-    "https://image.tmdb.org/t/p/w342/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg", // Parasite
-    "https://image.tmdb.org/t/p/w342/vNVFt6dtcqnI7hqa6LFBUibuFiw.jpg", // Train to Busan
+    "https://image.tmdb.org/t/p/w342/2iUyLK0QyTI6VlXOp3SZbBeR7UW.jpg", // Alice in Borderland
+    "https://image.tmdb.org/t/p/w342/fgBNLPr6mC8pxuR79ENAJY4nBmj.jpg", // Crash Landing on You
+    "https://image.tmdb.org/t/p/w342/8TZbpPpLQVS2i7P7yUVhrFlFsmW.jpg", // The Untamed
   ],
 };
 

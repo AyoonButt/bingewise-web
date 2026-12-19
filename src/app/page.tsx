@@ -4,12 +4,13 @@ import { FAQPageJsonLd } from "@/components/seo/JsonLd";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { AuthenticatedRedirect } from "@/components/AuthenticatedRedirect";
 import { WatchlistCard } from "@/components/watchlist/WatchlistCard";
+import { WelcomeBackdrop } from "@/components/onboarding/WelcomeBackdrop";
 import {
   fetchPublicWatchlistsForRender,
   fetchWatchlistPreviewPosters,
 } from "@/lib/watchlist-server";
 
-const HOME_TITLE = "BingeWise — Personalized Movie & TV Recommendations";
+const HOME_TITLE = "BingeWise: Personalized Movie & TV Recommendations";
 const HOME_DESCRIPTION =
   "BingeWise learns what you like and recommends movies and TV shows across Netflix, Prime Video, Disney+, and more. Build watchlists, track what you watch, and decide what to watch next.";
 
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
         url: "https://www.bingewise.net/api/og/static/home.jpg",
         width: 1200,
         height: 630,
-        alt: "BingeWise – Personalized Movie & TV Recommendations",
+        alt: "BingeWise: Personalized Movie & TV Recommendations",
       },
     ],
     type: "website",
@@ -94,10 +95,11 @@ export default async function Home() {
           className="relative overflow-hidden"
           style={{ background: `linear-gradient(to bottom, var(--hero-from), var(--hero-via), var(--background))` }}
         >
+          <WelcomeBackdrop />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] rounded-full blur-3xl pointer-events-none" style={{ backgroundColor: "var(--hero-blob-primary)" }} />
           <div className="absolute -top-10 right-0 w-[400px] h-[400px] rounded-full blur-3xl pointer-events-none" style={{ backgroundColor: "var(--hero-blob-secondary)" }} />
           <div className="absolute -top-10 left-0 w-[300px] h-[300px] rounded-full blur-3xl pointer-events-none" style={{ backgroundColor: "var(--hero-blob-secondary)" }} />
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-20 text-center">
+          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-20 text-center">
             <div className="flex justify-center mb-6">
               <BrandLogo size="lg" />
             </div>
@@ -105,10 +107,9 @@ export default async function Home() {
               Personalized Movie &amp; TV Recommendations
             </h1>
             <p className="mt-5 text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              BingeWise is a personalized movie and TV recommendation app. Tell
-              us what you like and we will surface hidden gems, trending picks,
-              and classics across every streaming service you use, so you spend
-              less time scrolling and get straight to your next binge.
+              BingeWise learns your taste from what you rate, save, and browse,
+              then recommends your next watch across every streaming service
+              you use, with watchlists and availability built in.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
@@ -123,12 +124,6 @@ export default async function Home() {
               >
                 Sign In
               </Link>
-              <Link
-                href="/onboarding"
-                className="btn-ghost h-12 px-8 text-sm font-semibold text-muted-foreground"
-              >
-                Personalize Your Feed
-              </Link>
             </div>
           </div>
         </section>
@@ -137,37 +132,34 @@ export default async function Home() {
         <section className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
           <div className="text-center mb-10">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              A platform built for people who love watching
+              Built for people who love watching
             </h2>
             <p className="mt-4 text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              Whether you want a prestige drama, a weekend marathon, or
-              whatever your friends are watching, BingeWise builds a feed
-              around your taste, not just what is popular right now.
+              Prestige drama, a weekend marathon, or whatever your friends are
+              watching. BingeWise builds a feed around your taste, not just
+              what is popular.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="card p-6 space-y-3">
               <h3 className="font-semibold text-lg">Personalized Feed</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Our recommendation engine learns from your ratings, watchlists,
-                and browsing patterns to surface titles you will genuinely enjoy.
-                The more you use BingeWise, the better it gets.
+                Recommendations learn from your ratings, watchlists, and
+                browsing, and get better the more you use BingeWise.
               </p>
             </div>
             <div className="card p-6 space-y-3">
               <h3 className="font-semibold text-lg">Cross-Service Watchlists</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Track shows and movies across Netflix, Hulu, Disney+, and dozens
-                of other services in one place. See streaming availability
-                instantly so you never have to search twice.
+                Track shows and movies across Netflix, Hulu, Disney+, and
+                dozens more in one place, with streaming availability built in.
               </p>
             </div>
             <div className="card p-6 space-y-3">
               <h3 className="font-semibold text-lg">Community Insights</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Follow users with similar taste, discover what fans are watching,
-                and share your own recommendations. BingeWise is better when
-                it is shared.
+                Follow people with similar taste, see what fans are watching,
+                and share your own picks.
               </p>
             </div>
           </div>
@@ -186,9 +178,8 @@ export default async function Home() {
                 Built for Binge-Watchers
               </h2>
               <p className="relative text-muted-foreground max-w-xl mx-auto leading-relaxed">
-                Into edge-of-your-seat thrillers? Cozy comedies? Deep-dive
-                documentaries? BingeWise picks up on what you like and keeps
-                your next obsession queued up.
+                Thrillers, cozy comedies, deep-dive docs. BingeWise keeps your
+                next obsession queued up.
               </p>
               <div className="relative flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                 <Link
@@ -222,7 +213,7 @@ export default async function Home() {
                   Popular watchlists
                 </h2>
                 <p className="mt-2 text-muted-foreground">
-                  Public lists people actually use — clone one to make it yours.
+                  Public lists people actually use. Clone one to make it yours.
                 </p>
               </div>
               <Link
@@ -232,7 +223,7 @@ export default async function Home() {
                 Browse all
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 text-left sm:grid-cols-2">
               {popularWatchlists.map((watchlist) => (
                 <WatchlistCard
                   key={watchlist.id}
@@ -274,7 +265,7 @@ export default async function Home() {
               Ready to start bingeing?
             </h2>
             <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
-              Sign up for free and let BingeWise find your next favorite show.
+              Sign up free and find your next favorite show.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
