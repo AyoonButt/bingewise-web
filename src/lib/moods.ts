@@ -21,8 +21,8 @@ export interface MoodDefinition {
   id: MoodId;
   label: string;
   genreIds: number[];
-  /** Translucent Tailwind gradient fill, written out so Tailwind can see it. */
-  gradient: string;
+  /** Cover accent hex used to tint the tile's edge gradient. */
+  accent: string;
 }
 
 export const MOODS: MoodDefinition[] = [
@@ -30,37 +30,37 @@ export const MOODS: MoodDefinition[] = [
     id: "laugh",
     label: "Make me laugh",
     genreIds: [35],
-    gradient: "from-amber-400/30 via-orange-400/15 to-rose-400/10",
+    accent: "#F59E0B",
   },
   {
     id: "thrill",
     label: "Edge of my seat",
     genreIds: [53, 9648],
-    gradient: "from-slate-500/30 via-indigo-500/15 to-violet-500/10",
+    accent: "#6366F1",
   },
   {
     id: "cozy",
     label: "Something cozy",
     genreIds: [10749, 18],
-    gradient: "from-rose-400/25 via-amber-300/15 to-orange-300/10",
+    accent: "#F43F5E",
   },
   {
     id: "mind",
     label: "Mind-bending",
     genreIds: [878, 9648],
-    gradient: "from-cyan-400/25 via-sky-500/15 to-indigo-500/10",
+    accent: "#06B6D4",
   },
   {
     id: "family",
     label: "Family night",
     genreIds: [10751, 16],
-    gradient: "from-lime-400/25 via-emerald-400/15 to-teal-400/10",
+    accent: "#10B981",
   },
   {
     id: "asia",
     label: "Anime & Asian drama",
     genreIds: [9001, 9002, 9003, 9004],
-    gradient: "from-pink-400/25 via-fuchsia-400/15 to-purple-400/10",
+    accent: "#D946EF",
   },
 ];
 

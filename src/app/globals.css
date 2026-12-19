@@ -227,12 +227,14 @@
   /* Watchlist list-card polaroid preview. Dark slab in dark theme, light
      surface in light theme; the inline accent gradient stops reference
      --wlp-surface so both themes share one background-image. */
-  .watchlist-polaroid-card {
+  .watchlist-polaroid-card,
+  .mood-tile {
     --wlp-surface: #f7f7fa;
     background-color: var(--wlp-surface);
   }
 
-  .dark .watchlist-polaroid-card {
+  .dark .watchlist-polaroid-card,
+  .dark .mood-tile {
     --wlp-surface: #0e0e13;
   }
 
