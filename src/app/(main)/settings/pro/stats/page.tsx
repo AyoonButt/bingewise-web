@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BarChart3, ChevronLeft, Loader2, Lock, Star, Tv } from "lucide-react";
-import { useStats } from "@/hooks/use-stats";
+import { useStats, useStatsTeaser } from "@/hooks/use-stats";
 import { tmdbImage } from "@/lib/tmdb";
 import type { UserStats } from "@/types/stats";
 
@@ -173,6 +173,7 @@ function StatsBody({ stats }: { stats: UserStats }) {
 
 export default function StatsPage() {
   const { data, isPro, entitlementLoading, isLoading, error, refetch } = useStats();
+  const teaser = useStatsTeaser();
 
   return (
     <div className="space-y-6">
@@ -196,17 +197,55 @@ export default function StatsPage() {
       )}
 
       {!entitlementLoading && !isPro && (
-        <div className="card space-y-4 p-6 text-center">
-          <Lock className="mx-auto h-8 w-8 text-primary" />
-          <div className="space-y-1">
-            <p className="font-semibold">Stats are part of BingeWise Pro</p>
-            <p className="text-sm text-muted-foreground">
-              See your taste profile, rating history and activity over time.
-            </p>
+        <div className="card space-y-4 p-6">
+          <div className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-primary" />
+            <p className="font-semibold">Your stats, so far</p>
           </div>
-          <Link href="/pricing" className="btn-primary inline-flex h-10 items-center px-5">
-            See Pro
-          </Link>
+
+          {teaser.data ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <StatTile label="Titles tracked" value={teaser.data.tracked} />
+              <StatTile label="Watched" value={teaser.data.watched} />
+              <StatTile
+                label="Average rating"
+                value={teaser.data.averageRating?.toFixed(1) ?? "–"}
+              />
+              <StatTile
+                label="Top genre"
+                value={teaser.data.topGenre?.name ?? "–"}
+              />
+            </div>
+          ) : teaser.isLoading ? (
+            <div className="flex justify-center py-4">
+              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+            </div>
+          ) : null}
+
+          <div className="relative overflow-hidden rounded-xl border border-border">
+            <div className="space-y-2 p-4 blur-[3px] select-none" aria-hidden="true">
+              <div className="h-3 w-2/3 rounded bg-muted" />
+              <div className="h-2 w-full rounded bg-muted" />
+              <div className="h-2 w-5/6 rounded bg-muted" />
+              <div className="flex gap-2 pt-2">
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <div key={index} className="h-16 flex-1 rounded bg-muted" />
+                ))}
+              </div>
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/55 p-4 text-center backdrop-blur-[1px]">
+              <p className="text-sm font-medium">Unlock your full recap</p>
+              <p className="text-xs text-muted-foreground">
+                Genres, rating history, activity and top titles.
+              </p>
+              <Link
+                href="/pricing"
+                className="btn-primary inline-flex h-9 items-center px-4 text-sm"
+              >
+                See Pro
+              </Link>
+            </div>
+          </div>
         </div>
       )}
 

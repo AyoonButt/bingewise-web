@@ -314,7 +314,7 @@ export default function PreferencesPage() {
               your Language setting.
             </p>
           </div>
-          {!isPro && <ProLock label="Pro" />}
+          {!isPro && <ProLock label="Pro" feature="feed-languages" />}
         </div>
 
         <div className="flex flex-wrap gap-2">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronLeft, Sparkles } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { analytics } from "@/lib/analytics";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { createCheckoutSession } from "@/lib/billing";
@@ -72,6 +73,8 @@ export function PricingClient() {
     if (checkout !== "success" && checkout !== "cancel") return;
     setBanner(checkout);
     if (checkout === "success") {
+      // The actual interval is decided on Stripe; the return only confirms it.
+      analytics.logPurchaseCompleted("return");
       void queryClient.invalidateQueries({ queryKey: ["entitlement"] });
     }
   }, [queryClient]);
@@ -226,6 +229,7 @@ export function PricingClient() {
       <UpgradeSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}
+        source="pricing"
         onCheckout={handleCheckout}
       />
     </div>

@@ -10,6 +10,7 @@ import { useScrollRestoration } from "@/hooks/use-scroll-restoration";
 import { getLanguageRegion } from "@/lib/locale";
 import { analytics } from "@/lib/analytics";
 import { FeedList } from "@/components/feed/FeedList";
+import { ProIntroCard } from "@/components/premium/pro-intro-card";
 import type { PostDto } from "@/types/post";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
 import { Sparkles } from "lucide-react";
@@ -100,6 +101,8 @@ Your personalized feed, ranked by predicted fit from your genre
           save titles to make future picks sharper.
           </p>
         </div>
+
+        <ProIntroCard />
 
         <FeedList
           posts={visiblePosts}

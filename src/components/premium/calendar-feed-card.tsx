@@ -8,7 +8,9 @@ import { ProLock } from "@/components/premium/pro-lock";
 import {
   disableCalendarFeed,
   getCalendarLink,
+  getCalendarPreview,
   rotateCalendarFeed,
+  type CalendarPreviewEvent,
 } from "@/lib/alerts";
 
 /**
@@ -18,9 +20,25 @@ import {
 export function CalendarFeedCard() {
   const { isPro } = useEntitlement();
   const [url, setUrl] = useState<string | null>(null);
+  const [preview, setPreview] = useState<CalendarPreviewEvent[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (isPro) return;
+    let cancelled = false;
+    getCalendarPreview()
+      .then((events) => {
+        if (!cancelled) setPreview(events);
+      })
+      .catch(() => {
+        if (!cancelled) setPreview([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isPro]);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -89,17 +107,46 @@ export function CalendarFeedCard() {
             </p>
           </div>
         </div>
-        {!isPro && <ProLock />}
+        {!isPro && <ProLock feature="alerts" />}
       </div>
 
       {!isPro ? (
-        <p className="text-sm text-muted-foreground">
-          Subscribe to your alerts with{" "}
-          <Link href="/pricing" className="text-primary underline">
-            BingeWise Pro
-          </Link>
-          .
-        </p>
+        <div className="space-y-3">
+          <div className="space-y-1.5 rounded-xl border border-border p-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              Your next releases
+            </p>
+            {preview === null ? (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" />
+                Loading…
+              </div>
+            ) : preview.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No upcoming releases from your subscriptions yet.
+              </p>
+            ) : (
+              preview.map((event) => (
+                <div
+                  key={`${event.mediaType}:${event.tmdbId}`}
+                  className="flex items-center justify-between gap-2 text-xs"
+                >
+                  <span className="truncate">{event.title}</span>
+                  <span className="shrink-0 text-muted-foreground">
+                    {event.date}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Subscribe to your alerts with{" "}
+            <Link href="/pricing" className="text-primary underline">
+              BingeWise Pro
+            </Link>
+            .
+          </p>
+        </div>
       ) : (
         <div className="space-y-2">
           {url ? (

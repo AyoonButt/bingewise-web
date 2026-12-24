@@ -109,6 +109,15 @@ export const ANALYTICS_EVENTS = {
   TITLE_NOTE_SAVED: "bw_title_note_saved",
   TV_PROGRESS_SAVED: "bw_tv_progress_saved",
   TRACKING_TAB_VIEWED: "bw_tracking_tab_viewed",
+
+  // Pro introduction / monetization funnel
+  PRO_INTRO_VIEWED: "bw_pro_intro_viewed",
+  PRO_LOCK_TAPPED: "bw_pro_lock_tapped",
+  UPGRADE_SHEET_VIEWED: "bw_upgrade_sheet_viewed",
+  PLAN_SELECTED: "bw_plan_selected",
+  PURCHASE_STARTED: "bw_purchase_started",
+  PURCHASE_COMPLETED: "bw_purchase_completed",
+  PURCHASE_FAILED: "bw_purchase_failed",
 } as const;
 
 export type AnalyticsEventName =
@@ -578,5 +587,27 @@ export const analytics = {
   },
   logTrackingTabViewed(status: string) {
     logEvent(ANALYTICS_EVENTS.TRACKING_TAB_VIEWED, { status });
+  },
+
+  logProIntroViewed(surface: string) {
+    logEvent(ANALYTICS_EVENTS.PRO_INTRO_VIEWED, { surface });
+  },
+  logProLockTapped(feature: string) {
+    logEvent(ANALYTICS_EVENTS.PRO_LOCK_TAPPED, { feature });
+  },
+  logUpgradeSheetViewed(source: string, feature: string) {
+    logEvent(ANALYTICS_EVENTS.UPGRADE_SHEET_VIEWED, { source, feature });
+  },
+  logPlanSelected(interval: string) {
+    logEvent(ANALYTICS_EVENTS.PLAN_SELECTED, { interval });
+  },
+  logPurchaseStarted(interval: string) {
+    logEvent(ANALYTICS_EVENTS.PURCHASE_STARTED, { interval });
+  },
+  logPurchaseCompleted(interval: string) {
+    logEvent(ANALYTICS_EVENTS.PURCHASE_COMPLETED, { interval });
+  },
+  logPurchaseFailed(reason: string) {
+    logEvent(ANALYTICS_EVENTS.PURCHASE_FAILED, { reason });
   },
 };

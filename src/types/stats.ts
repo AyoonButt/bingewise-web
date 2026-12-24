@@ -1,3 +1,12 @@
+/** Free preview from GET /api/stats/me/teaser. */
+export interface StatsTeaser {
+  tracked: number;
+  watched: number;
+  rated: number;
+  averageRating: number | null;
+  topGenre: GenreCount | null;
+}
+
 /** Mirrors UserStatsDto from REST-API (GET /api/stats/me). */
 export interface TrackingStats {
   want: number;

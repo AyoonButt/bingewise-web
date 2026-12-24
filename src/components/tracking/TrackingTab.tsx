@@ -176,7 +176,7 @@ export function TrackingTab({ userId }: { userId: number | undefined }) {
           <BookmarkPlus className="h-3.5 w-3.5" />
           Save
         </button>
-        {!saved.isPro && <ProLock label="Pro filters" />}
+        {!saved.isPro && <ProLock label="Pro filters" feature="list-tools" />}
       </div>
 
       {saved.isPro && saved.filters.length > 0 && (

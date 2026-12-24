@@ -860,23 +860,93 @@ function SpotlightVariant({ watchlist }: { watchlist: OgWatchlistData }) {
 export function WatchlistStoryCard({
   watchlist,
   variant,
+  preview = false,
 }: {
   watchlist: OgWatchlistData
   variant: StoryVariantId
+  preview?: boolean
 }) {
-  switch (variant) {
-    case 'polaroid':
-      return <PolaroidScatterVariant watchlist={watchlist} />
-    case 'fan':
-      return <FanVariant watchlist={watchlist} />
-    case 'filmstrip':
-      return <FilmStripVariant watchlist={watchlist} />
-    case 'streaming':
-      return <StreamingVariant watchlist={watchlist} />
-    case 'spotlight':
-      return <SpotlightVariant watchlist={watchlist} />
-    case 'collage':
-    default:
-      return <CollageVariant watchlist={watchlist} />
-  }
+  const card = (() => {
+    switch (variant) {
+      case 'polaroid':
+        return <PolaroidScatterVariant watchlist={watchlist} />
+      case 'fan':
+        return <FanVariant watchlist={watchlist} />
+      case 'filmstrip':
+        return <FilmStripVariant watchlist={watchlist} />
+      case 'streaming':
+        return <StreamingVariant watchlist={watchlist} />
+      case 'spotlight':
+        return <SpotlightVariant watchlist={watchlist} />
+      case 'collage':
+      default:
+        return <CollageVariant watchlist={watchlist} />
+    }
+  })()
+
+  if (!preview) return card
+
+  // Free preview of a Pro variant: fully rendered but visibly watermarked,
+  // and the client never offers download/share for it.
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        width: CANVAS_W,
+        height: CANVAS_H,
+      }}
+    >
+      {card}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            transform: 'rotate(-24deg)',
+            fontSize: 92,
+            fontWeight: 900,
+            letterSpacing: 12,
+            color: 'rgba(255,255,255,0.22)',
+          }}
+        >
+          PREVIEW
+        </div>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 44,
+          left: 0,
+          right: 0,
+          display: 'flex',
+          justifyContent: 'center',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            backgroundColor: 'rgba(0,0,0,0.55)',
+            borderRadius: 999,
+            padding: '10px 26px',
+            color: '#FFFFFF',
+            fontSize: 24,
+            fontWeight: 700,
+          }}
+        >
+          BingeWise Pro preview
+        </div>
+      </div>
+    </div>
+  )
 }

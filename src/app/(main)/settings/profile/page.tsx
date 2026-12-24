@@ -347,7 +347,7 @@ export default function ProfileSettingsPage() {
             <Pin className="h-4 w-4" />
             Pinned review
           </p>
-          {!isPro && <ProLock />}
+          {!isPro && <ProLock feature="profile" />}
         </div>
         <p className="text-xs text-muted-foreground">
           Feature one of your reviews at the top of your profile. The picker
@@ -384,8 +384,8 @@ export default function ProfileSettingsPage() {
       <UpgradeSheet
         open={showUpgrade}
         onClose={() => setShowUpgrade(false)}
-        title="Custom profile photo"
-        description="Upload your own photo with BingeWise Pro. The generated avatar stays free."
+        feature="profile"
+        source="settings-profile"
       />
     </div>
   );

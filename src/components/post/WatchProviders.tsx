@@ -53,11 +53,11 @@ function ProviderRow({
   tmdbLink?: string;
 }) {
   return (
-    <div className="flex items-start gap-2 py-1">
-      <span className="text-sm font-semibold text-muted-foreground shrink-0 min-w-[48px] pt-1">
+    <div className="flex items-start gap-1.5 py-0.5">
+      <span className="text-[11px] font-semibold text-muted-foreground shrink-0 min-w-[38px] pt-[3px]">
         {label}:
       </span>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1 min-w-0">
         {providers.map((p) => (
           <a
             key={p.provider_id}
@@ -69,16 +69,18 @@ function ProviderRow({
             onClick={() =>
               analytics.logWatchProviderClick(p.provider_name, p.provider_id)
             }
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-2 py-1 hover:border-primary/50 transition-colors max-w-full"
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-1 py-0.5 hover:border-primary/50 transition-colors max-w-full"
           >
             <Image
               src={`https://image.tmdb.org/t/p/original${p.logo_path}`}
               alt=""
-              width={28}
-              height={28}
-              className="h-7 w-7 rounded-md object-cover shrink-0"
+              width={18}
+              height={18}
+              className="h-[18px] w-[18px] rounded shrink-0 object-cover"
             />
-            <span className="text-xs text-foreground/90 leading-tight">{p.provider_name}</span>
+            <span className="text-[10px] leading-none text-foreground/90 max-w-[84px] truncate">
+              {p.provider_name}
+            </span>
           </a>
         ))}
       </div>
@@ -97,7 +99,7 @@ export function WatchProviders({ regionProviders }: WatchProvidersProps) {
   if (!hasAny) return null;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 space-y-1">
+    <div className="rounded-xl border border-border bg-card p-3 sm:p-4 space-y-0.5">
       {regionProviders.flatrate && regionProviders.flatrate.length > 0 && (
         <ProviderRow
           label="Stream"

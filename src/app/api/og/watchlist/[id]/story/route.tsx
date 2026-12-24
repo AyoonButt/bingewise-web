@@ -24,15 +24,21 @@ export async function GET(
   const premiumRequested =
     request.nextUrl.searchParams.get("premium") === "1" ||
     isPremiumStoryVariant(requestedVariant);
+  const previewRequested =
+    request.nextUrl.searchParams.get("preview") === "1";
   const isPro = premiumRequested
     ? await fetchIsPro(request.cookies.get("accessToken")?.value)
     : false;
-  const variant = premiumRequested && !isPro ? "collage" : requestedVariant;
+  // Free viewers can see a watermarked preview of a premium theme, but the
+  // plain premium URL still falls back to the free collage.
+  const previewOnly = premiumRequested && !isPro && previewRequested;
+  const variant =
+    premiumRequested && !isPro && !previewOnly ? "collage" : requestedVariant;
   const data = (await fetchOgWatchlist(id)) ?? fallbackOgWatchlist(id);
 
   try {
     const image = new ImageResponse(
-      <WatchlistStoryCard watchlist={data} variant={variant} />,
+      <WatchlistStoryCard watchlist={data} variant={variant} preview={previewOnly} />,
       {
         width: 1080,
         height: 1920,
@@ -45,10 +51,11 @@ export async function GET(
         "Content-Type": "image/png",
         // The same URL renders differently per viewer when a premium theme is
         // requested, so that response must never land in a shared cache.
-        "Cache-Control": premiumRequested
-          ? "private, max-age=300"
-          : "public, max-age=86400, s-maxage=86400",
-        ...(premiumRequested ? { Vary: "Cookie" } : {}),
+        "Cache-Control":
+          premiumRequested && !previewOnly
+            ? "private, max-age=300"
+            : "public, max-age=86400, s-maxage=86400",
+        ...(premiumRequested && !previewOnly ? { Vary: "Cookie" } : {}),
       },
     });
   } catch {

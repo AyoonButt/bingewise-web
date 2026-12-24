@@ -125,7 +125,7 @@ export function AlertControlsCard() {
             </p>
           </div>
         </div>
-        {!isPro && <ProLock />}
+        {!isPro && <ProLock feature="alerts" />}
       </div>
 
       <label className="flex items-center justify-between gap-3 text-sm">

@@ -526,10 +526,29 @@ export function PosterDetailContent({
     <div className="space-y-10">
       {/* Product layout: photo left, info right */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-        {/* Left: photo (poster) */}
+        {/* Left: photo — desktop keeps the 2:3 poster; mobile uses the 16:9
+            backdrop so the title/rating/actions stay above the fold. */}
         <div className="order-1">
+          {media.backdrop_path && (
+            <div className="w-full lg:hidden">
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden">
+                <Image
+                  src={tmdbImage(media.backdrop_path, "w780")}
+                  alt={title}
+                  fill
+                  className="object-cover"
+                  sizes="100vw"
+                  priority
+                />
+              </div>
+            </div>
+          )}
           {media.poster_path && (
-            <div className="w-full lg:sticky lg:top-4">
+            <div
+              className={`w-full lg:sticky lg:top-4 ${
+                media.backdrop_path ? "hidden lg:block" : ""
+              }`}
+            >
               <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden">
                 <Image
                   src={tmdbImage(media.poster_path, "w500")}

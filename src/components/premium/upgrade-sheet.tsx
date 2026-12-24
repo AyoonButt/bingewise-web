@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, Loader2, Sparkles, X } from "lucide-react";
 import { useEntitlement } from "@/hooks/use-entitlement";
 import { useAuthStore } from "@/stores/auth-store";
+import { analytics } from "@/lib/analytics";
+import { PRO_FEATURE_COPY, type ProFeature } from "@/lib/pro-features";
 import {
   PREMIUM_ENABLED,
   PRO_ANNUAL_PRICE,
@@ -12,33 +14,25 @@ import {
   PRO_MONTHLY_PRICE,
 } from "@/lib/premium";
 
-const BENEFITS = [
-  "Ad-free on web and mobile",
-  "Full stats, yearly recap and saved filters",
-  "Up to 3 content languages in your feed",
-  "Alert controls: calendar feed and provider filters",
-  "HD story cards, premium themes and list tools",
-  "Custom profile photo, theme and Pro badge",
-];
-
 /**
- * The single upgrade surface. It never starts a purchase on its own: callers
- * pass `onCheckout` once billing is wired, and the sheet stays informational
- * while NEXT_PUBLIC_PREMIUM is off.
+ * The single upgrade surface, scoped by `feature`. It never starts a purchase
+ * on its own: callers pass `onCheckout` once billing is wired, and the sheet
+ * stays informational while NEXT_PUBLIC_PREMIUM is off.
  */
 export function UpgradeSheet({
   open,
   onClose,
-  title = "Go Pro",
-  description = "Power tools for people who live in the app. Everything core stays free.",
+  feature = "general",
+  source = "direct",
   onCheckout,
 }: {
   open: boolean;
   onClose: () => void;
-  title?: string;
-  description?: string;
+  feature?: ProFeature;
+  source?: string;
   onCheckout?: (interval: "month" | "year") => Promise<void>;
 }) {
+  const copy = PRO_FEATURE_COPY[feature];
   const user = useAuthStore((s) => s.user);
   const { isPro } = useEntitlement();
   const [busy, setBusy] = useState(false);
@@ -48,12 +42,15 @@ export function UpgradeSheet({
     if (!onCheckout) return;
     setBusy(true);
     setCheckoutError("");
+    analytics.logPlanSelected(interval);
+    analytics.logPurchaseStarted(interval);
     try {
       await onCheckout(interval);
     } catch (error) {
-      setCheckoutError(
-        error instanceof Error ? error.message : "Could not start checkout"
-      );
+      const message =
+        error instanceof Error ? error.message : "Could not start checkout";
+      analytics.logPurchaseFailed(message);
+      setCheckoutError(message);
     } finally {
       setBusy(false);
     }
@@ -61,12 +58,13 @@ export function UpgradeSheet({
 
   useEffect(() => {
     if (!open) return;
+    analytics.logUpgradeSheetViewed(source, feature);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, source, feature]);
 
   if (!open) return null;
 
@@ -79,7 +77,7 @@ export function UpgradeSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-label={copy.title}
         className="card w-full max-w-md space-y-5 p-6"
         onClick={(event) => event.stopPropagation()}
       >
@@ -87,9 +85,9 @@ export function UpgradeSheet({
           <div className="space-y-1">
             <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight">
               <Sparkles className="h-5 w-5 text-primary" />
-              {title}
+              {copy.title}
             </h2>
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <p className="text-sm text-muted-foreground">{copy.description}</p>
           </div>
           <button
             onClick={onClose}
@@ -121,7 +119,7 @@ export function UpgradeSheet({
         </div>
 
         <ul className="space-y-2">
-          {BENEFITS.map((benefit) => (
+          {copy.benefits.map((benefit) => (
             <li key={benefit} className="flex items-start gap-2 text-sm">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               {benefit}
@@ -173,6 +171,16 @@ export function UpgradeSheet({
             </p>
           </div>
         )}
+
+        <div className="text-center">
+          <Link
+            href="/pricing"
+            onClick={onClose}
+            className="text-xs text-muted-foreground underline hover:text-foreground"
+          >
+            See all plans
+          </Link>
+        </div>
       </div>
     </div>
   );

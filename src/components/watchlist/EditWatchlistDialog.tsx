@@ -169,7 +169,7 @@ export function EditWatchlistDialog({
               <Pin className="h-4 w-4" />
               Pin to top
             </span>
-            {!isPro && <ProLock label="Pro" />}
+            {!isPro && <ProLock label="Pro" feature="list-tools" />}
           </div>
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs text-muted-foreground">
@@ -200,7 +200,7 @@ export function EditWatchlistDialog({
             >
               <FolderOpen className="h-4 w-4" />
               Folder
-              {!isPro && <ProLock label="Pro" />}
+              {!isPro && <ProLock label="Pro" feature="list-tools" />}
             </label>
             <input
               id="edit-watchlist-folder"

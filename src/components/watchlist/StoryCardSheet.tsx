@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, Link2, Loader2, Lock, Share2, X } from "lucide-react";
 import { analytics } from "@/lib/analytics";
 import { useEntitlement } from "@/hooks/use-entitlement";
+import { openUpgradeSheet } from "@/stores/upgrade-sheet-store";
 import {
   STORY_VARIANT_OPTIONS,
   isPremiumStoryVariant,
@@ -48,10 +49,12 @@ export function StoryCardSheet({
   const { isPro } = useEntitlement();
 
   const premium = isPremiumStoryVariant(variant);
+  const lockedPreview = premium && !isPro;
   // The v=2 suffix only exists to avoid old cached free renders of the same
-  // premium URL; the route itself enforces entitlement from the cookie.
+  // premium URL; the route itself enforces entitlement from the cookie. A
+  // locked free viewer gets the watermarked preview render.
   const cardPath = `/api/og/watchlist/${watchlistId}/story?variant=${variant}${
-    premium ? "&premium=1&v=2" : ""
+    premium ? `&premium=1&v=2${lockedPreview ? "&preview=1" : ""}` : ""
   }`;
   const cardUrl = `${window.location.origin}${cardPath}`;
   const watchlistUrl = `${window.location.origin}${watchlistPath(watchlistId, watchlistName)}`;
@@ -73,13 +76,11 @@ export function StoryCardSheet({
 
   const selectVariant = (next: StoryVariantId) => {
     if (next === variant) return;
-    if (isPremiumStoryVariant(next) && !isPro) {
-      setNotice(PRO_THEME_NOTICE);
-      return;
-    }
     setVariant(next);
     setLoaded(false);
-    setNotice(null);
+    setNotice(
+      isPremiumStoryVariant(next) && !isPro ? PRO_THEME_NOTICE : null
+    );
     analytics.logStoryCardVariantSelected(watchlistId, next);
   };
 
@@ -90,6 +91,11 @@ export function StoryCardSheet({
   };
 
   const handleDownload = async () => {
+    if (lockedPreview) {
+      setNotice(PRO_THEME_NOTICE);
+      openUpgradeSheet("story-cards", "story-sheet");
+      return;
+    }
     try {
       const blob = await fetchCardBlob();
       const url = URL.createObjectURL(blob);
@@ -108,6 +114,11 @@ export function StoryCardSheet({
   };
 
   const handleShareFile = async () => {
+    if (lockedPreview) {
+      setNotice(PRO_THEME_NOTICE);
+      openUpgradeSheet("story-cards", "story-sheet");
+      return;
+    }
     try {
       const blob = await fetchCardBlob();
       const file = new File([blob], fileName, { type: "image/png" });
@@ -207,7 +218,7 @@ export function StoryCardSheet({
             className="btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
           >
             <Download className="h-4 w-4" />
-            Download PNG
+            {lockedPreview ? "Download with Pro" : "Download PNG"}
           </button>
           {canShareFiles && (
             <button

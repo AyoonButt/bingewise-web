@@ -298,6 +298,16 @@ Webhooks to handle: purchase, renewal, cancellation, grace period, billing retry
 revocation, and family-sharing grants. Idempotency by `external_id`. Signature verification
 on every endpoint.
 
+**SDK key placement (public keys, safe to ship):**
+
+- Android: `REVENUECAT_API_KEY` in `local.properties` or the environment → `BuildConfig` →
+  `AndroidBuildConfig` → `ApiKeyProvider.getRevenueCatApiKey()`.
+- iOS: `REVENUECAT_API_KEY` in the xcconfig/Info.plist → `ApiKeyProvider.getRevenueCatApiKey()`.
+- `PurchaseService.configure(key)` runs at app start (`MainContent`); the app user id is the
+  backend's opaque `bw_<uuid>` from `/api/entitlements/me`, so store purchases always map to
+  the right account. An empty key leaves the SDK unconfigured and the paywall in its
+  "coming soon" state.
+
 ### 6.3 Client surfaces
 
 - Web: `useEntitlement("pro")` hook reading `/api/entitlements/me`; `/pricing`,

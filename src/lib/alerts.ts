@@ -19,3 +19,19 @@ export async function rotateCalendarFeed(): Promise<string> {
 export async function disableCalendarFeed(): Promise<void> {
   await apiClient<null>("/api/alerts/calendar", { method: "DELETE" });
 }
+
+export interface CalendarPreviewEvent {
+  title: string;
+  date: string;
+  type: string;
+  tmdbId: number;
+  mediaType: string;
+}
+
+/** Free preview of the next upcoming releases. */
+export async function getCalendarPreview(): Promise<CalendarPreviewEvent[]> {
+  const res = await apiClient<{ events: CalendarPreviewEvent[] }>(
+    "/api/alerts/calendar/preview"
+  );
+  return res?.events ?? [];
+}

@@ -8,6 +8,7 @@ import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { SignupPromptModal } from "@/components/auth/SignupPromptModal";
 import { GuestBanner } from "@/components/guest/GuestBanner";
 import { TrackSheetHost } from "@/components/tracking/TrackSheetHost";
+import { UpgradeSheetHost } from "@/components/premium/upgrade-sheet-host";
 
 export default function MainLayout({
   children,
@@ -31,6 +32,7 @@ export default function MainLayout({
       <ConsentBanner />
       <SignupPromptModal />
       <TrackSheetHost />
+      <UpgradeSheetHost />
       {modal}
     </div>
   );
